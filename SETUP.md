@@ -150,6 +150,30 @@ GitHub repo variables (Settings → Secrets and variables → Actions → Variab
 - `WIF_PROVIDER` = `projects/5321358321/locations/global/workloadIdentityPools/github-pool/providers/github-provider`
 - `WIF_SERVICE_ACCOUNT` = the deployer service account above
 
+### Data bucket
+
+The football dataset (one 201 MiB DuckDB file with all 12 tables) is kept in a private bucket. CI downloads it and the Dockerfile verifies its checksum (FR-BE-41). The running container never reads the bucket.
+
+| Item | Value |
+|---|---|
+| Bucket | `gs://voiceagentapp-510914-data` (`europe-west1`, uniform access, public access prevented) |
+| Object | `transfermarkt/2026-07-06/transfermarkt-datasets.duckdb` |
+| SHA-256 | `ba1eff7337b8ca78cb533df0b6eba0d6fc58218e0767460f6770e0b37f5a2113` |
+| Source | `https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.duckdb` (dcaribou/transfermarkt-datasets; upstream updates paused, data current to 6 July 2026) |
+
+Created and uploaded on 7 Oct 2026:
+
+```
+gcloud storage buckets create gs://voiceagentapp-510914-data --location=europe-west1 --uniform-bucket-level-access --public-access-prevention
+curl.exe -L -o $env:TEMP	m	ransfermarkt-datasets.duckdb <source URL>
+Get-FileHash $env:TEMP	m	ransfermarkt-datasets.duckdb -Algorithm SHA256
+gcloud storage cp $env:TEMP	m	ransfermarkt-datasets.duckdb gs://voiceagentapp-510914-data/transfermarkt/2026-07-06/transfermarkt-datasets.duckdb
+```
+
+To adopt a new snapshot: upload under a new dated path (never overwrite), record the new path and checksum in one commit, rerun the evals.
+
+Still to do: grant `github-deployer` `roles/storage.objectViewer` on this bucket (it currently has the broader `storage.admin`), and verify the bucket copy by downloading it back and comparing the hash.
+
 ## 4. Status
 
 - Done: APIs enabled, billing, spend cap, Artifact Registry repo, WIF and deployer roles, GitHub variables.

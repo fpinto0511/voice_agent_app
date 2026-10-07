@@ -121,11 +121,10 @@ Your story for this role: **"I've spent three years turning ambiguous business p
 
 **Data**
 
-- [ ] A **synthetic rent-a-car dataset** made by a seeded script, with:
-  - stations: airport and downtown
-  - fleet by car category
-  - about 50k bookings over 2 years with realistic seasonality, airport price premiums, booking lead times, sales channels and cancellations
-- Why synthetic: it's tied to your consulting story, there are no licensing issues, it's reproducible, and it contains **no client data** (keep it that way).
+- [ ] A **public football dataset** (Transfermarkt datasets, all 12 tables), with:
+  - clubs, players, games, appearances, player valuations and transfers (proposed v1 tables)
+  - a schema catalog describing every table and column for the agent
+- Why this dataset: current, public, several joinable tables, natural to speak about, and it contains **no client data** (keep it that way). Replaced the synthetic rent-a-car idea on 7 Oct 2026; see `docs/backend/functional.md` FR-BE-40..46.
 
 **Quality**
 
@@ -177,7 +176,7 @@ User accounts, payments, multi-tenancy, mobile apps, fine-tuning. They add time 
    ├── /transcribe ──► ElevenLabs speech-to-text
    ├── /ask ───────► Agent loop (LLM with tool-calling)
    │                    ├── describe_schema
-   │                    ├── run_sql ──► DuckDB (read-only, synthetic rent-a-car data)
+   │                    ├── run_sql ──► DuckDB (read-only, Transfermarkt football data)
    │                    └── final_answer {text, sql, chart_spec}
    └── /speak ─────► ElevenLabs text-to-speech (streaming)
 
@@ -185,7 +184,7 @@ User accounts, payments, multi-tenancy, mobile apps, fine-tuning. They add time 
  tests/ ── sandbox safety · agent loop (fake LLM) · API contracts
 ```
 
-**Suggested stack:** FastAPI, DuckDB, the Anthropic or OpenAI SDK for the agent, httpx for ElevenLabs calls, pytest. React + TypeScript (Vite) with Recharts on the front end.
+**Suggested stack:** FastAPI, DuckDB, a hand-written agent loop on the Gemini SDK (behind a provider interface), httpx for ElevenLabs calls, pytest. React + TypeScript (Vite) with Recharts on the front end.
 
 ---
 
@@ -225,8 +224,8 @@ User accounts, payments, multi-tenancy, mobile apps, fine-tuning. They add time 
 ## 8. Open decisions
 
 - **LLM provider for the agent (decided):** Gemini Flash on Google's free tier (AI Studio key, no card) for development and eval runs, behind a thin provider interface. Groq's free tier is the fallback. Anthropic and OpenAI have no free API tier; a $5–10 prepaid balance with a spend cap (for example Haiku 4.5) is the option for a reliable live demo. Run the eval on 2–3 models and publish the accuracy/cost table.
-- **Data store (decided):** a DuckDB file, read-only, built from the seeded generator script in the Docker build (the binary is not committed). It is robust enough for an immutable ~50k-row dataset, and each replica is stateless with its own copy. For mutable or large data the next step is Parquet on object storage (S3/R2), MotherDuck, Postgres or ClickHouse. For the "1M users" question, the bottlenecks are LLM throughput and TTS cost and concurrency, not DuckDB.
+- **Data store (decided):** a DuckDB file, read-only, built in the Docker build from a pinned, checksummed snapshot of the Transfermarkt datasets (upstream file is 210 MB; copy kept in a private bucket, see FR-BE-41 in `docs/backend/functional.md`). Each replica is stateless with its own copy. For mutable or large data the next step is Parquet on object storage, MotherDuck, Postgres or ClickHouse. For the "1M users" question, the bottlenecks are LLM throughput and TTS cost and concurrency, not DuckDB.
 - **ElevenLabs key (decided):** the free tier includes API access (about 10k credits/month, low concurrency, no commercial license, no card), which is fine for a portfolio. Risks: free accounts can be blocked from datacenter IPs (the Starter plan at about $5/month fixes that), and a public demo can burn the quota (rate limit and cache).
 - **Hosting (decided):** Google Cloud Run for the backend, Vercel for the frontend. Render's free tier sleeps after 15 minutes (30–60 s cold starts) and Fly.io no longer has a real free tier; both are fallbacks. No Kubernetes or other orchestrator is needed for one stateless container.
-- **Dataset:** synthetic rent-a-car (recommended) or a public dataset such as NYC taxi data.
+- **Dataset (decided 7 Oct 2026):** Transfermarkt football data (dcaribou/transfermarkt-datasets, CC0 on the repo, snapshot to 6 July 2026). Rejected: synthetic rent-a-car, NYC taxi (2 tables), hotel bookings (2015–17 data).
 - **Whether to apply to both ElevenLabs roles:** reasonable. Apply to Data Scientist now and Full-Stack once the app is live.
