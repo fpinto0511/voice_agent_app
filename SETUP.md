@@ -60,17 +60,79 @@ gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudb
 
 To check: `gcloud services list --enabled`.
 
+What each API is for. The deploy flow is source → Cloud Build → image in Artifact Registry → Cloud Run, with secrets injected from Secret Manager.
+
+| API | Purpose |
+|---|---|
+| Cloud Run | Hosts the backend as a container. Scales to zero when idle, so cost at demo volume is near zero. |
+| Artifact Registry | Stores the built Docker images. Cloud Run pulls the image from here on deploy. |
+| Cloud Build | Builds the container image from source and pushes it to Artifact Registry, so Docker isn't needed locally. |
+| Secret Manager | Stores production secrets (`GEMINI_API_KEY`, `ELEVENLABS_API_KEY`). Cloud Run reads them at runtime, so they stay out of git and out of the image. |
+
+The gcloud defaults (`project`, `run/region`, `artifacts/location`) are set in `gcloud config`, so commands don't need `--project` or `--region` each time. Check with `gcloud config list`.
+
 Without the CLI, use the console instead: **APIs & Services → Library**, then enable **Cloud Run Admin API**, **Artifact Registry API**, **Cloud Build API** and **Secret Manager API**. A button that says "Manage" means it is already enabled.
 
 ### 2.5 Region
 
 Pick one region (for example `europe-west1`) and use it everywhere.
 
-### 2.6 Deploy credentials for GitHub Actions (weekend 2)
+GCP has no global region setting. Each resource takes its own region, so using one region keeps latency low between Cloud Run and Artifact Registry and avoids cross-region image pulls. The gcloud defaults avoid repeating it:
 
-- Do not create a downloadable service account key.
-- Use **Workload Identity Federation** between GitHub and GCP, which needs no long-lived key.
-- Add any values GitHub Actions needs as repo secrets yourself, in the repo settings.
+```
+gcloud config set run/region europe-west1
+gcloud config set artifacts/location europe-west1
+```
+
+### 2.6 Artifact Registry repo
+
+```
+gcloud artifacts repositories create voice-agent --repository-format=docker --location=europe-west1
+```
+
+Purpose: the registry where CI pushes the app's Docker image, and where Cloud Run deploys it from. The repo is tied to its region at creation.
+
+Note: `gcloud run deploy --source .` ignores this repo and uses its own `cloud-run-source-deploy` repo (created automatically on first use). `voice-agent` is used when the workflow builds and pushes images itself.
+
+### 2.7 Cloud Run instance limits
+
+Set at deploy time, because the service doesn't exist yet:
+
+```
+gcloud run deploy voice-agent-app --source . --region europe-west1 --min-instances 0 --max-instances 3
+```
+
+- **min 0**: scales to zero when idle, so an idle demo costs nothing. The first request after idle is slower (cold start).
+- **max 3**: caps how many containers run under load, which limits cost from traffic spikes or abuse. It works alongside the $10 spend cap in 2.2.
+
+For an existing service, use `gcloud run services update voice-agent-app --min-instances 0 --max-instances 3`.
+
+### 2.8 Deploy credentials for GitHub Actions (weekend 2)
+
+**What WIF is needed for.** GitHub Actions runs on GitHub's machines, outside GCP, so it has no permission to deploy to Cloud Run, push images or read secrets. It needs some way to prove to GCP that it is allowed to. WIF is that way, and it is only needed for automated deploys from GitHub. Deploying by hand from your own machine uses `gcloud auth login` and doesn't need it.
+
+- The usual alternative is a downloadable service account key stored as a GitHub secret. A key is a long-lived password: if it leaks (a log, a fork, a compromised action), anyone can use it until it is found and deleted.
+- With **Workload Identity Federation** there is no key. At run time GitHub issues a short-lived OIDC token that states which repo the job runs in. GCP checks the token against the provider's condition, then exchanges it for temporary credentials of `github-deployer` that expire in about an hour. Nothing long-lived is stored anywhere.
+- The repo restriction means only `fpinto0511/voice_agent_app` can get those credentials, so another repo can't deploy to this project.
+- Result: a push to `main` can build and deploy automatically, with no secrets to rotate or leak.
+
+What was created, and why:
+
+| Resource | Purpose |
+|---|---|
+| Service account `github-deployer` | The identity GitHub Actions acts as when deploying. |
+| Role `run.admin` | Create and update the Cloud Run service. |
+| Role `artifactregistry.writer` | Push images to the `voice-agent` repo. |
+| Role `cloudbuild.builds.editor` | Start and manage builds. |
+| Role `iam.serviceAccountUser` | Deploy a service that runs as a service account (the Cloud Run runtime identity). |
+| Role `secretmanager.secretAccessor` | Read secrets from Secret Manager. |
+| Role `storage.admin` | Upload source for Cloud Build (it stages source in a Cloud Storage bucket). Broad, so tighten later. |
+| Pool `github-pool` | The container for external identities trusted by this project. |
+| Provider `github-provider` | Trusts GitHub's OIDC tokens. Its condition restricts it to `fpinto0511/voice_agent_app`, so no other repo can use it. |
+| `workloadIdentityUser` binding | Lets identities from this repo (and only it) impersonate `github-deployer`. |
+| GitHub variables `WIF_PROVIDER`, `WIF_SERVICE_ACCOUNT` | Tell the workflow which provider and service account to authenticate with. They are identifiers, not secrets, so they are variables, read as `vars.*`. |
+
+The workflow needs `permissions: id-token: write` and the `google-github-actions/auth` step.
 
 ## 3. Google Cloud values (not secrets)
 
