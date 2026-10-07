@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.duckdb
+*.duckdb.wal
+__pycache__/
+.venv/
+.pytest_cache/
+node_modules/
+dist/
+.vercel/
