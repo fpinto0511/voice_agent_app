@@ -6,7 +6,7 @@ Updated 7 Oct 2026. Process: `/extensive-interview` per phase, answers land in `
 
 | Phase | Status | Output |
 |---|---|---|
-| Backend (API, agent, schema, sandbox, data, limits) | Interviewed. Francisco has read `functional.md`, the NFRs and the explanations; `api-contract.md` and `architecture.md` still to be read | `docs/backend/` |
+| Backend (API, agent, schema, sandbox, data, limits) | Interviewed. Francisco has reviewed all backend docs | `docs/backend/` |
 | Streaming | Not started | `docs/streaming/` (`FR-ST`, `NFR-ST`) and an update to `docs/api-contract.md` (contract B) |
 | Frontend | Not started | `docs/frontend/` (`FR-FE`, `NFR-FE`) |
 | Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Not started | `docs/deployment/` |
@@ -43,12 +43,12 @@ Updated 7 Oct 2026. Process: `/extensive-interview` per phase, answers land in `
 
 ## Reviews pending from Francisco
 
-- [ ] Read `docs/api-contract.md` (confirm the HTTP statuses for error codes).
-- [ ] Read `docs/architecture.md`.
+- [x] Read `docs/api-contract.md` (HTTP statuses for error codes are still proposals; confirm during implementation).
+- [x] Read `docs/architecture.md`.
 
 ## Before implementation
 
-- [ ] Rename `ELEVEN_LABS_API_KEY` to `ELEVENLABS_API_KEY` in `.env`.
+- [x] Rename `ELEVEN_LABS_API_KEY` to `ELEVENLABS_API_KEY` in `.env`.
 - [ ] Verify the bucket copy: download it back and compare the SHA-256 (see `SETUP.md`, Data bucket).
 - [ ] Grant `github-deployer` `roles/storage.objectViewer` on the data bucket.
 - [ ] Open the DuckDB file and check real tables and columns; write the schema catalog and the eval questions from it (FR-BE-46).
