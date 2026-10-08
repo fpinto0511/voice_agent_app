@@ -1,7 +1,7 @@
 # Functional requirements: backend
 
 What the backend does. Non-functional targets are in `non-functional.md`. Priority: **M** = must for v1, **S** = should, **C** = could (after applying).
-Streaming, frontend, deployment and eval phases get their own areas (`FR-ST`, `FR-FE`, `FR-DP`, `FR-EV`) once interviewed.
+Streaming requirements are in `docs/streaming/` (`FR-ST`, `NFR-ST`). Frontend, deployment and eval phases get their own areas (`FR-FE`, `FR-DP`, `FR-EV`) once interviewed.
 
 Payload shapes live in `docs/api-contract.md`.
 
@@ -13,7 +13,7 @@ Terms: **answer** = the one-sentence text shown and spoken. **rows** = the SQL r
 |---|---|---|---|
 | FR-BE-1 | M | `POST /api/transcribe` takes audio (≤ 15 s) and returns `{text}` from ElevenLabs speech-to-text. | Contract test with a fake ElevenLabs client; 413/422 for audio over the limit. |
 | FR-BE-2 | M | `POST /api/ask` takes `{question}` (≤ 300 chars, single turn, no memory) and returns `{status, answer, sql, rows, chart_spec}`. | Contract test with `FakeLLM`; 422 for an empty or over-long question. |
-| FR-BE-3 | M | `POST /api/speak` takes `{text}` and streams audio from ElevenLabs text-to-speech. Called by the browser after `/ask`; `/ask` never returns audio. | Contract test: response is a stream, first chunk arrives before the fake upstream finishes. |
+| FR-BE-3 | M | `POST /api/speak` takes `{text}` and streams audio from ElevenLabs text-to-speech. Called by the browser after `/ask`; `/ask` never returns audio. Length cap, cache, budget and failure behaviour: FR-ST-10..15. | Contract test: response is a stream, first chunk arrives before the fake upstream finishes. |
 | FR-BE-4 | M | `GET /health` returns 200 without calling any external service. | Test. |
 | FR-BE-5 | M | Errors use the shape and codes in `docs/api-contract.md`; each code is returned for its cause. | One test per code. |
 | FR-BE-6 | M | CORS allows only the configured frontend origin(s). | Test: allowed origin passes, other origin does not. |
@@ -31,6 +31,7 @@ Terms: **answer** = the one-sentence text shown and spoken. **rows** = the SQL r
 | FR-BE-16 | M | `answer` is short spoken-style English: as many sentences as the question needs (typically 1–3), at most 400 characters (TTS credits and listening time). No markdown, no SQL, no table-style lists. It states the key numbers from `rows`. Enforced by the system prompt; the 400-char cap is enforced in code by returning `no_answer` if exceeded after one retry. | Test: over-long `final_answer` triggers one retry then `no_answer`. Eval check that spoken numbers match `rows` (FR-EV, later). |
 | FR-BE-17 | M | `chart_spec` is `{type: bar\|line\|value\|table, x, y[], title}`. The backend validates it against the executed result; any failed rule replaces it with `{type: table}` and logs the reason. Rules: **value**: result has exactly 1 row and `y` is exactly 1 numeric column; `x` is omitted; `title` is the label shown with the number. **bar**: `x` is a text or categorical column with unique values, `y` has 1–3 numeric columns, 2–25 rows (so at most 25 categories on the x axis). **line**: `x` is a date/time or numeric column with unique values, `y` has 1–3 numeric columns, 3–200 rows, rows sorted by `x` (the backend sorts them). **table**: no `x`/`y` needed; used for anything else, including empty results, multi-column text results and results with more than 25 rows. `x` and every `y` must be real column names in the result. `title` ≤ 80 chars. | Parametrised test per rule: each violation → `table`; each valid spec passes unchanged. |
 | FR-BE-18 | M | `rows` and `sql` come from the last successful `run_sql`, never from LLM text. | Test: `rows` equal the DuckDB result for the executed query. |
+| FR-BE-19 | M | LLM calls use temperature 0 (set in the provider adapter, from config). Steadier SQL, repeatable evals, and identical answer wording for repeated questions, which lets the audio cache (FR-ST-14) hit. Not a guarantee of identical output. | Test: the adapter sends temperature 0. |
 
 ## Schema handling
 

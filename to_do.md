@@ -1,13 +1,13 @@
 # To do
 
-Updated 7 Oct 2026. Process: `/extensive-interview` per phase, answers land in `docs/` as numbered requirements, then a summary in `CLAUDE.md`.
+Updated 8 Oct 2026. Process: `/extensive-interview` per phase, answers land in `docs/` as numbered requirements, then a summary in `CLAUDE.md`.
 
 ## Interviews
 
 | Phase | Status | Output |
 |---|---|---|
 | Backend (API, agent, schema, sandbox, data, limits) | Interviewed. Francisco has reviewed all backend docs | `docs/backend/` |
-| Streaming | Not started | `docs/streaming/` (`FR-ST`, `NFR-ST`) and an update to `docs/api-contract.md` (contract B) |
+| Streaming | Interviewed 8 Oct 2026. Francisco has reviewed the docs | `docs/streaming/` (`FR-ST`, `NFR-ST`) and contract B in `docs/api-contract.md` |
 | Frontend | Not started | `docs/frontend/` (`FR-FE`, `NFR-FE`) |
 | Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Not started | `docs/deployment/` |
 | Evals and README (eval set, number check, metrics table, demo video, trade-offs) | Not started | `docs/evals/` |
@@ -53,6 +53,10 @@ Updated 7 Oct 2026. Process: `/extensive-interview` per phase, answers land in `
 - [ ] Grant `github-deployer` `roles/storage.objectViewer` on the data bucket.
 - [ ] Open the DuckDB file and check real tables and columns; write the schema catalog and the eval questions from it (FR-BE-46).
 - [ ] Clean up leftover rent-a-car wording in the plan (§3 rationale, §6 build plan "dataset script").
+- [ ] Check the ElevenLabs account: real monthly credits and the credit cost per character for Flash v2.5 (FR-ST-13 budget depends on it).
+- [ ] List the voices a free-tier key can use and pick the British male voice by listening; set the voice ID in config (FR-ST-10).
+- [ ] Test an ElevenLabs call from Cloud Run early for the free-tier IP block (`detected_unusual_activity`); decide on a paid plan if blocked.
+- [ ] Test MP3 with `MediaSource` on Safari and iPhone; confirm the fallback works (NFR-ST-8).
 - [ ] Tune the proposed limits from evals: 6 agent steps, 3 failed SQL, 5 s timeout, 1,000 rows, 3k-token inline budget, 400-char answer, chart thresholds.
 
 ## Build order (from the plan, to confirm after the interviews)

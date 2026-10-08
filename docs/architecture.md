@@ -2,7 +2,7 @@
 
 Related: `docs/api-contract.md`, `docs/backend/`.
 
-Status: backend phase interviewed (7 Oct 2026). Streaming, frontend, deployment and eval details to be added after their interviews.
+Status: backend phase interviewed (7 Oct 2026); streaming phase interviewed (8 Oct 2026, `docs/streaming/`). Frontend, deployment and eval details to be added after their interviews.
 
 ## Request flow (contract A, v1)
 
@@ -13,10 +13,16 @@ Browser (React + TS)
                                        │  LLMProvider (Gemini default, Groq alt, FakeLLM in tests)
                                        │  tools: list_tables · describe_table · run_sql · final_answer
                                        └─ run_sql ──► sandbox ──► DuckDB (read-only)
-  3. answer ─────► POST /api/speak ──► ElevenLabs text-to-speech ──► streamed audio
+  3. answer ─────► POST /api/speak ──► (audio cache) ──► ElevenLabs text-to-speech ──► streamed audio
 ```
 
-Text and chart appear after step 2; audio starts as step 3 streams. Next version (B): `/ask` additionally streams agent progress, without breaking the plain JSON form.
+Text and chart appear after step 2; audio starts as step 3 streams. The mic recording is push-to-talk, stopped at 15 s in the browser and checked again by the backend.
+
+## Contract B: streaming `/ask`
+
+Same flow, but step 2 returns server-sent events: the response opens before the first LLM call, `progress` events follow while the loop runs, and one terminal `result` (or `error`) closes it. The browser calls `/speak` the moment `result` arrives, in parallel with drawing text and chart. The plain JSON form stays supported. Shapes: `docs/api-contract.md`; requirements: `docs/streaming/`.
+
+Latency budget (first guesses, release → first audio): upload + transcribe 0.5-1.5 s, `/ask` ≤ 3 s p50, `/speak` first chunk 0.3-0.6 s, playback start ~0.1 s. Target p50 ≤ 5 s, p95 ≤ 12 s (NFR-ST-1).
 
 ## Layout
 
@@ -49,12 +55,21 @@ docs/
 | `/ask` and `/speak` separate | Testable, text first, TTS failure keeps the answer | One call returning audio |
 | LLM decides off-topic / unanswerable; code enforces limits and faults | Only the LLM can judge relevance; code guarantees termination and shape | Keyword filters for off-topic |
 | Eval by comparing result sets with reference SQL; no LLM judge | Exact, free, defensible | LLM-as-judge (cost, own errors) |
+| Speech-to-text: record then upload, push-to-talk | Backend sees every clip, so the 15 s cap is enforceable and tests run offline | Realtime WebSocket with single-use tokens (live partial text, but no server-side cap; kept as FR-ST-4, could) |
+| Text-to-speech over HTTP streaming, MP3, played with `MediaSource` (fallback: whole clip) | Full text is known before speaking; ElevenLabs recommends HTTP in that case | TTS WebSocket (meant for text arriving piece by piece) |
+| Speak only after the full answer is validated | The answer can still be rejected (400-char cap, number check); little time to save on 1-3 sentences | Piping LLM tokens into TTS (could, after v1) |
+| `/ask` streams over SSE; terminal event `result` or `error` | One-way progress is all we need; plain JSON form stays | WebSocket (two-way, heavier) |
+| LRU audio cache plus a daily TTS character budget | Credits are the first limit to run out; a hit costs nothing | Pre-recorded answers (not live); semantic question cache (could, false-hit risk) |
+| Flash v2.5, British male voice, config values | Fastest and about half the cost per character; chosen by listening test | Multilingual v2 (reads numbers better) |
 | Football data (Transfermarkt datasets), read-only DuckDB | Current-ish, 12 joinable tables, natural to speak about | NYC taxi (2 tables), hotel bookings (2015–17), synthetic rent-a-car |
 
 ## Known limits (go in the README)
 
 - Rate limits and daily cap are in memory, so per instance (up to 3).
 - Schema handling stops at index + describe tools; retrieval over thousands of tables is the next step.
+- The audio cache is also per instance and empties on restart, so hits are best-effort.
+- ElevenLabs free tier: usage is small (an estimated 50-100 spoken answers a month, unverified) and calls from shared server IPs may be blocked. A paid plan removes the block. See `docs/streaming/non-functional.md`.
+- No authentication: abuse is bounded by per-IP limits, the daily caps and the TTS character budget, not prevented.
 - Single-turn only; no follow-up questions in v1.
 - Data is a snapshot (current to 6 July 2026); upstream updates are paused.
 - Source terms: the dataset repo is CC0 but the data is scraped from Transfermarkt, whose terms were not reviewed. Accepted risk (7 Oct 2026); mitigated by crediting the source and keeping the data out of git. Revisit if anyone objects.

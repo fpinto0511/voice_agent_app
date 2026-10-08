@@ -39,7 +39,7 @@ _To be filled in as the backend and frontend are created (run, test, eval, deplo
 
 ## Requirements and decisions
 
-Full text: `docs/backend/functional.md` (FR-BE-n), `docs/backend/non-functional.md` (NFR-BE-n), `docs/architecture.md`, `docs/api-contract.md` (shared shapes). Frontend and later phases get `docs/frontend/` etc. Update those, not this summary, when something changes.
+Full text: `docs/backend/functional.md` (FR-BE-n), `docs/backend/non-functional.md` (NFR-BE-n), `docs/streaming/` (FR-ST-n, NFR-ST-n), `docs/architecture.md`, `docs/api-contract.md` (shared shapes). Frontend and later phases get `docs/frontend/` etc. Update those, not this summary, when something changes.
 
 Backend phase (interviewed 7 Oct 2026):
 - Monorepo: `backend/` (app, agent, sandbox, elevenlabs, data, evals, tests) and `frontend/`.
@@ -51,3 +51,10 @@ Backend phase (interviewed 7 Oct 2026):
 - Targets: ≥ 80% eval accuracy (result-set comparison with reference SQL, no LLM judge), `/ask` p50 ≤ 3 s, p95 ≤ 8 s, ≤ $0.01 per question.
 - Dataset: Transfermarkt football data, all 12 tables, snapshot 6 July 2026. Private bucket copy + SHA-256 checked in the Docker build (FR-BE-40..46; bucket details in SETUP.md §3). Source-terms risk accepted (docs/architecture.md).
 - Env var name: `ELEVENLABS_API_KEY` (rename in `.env`, which currently has `ELEVEN_LABS_API_KEY`).
+
+Streaming phase (interviewed 8 Oct 2026):
+- STT: push-to-talk, record then upload (`scribe_v2`), browser stops at 15 s, backend enforces it. Realtime WebSocket is a could (no server-side cap with browser tokens).
+- TTS: HTTP chunked stream, `eleven_flash_v2_5`, British male voice, `mp3_44100_64`; model, voice and format are config values. Browser plays with `MediaSource`, falls back to whole-clip playback. Speech starts only after the full answer is validated.
+- Contract B: `/ask` streams SSE (`progress` events, then one `result` or `error`); stream opens before the first LLM call; disconnect stops the loop (must); manual retry only.
+- Credits: LRU audio cache (50 entries) and a daily TTS character budget; LLM temperature 0. Signed answers, semantic cache, auth, Turnstile are coulds.
+- Targets: release → first audio p50 ≤ 5 s, p95 ≤ 12 s (first guesses). Open risk: ElevenLabs free tier may block Cloud Run IPs; credit maths unverified.

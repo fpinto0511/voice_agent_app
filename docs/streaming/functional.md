@@ -2,7 +2,7 @@
 
 What the voice pipeline does around the backend core: speech in, progress while the agent works, speech out. Non-functional targets are in `non-functional.md`. Backend behaviour is in `docs/backend/functional.md`; payload shapes in `docs/api-contract.md`.
 
-Status: DRAFT from the streaming interview (8 Oct 2026), not yet reviewed. Priority: **M** = must for v1, **S** = should, **C** = could (after applying).
+Status: interviewed 8 Oct 2026, reviewed by Francisco. Priority: **M** = must for v1, **S** = should, **C** = could (after applying).
 
 Terms: **stream** = the open HTTP response of `/api/ask` that carries progress events and the final result (server to browser only; the question itself is an ordinary request body). **loop** = the agent's LLM/SQL cycle. **terminal event** = the last event of a stream, `result` or `error`.
 

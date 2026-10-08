@@ -2,7 +2,7 @@
 
 How well, how fast, how safely. Functional behaviour is in `functional.md`. Backend targets are in `docs/backend/non-functional.md`.
 
-Status: DRAFT from the streaming interview (8 Oct 2026), not yet reviewed.
+Status: interviewed 8 Oct 2026, reviewed by Francisco.
 
 | ID | Pri | Requirement | How verified |
 |---|---|---|---|
