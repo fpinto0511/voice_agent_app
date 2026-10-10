@@ -50,6 +50,16 @@ def test_cursors_are_independent(db):
         second.execute("SELECT x FROM only_here")
 
 
+@pytest.mark.data
+def test_external_access_is_off_and_the_configuration_is_locked(db):
+    cursor = new_cursor(db)
+    assert cursor.execute("SELECT current_setting('enable_external_access')").fetchone() == (False,)
+    with pytest.raises(duckdb.Error, match="Cannot change configuration"):
+        cursor.execute("SET enable_external_access=true")
+    with pytest.raises(duckdb.PermissionException):
+        cursor.execute("SELECT * FROM read_csv('/etc/passwd')")
+
+
 def test_installed_duckdb_is_1_5_or_newer():
     major, minor = (int(part) for part in duckdb.__version__.split(".")[:2])
     assert (major, minor) >= (1, 5)
