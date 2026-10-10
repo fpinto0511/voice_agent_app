@@ -50,6 +50,7 @@ Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
 - Run: `npm run dev` (http://localhost:5173)
 - Test: `npm test` (watch) or `npm test -- --run`
 - Type-check: `npx tsc -b`; build: `npm run build`
+- Style checks: `npm run check:colours` (no hex/rgb/font names outside `tokens.css`), `npm run check:contrast` (WCAG pairs computed from `tokens.css`)
 
 _Eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 

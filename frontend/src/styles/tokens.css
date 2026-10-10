@@ -1,0 +1,47 @@
+/* The only file with colours and font names (NFR-FE-1). Dark theme only (NFR-FE-2). */
+:root {
+  --color-bg: #131210;
+  --color-surface: #1e1c1a;
+  --color-surface-2: #2b2826;
+  --color-border: #363330;
+  --color-border-input: #3c3836;
+  --color-text: #efece6;
+  --color-text-muted: #9e968a;
+  --color-accent: #d2703f;
+  --color-on-accent: #16130f;
+  --color-accent-deep: #8f4523; /* fills only: fails 3:1 on the background */
+  --color-cream: #f2ede4;
+  --color-on-cream: #16130f;
+  --color-danger: #cf3030;
+
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Newsreader, ui-serif, Georgia, serif;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-xl: 24px;
+  --text-3xl: 48px;
+  --text-display: clamp(48px, 9vw, 72px);
+  --tracking-eyebrow: 0.1em;
+
+  --radius-card: 1rem;
+  --radius-sm: 0.5rem;
+  --radius-pill: 9999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --chart-1: #d2703f;
+  --chart-2: #efece6;
+  --chart-3: #9e968a;
+  --chart-4: #e9a877;
+  --chart-5: #c0432f;
+  --chart-6: #6b645b;
+}
