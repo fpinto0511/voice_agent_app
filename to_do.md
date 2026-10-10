@@ -8,7 +8,7 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 |---|---|---|
 | Backend (API, agent, schema, sandbox, data, limits) | Interviewed. Francisco has reviewed all backend docs | `docs/backend/` |
 | Streaming | Interviewed 8 Oct 2026. Francisco has reviewed the docs | `docs/streaming/` (`FR-ST`, `NFR-ST`) and contract B in `docs/api-contract.md` |
-| Frontend | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/frontend/` (`FR-FE`, `NFR-FE`); also changed `docs/api-contract.md` (`series`, `truncated`) and FR-BE-4, FR-BE-17, FR-BE-33 |
+| Frontend | Interviewed 10 Oct 2026. Docs settled 10 Oct 2026; scaffold merged, issues #29-#43 | `docs/frontend/` (`FR-FE`, `NFR-FE`); also changed `docs/api-contract.md` (`series`, `truncated`) and FR-BE-4, FR-BE-17, FR-BE-33 |
 | Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/deployment/` (`FR-DP`, `NFR-DP`, `deployment-diagram.png`); also changed `SETUP.md` and `docs/architecture.md` |
 | Evals and README (eval set, number check, metrics table, trade-offs) | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs. Demo video on hold | `docs/evals/` (`FR-EV`, `NFR-EV`); also changed FR-DP-52, the plan (§4.1 video) and backend doc references |
 
@@ -57,7 +57,7 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 - [ ] Accepted for now (review of 10 Oct 2026): GitHub Actions pinned by major tag, not commit SHA (pin the two Google actions and add Dependabot before the repo goes public); base image `python:3.12-slim` not pinned to a digest (NFR-BE-8).
 - [ ] Docker image build is unverified: Docker is not installed locally, so the first CI run is its first real build.
 - [ ] Create the service account `voice-agent-runtime` and the Secret Manager secrets by hand (FR-DP-30, FR-DP-31).
-- [ ] Create the Vercel project from the repo: root `frontend/`, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment (FR-DP-40, 41).
+- [x] Create the Vercel project from the repo (done 10 Oct 2026, details in `SETUP.md` §4). Still to check: the Ignored Build Step skips a branch other than `main` and `dev` (not exercised yet) and the `dev` preview loads and calls `voice-agent-dev` once the frontend has a screen (FR-DP-41).
 - [ ] Set up the uptime check on prod `/health` (FR-DP-50).
 - [ ] Artifact Registry cleanup policy (FR-DP-54): policy file `infra/artifact-cleanup-policy.json` is in the repo (keep the last 3 versions per image name, delete the rest) and is set in dry-run mode. To finish: after both services have deployed under their new image names and some package has more than 3 versions, read the dry-run log entries to confirm the keep-3 rule works per image name (not verified yet), then apply it for real (command in SETUP.md). Rollback by SHA only reaches the last 3 images.
 - [x] Old `voice-agent/backend` package deleted (10 Oct 2026); both services run their own image names.
