@@ -18,7 +18,7 @@ Status as of 7 Oct 2026. Free-tier limits change, so check each provider's prici
 
 - Keys live in a local `.env` file, never in chat and never in git.
 - `.gitignore` excludes `.env`, `.env.*` (except `.env.example`) and `*.duckdb`.
-- Production secrets go in Cloud Run env vars or Secret Manager.
+- Production secrets go in Secret Manager only (FR-DP-31), created by hand once and injected into Cloud Run as environment variables. Never plain-text env vars.
 - Keep the repo private until you apply, then make it public. Before that, check that no secret was ever committed (`git log -p -- .env` should show nothing).
 
 ## 2. Google Cloud setup
@@ -92,20 +92,22 @@ gcloud artifacts repositories create voice-agent --repository-format=docker --lo
 
 Purpose: the registry where CI pushes the app's Docker image, and where Cloud Run deploys it from. The repo is tied to its region at creation.
 
-Note: `gcloud run deploy --source .` ignores this repo and uses its own `cloud-run-source-deploy` repo (created automatically on first use). `voice-agent` is used when the workflow builds and pushes images itself.
+Note: `gcloud run deploy --source .` ignores this repo and uses its own `cloud-run-source-deploy` repo (created automatically on first use). Decided 10 Oct 2026 (FR-DP-11): the workflow builds and pushes images itself to `voice-agent`, so `--source` is not used.
 
 ### 2.7 Cloud Run instance limits
 
-Set at deploy time, because the service doesn't exist yet:
+Set at deploy time, because the services don't exist yet. Two services (FR-DP-10, FR-DP-14): `voice-agent` (prod, from `main`, max 3) and `voice-agent-dev` (from `dev`, max 1). The workflow deploys an image it built:
 
 ```
-gcloud run deploy voice-agent-app --source . --region europe-west1 --min-instances 0 --max-instances 3
+gcloud run deploy voice-agent --image <registry path>:<commit SHA> --region europe-west1 --min-instances 0 --max-instances 3 --service-account voice-agent-runtime@voiceagentapp-510914.iam.gserviceaccount.com
 ```
+
+The `voice-agent-runtime` account and the secrets do not exist yet; they are created in the deployment build step (FR-DP-30, FR-DP-31).
 
 - **min 0**: scales to zero when idle, so an idle demo costs nothing. The first request after idle is slower (cold start).
 - **max 3**: caps how many containers run under load, which limits cost from traffic spikes or abuse. It works alongside the $10 spend cap in 2.2.
 
-For an existing service, use `gcloud run services update voice-agent-app --min-instances 0 --max-instances 3`.
+For an existing service, use `gcloud run services update voice-agent --min-instances 0 --max-instances 3`.
 
 ### 2.8 Deploy credentials for GitHub Actions (weekend 2)
 
@@ -180,4 +182,5 @@ Still to do: grant `github-deployer` `roles/storage.objectViewer` on this bucket
 - Cloud Run min/max instances (0 / 3) are passed at deploy time, since the service doesn't exist yet.
 - A first `gcloud run deploy --source .` failed because the repo has no app code or Dockerfile yet. `--source` deploys use their own `cloud-run-source-deploy` repo, not `voice-agent`.
 - Not tested: the WIF login from GitHub Actions. It only gets exercised on the first workflow run.
+- Deployment interviewed 10 Oct 2026 (`docs/deployment/`). To be changed from what is above: roles tightened per FR-DP-53 (`storage.admin` and `cloudbuild.builds.editor` removed), the `voice-agent-runtime` account, and Secret Manager secrets created by hand.
 - Next: minimal backend with a Dockerfile and `/health`, secrets in Secret Manager, the deploy workflow.

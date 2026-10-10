@@ -2,7 +2,11 @@
 
 Related: `docs/api-contract.md`, `docs/backend/`.
 
-Status: backend phase interviewed (7 Oct 2026); streaming phase interviewed (8 Oct 2026, `docs/streaming/`); frontend phase interviewed (10 Oct 2026, `docs/frontend/`). Deployment and eval details to be added after their interviews.
+Status: backend phase interviewed (7 Oct 2026); streaming phase interviewed (8 Oct 2026, `docs/streaming/`); frontend phase interviewed (10 Oct 2026, `docs/frontend/`); deployment phase interviewed (10 Oct 2026, `docs/deployment/`). Eval details to be added after their interview.
+
+## Deployment
+
+Diagram: `docs/deployment/deployment-diagram.png`. Two branches, `dev` and `main`. Each push that passes the checks builds the Docker image on the GitHub runner (data file downloaded from the private bucket, checksum verified) and deploys it to Cloud Run: `dev` to `voice-agent-dev`, `main` to `voice-agent`. Vercel builds the frontend from `main` (production) and `dev` (preview); the browser calls the matching Cloud Run service directly. Requirements: FR-DP, NFR-DP.
 
 ## Request flow (contract A, v1)
 
@@ -61,10 +65,14 @@ docs/
 | `/ask` streams over SSE; terminal event `result` or `error` | One-way progress is all we need; plain JSON form stays | WebSocket (two-way, heavier) |
 | LRU audio cache plus a daily TTS character budget | Credits are the first limit to run out; a hit costs nothing | Pre-recorded answers (not live); semantic question cache (could, false-hit risk) |
 | Flash v2.5, British male voice, config values | Fastest and about half the cost per character; chosen by listening test | Multilingual v2 (reads numbers better) |
+| Runner builds the image, not Cloud Build | The data file is downloaded and checksum-verified before `docker build`; the registry repo is ours and images are tagged by commit | `gcloud run deploy --source` (own hidden repo, would need the 201 MiB file uploaded as source) |
+| Two Cloud Run services (prod, dev), one runtime account, Secret Manager only | Dev previews get a real backend without risking prod CORS; the same code path is exercised | One backend only (previews blocked by CORS); a staging copy (double the setup) |
+| Vercel Git integration, production branch `main`; protected `main` requires green checks | No Vercel token to store; `main` only changes after green checks | Deploying the frontend from Actions with a long-lived token |
 | Football data (Transfermarkt datasets), read-only DuckDB | Current-ish, 12 joinable tables, natural to speak about | NYC taxi (2 tables), hotel bookings (2015–17), synthetic rent-a-car |
 
 ## Known limits (go in the README)
 
+- Hosting is one prod and one dev service, no staging, no infrastructure as code, no load balancer. At scale: a shared store for limits and cache, a staging environment, a managed domain and Terraform.
 - Rate limits and daily cap are in memory, so per instance (up to 3).
 - Schema handling stops at index + describe tools; retrieval over thousands of tables is the next step.
 - The audio cache is also per instance and empties on restart, so hits are best-effort.

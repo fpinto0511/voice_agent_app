@@ -9,7 +9,7 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 | Backend (API, agent, schema, sandbox, data, limits) | Interviewed. Francisco has reviewed all backend docs | `docs/backend/` |
 | Streaming | Interviewed 8 Oct 2026. Francisco has reviewed the docs | `docs/streaming/` (`FR-ST`, `NFR-ST`) and contract B in `docs/api-contract.md` |
 | Frontend | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/frontend/` (`FR-FE`, `NFR-FE`); also changed `docs/api-contract.md` (`series`, `truncated`) and FR-BE-4, FR-BE-17, FR-BE-33 |
-| Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Not started | `docs/deployment/` |
+| Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/deployment/` (`FR-DP`, `NFR-DP`, `deployment-diagram.png`); also changed `SETUP.md` and `docs/architecture.md` |
 | Evals and README (eval set, number check, metrics table, demo video, trade-offs) | Not started | `docs/evals/` |
 
 ### Topics to cover per phase
@@ -50,7 +50,12 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 
 - [x] Rename `ELEVEN_LABS_API_KEY` to `ELEVENLABS_API_KEY` in `.env`.
 - [ ] Verify the bucket copy: download it back and compare the SHA-256 (see `SETUP.md`, Data bucket).
-- [ ] Grant `github-deployer` `roles/storage.objectViewer` on the data bucket.
+- [ ] Grant `github-deployer` `roles/storage.objectViewer` on the data bucket (FR-DP-53 also removes `storage.admin`, `cloudbuild.builds.editor`).
+- [ ] Create the `dev` branch; turn on branch protection for `main` (PR + required checks `backend`, `frontend`) once the workflows exist (FR-DP-1..3).
+- [ ] Create the service account `voice-agent-runtime` and the Secret Manager secrets by hand (FR-DP-30, FR-DP-31).
+- [ ] Create the Vercel project from the repo: root `frontend/`, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment (FR-DP-40, 41).
+- [ ] Set up the uptime check on prod `/health` and the Artifact Registry cleanup policy (FR-DP-50, FR-DP-54).
+- [ ] Write the release checklist (FR-DP-52) in the README or `SETUP.md`.
 - [ ] Open the DuckDB file and check real tables and columns; write the schema catalog and the eval questions from it (FR-BE-46).
 - [ ] Clean up leftover rent-a-car wording in the plan (§3 rationale, §6 build plan "dataset script").
 - [ ] Check the ElevenLabs account: real monthly credits and the credit cost per character for Flash v2.5 (FR-ST-13 budget depends on it).

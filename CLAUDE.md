@@ -13,8 +13,8 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 - Backend: Python, FastAPI, DuckDB (read-only, file downloaded in the Docker build from a private bucket and checksum-verified), httpx for ElevenLabs, pytest.
 - Agent LLM: Gemini Flash (free tier) behind a thin provider interface; Groq as fallback. Eval on 2–3 models.
 - Frontend: React + TypeScript (Vite), Recharts. Deployed on Vercel.
-- Backend hosting: one Docker container on Cloud Run (`europe-west1`, min 0 / max 3 instances).
-- CI/CD: GitHub Actions → Workload Identity Federation → Artifact Registry repo `voice-agent` → Cloud Run.
+- Backend hosting: Docker container on Cloud Run (`europe-west1`, min 0), two services: `voice-agent` (prod, max 3) and `voice-agent-dev` (max 1).
+- CI/CD: GitHub Actions (runner builds the image) → Workload Identity Federation → Artifact Registry repo `voice-agent` → Cloud Run. Branches `dev` and `main`.
 
 ## Rules
 
@@ -39,7 +39,7 @@ _To be filled in as the backend and frontend are created (run, test, eval, deplo
 
 ## Requirements and decisions
 
-Full text: `docs/backend/functional.md` (FR-BE-n), `docs/backend/non-functional.md` (NFR-BE-n), `docs/streaming/` (FR-ST-n, NFR-ST-n), `docs/architecture.md`, `docs/api-contract.md` (shared shapes). Frontend and later phases get `docs/frontend/` etc. Update those, not this summary, when something changes.
+Full text: `docs/backend/functional.md` (FR-BE-n), `docs/backend/non-functional.md` (NFR-BE-n), `docs/streaming/` (FR-ST-n, NFR-ST-n), `docs/deployment/` (FR-DP-n, NFR-DP-n), `docs/architecture.md`, `docs/api-contract.md` (shared shapes). Frontend and later phases get `docs/frontend/` etc. Update those, not this summary, when something changes.
 
 Backend phase (interviewed 7 Oct 2026):
 - Monorepo: `backend/` (app, agent, sandbox, elevenlabs, data, evals, tests) and `frontend/`.
@@ -66,3 +66,11 @@ Frontend phase (interviewed 10 Oct 2026; `docs/frontend/`, FR-FE / NFR-FE):
 - Charts: bar, line, value, table; "Show SQL" and "Show data" toggles; up to 6 lines/bars (distinct `series` values × `y` columns) in one chart, 7–12 as small multiples, more than 12 falls back to a table (`MAX_SERIES`). Contract change: `chart_spec.series` (optional column to split by) and `truncated: boolean` in the `/ask` response.
 - Each answered entry shows a timings line (heard / answered / audio after, FR-FE-27) from `result.timings`, `Server-Timing` headers and a browser measurement.
 - Tests: Vitest + Testing Library with mocked fetch and faked mic/audio, plus `jest-axe` in CI; no end-to-end browser test in v1. Manual keyboard, NVDA and VoiceOver pass before release.
+
+Deployment phase (interviewed 10 Oct 2026; `docs/deployment/`, FR-DP / NFR-DP, diagram `deployment-diagram.png`):
+- Branches: `dev` (daily work) and `main` (production); `main` is protected (PR from `dev`, required checks `backend` and `frontend`). Checks run on every push and PR: ruff, pytest, tsc, Vitest + jest-axe, colour check, vite build.
+- Backend: the GitHub runner downloads the DuckDB file from the bucket, builds the image (SHA-256 verified), tags it with the commit SHA, pushes to `voice-agent`, deploys with `--image` (no `--source`, no Cloud Build). Push to `dev` → `voice-agent-dev`; merge to `main` → `voice-agent`. Startup probe and post-deploy check on `/health`; the old revision keeps serving if the new one fails.
+- Identity and secrets: both services run as `voice-agent-runtime` (only `secretAccessor` on the named secrets). Keys live in Secret Manager only, created by hand, injected with `--set-secrets` at `latest`. `github-deployer` roles tightened (FR-DP-53).
+- CORS via `ALLOWED_ORIGINS`: prod allows the production site only; dev allows the dev preview and `localhost:5173`. Dev has lower limits and shares ElevenLabs credits and the $10 cap with prod.
+- Frontend: Vercel Git integration, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment. No custom domain in v1 (added later).
+- Operations: Cloud Run logs, one uptime check on prod `/health` (email), budget alerts at 50% and 90%, written release checklist before sharing the link, rollback by redeploying a commit SHA (should).
