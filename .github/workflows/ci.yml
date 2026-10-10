@@ -11,8 +11,9 @@ permissions:
 env:
   PROJECT: voiceagentapp-510914
   REGION: europe-west1
-  # Artifact Registry repo `voice-agent`, image `backend`.
-  IMAGE: europe-west1-docker.pkg.dev/voiceagentapp-510914/voice-agent/backend
+  # Artifact Registry repo `voice-agent`. Each service has its own image name (<repo>/<service>),
+  # so the cleanup policy keeps the last 3 images per service (FR-DP-54).
+  IMAGE_REPO: europe-west1-docker.pkg.dev/voiceagentapp-510914/voice-agent
 
 jobs:
   # Required status check for main (FR-DP-2). A `frontend` job is added with the frontend.
@@ -57,14 +58,14 @@ jobs:
       - name: Build and push the image (tagged with the commit SHA)
         run: |
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
-          docker build -t "$IMAGE:$GITHUB_SHA" backend
-          docker push "$IMAGE:$GITHUB_SHA"
+          docker build -t "$IMAGE_REPO/$SERVICE:$GITHUB_SHA" backend
+          docker push "$IMAGE_REPO/$SERVICE:$GITHUB_SHA"
 
       # Keys are added with --set-secrets once the app reads them (FR-DP-31).
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy "$SERVICE" \
-            --image "$IMAGE:$GITHUB_SHA" \
+            --image "$IMAGE_REPO/$SERVICE:$GITHUB_SHA" \
             --region "$REGION" \
             --service-account "voice-agent-runtime@$PROJECT.iam.gserviceaccount.com" \
             --min-instances 0 \
