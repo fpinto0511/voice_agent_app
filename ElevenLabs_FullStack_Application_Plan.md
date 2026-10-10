@@ -128,7 +128,7 @@ Your story for this role: **"I've spent three years turning ambiguous business p
 
 **Quality**
 
-- [ ] **An evaluation set:** about 30 questions, each with a *reference SQL query*. The runner compares the agent's result with the reference result and reports **accuracy, median/95th-percentile speed and cost per question**. Put the table in the README.
+- [ ] **An evaluation set:** 50-60 questions (raised from about 30 on 10 Oct 2026, so the accuracy figure means something), tagged by type, each with a *reference SQL query*. The runner compares the agent's result with the reference result and reports **accuracy, median/95th-percentile speed and cost per question**. Put the table in the README.
 - [ ] **Tests (pytest):**
   - the SQL sandbox rejects writes
   - the agent loop runs against a fake LLM
@@ -154,7 +154,7 @@ Your story for this role: **"I've spent three years turning ambiguous business p
 ### 4.2 Nice-to-have (version 2, only after you've applied)
 
 - **Conversation memory** for follow-ups ("and for SUVs only?")
-- **Speed breakdown per stage**: speech-to-text, LLM, SQL, text-to-speech. Show it in the UI and discuss it in interviews.
+- **Speed breakdown per stage**: speech-to-text, LLM, SQL, text-to-speech. Show it in the UI and discuss it in interviews. (Moved to version 1 on 10 Oct 2026: FR-FE-27.)
 - **Usage analytics**: log questions, success rate and retries, plus a small funnel or retention page. Good material for the Data Science role.
 - **Comparing models or prompts** on the evaluation set, as a table of accuracy against cost. Good for Renesas.
 - **Upload your own CSV** and ask questions about it
@@ -180,7 +180,7 @@ User accounts, payments, multi-tenancy, mobile apps, fine-tuning. They add time 
    │                    └── final_answer {text, sql, chart_spec}
    └── /speak ─────► ElevenLabs text-to-speech (streaming)
 
- evals/ ── 30 questions + reference SQL ──► accuracy · speed · cost table
+ evals/ ── 50-60 questions + reference SQL ──► accuracy · speed · cost table
  tests/ ── sandbox safety · agent loop (fake LLM) · API contracts
 ```
 

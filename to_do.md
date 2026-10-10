@@ -1,6 +1,6 @@
 # To do
 
-Updated 8 Oct 2026. Process: `/extensive-interview` per phase, answers land in `docs/` as numbered requirements, then a summary in `CLAUDE.md`.
+Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in `docs/` as numbered requirements, then a summary in `CLAUDE.md`.
 
 ## Interviews
 
@@ -8,7 +8,7 @@ Updated 8 Oct 2026. Process: `/extensive-interview` per phase, answers land in `
 |---|---|---|
 | Backend (API, agent, schema, sandbox, data, limits) | Interviewed. Francisco has reviewed all backend docs | `docs/backend/` |
 | Streaming | Interviewed 8 Oct 2026. Francisco has reviewed the docs | `docs/streaming/` (`FR-ST`, `NFR-ST`) and contract B in `docs/api-contract.md` |
-| Frontend | Not started | `docs/frontend/` (`FR-FE`, `NFR-FE`) |
+| Frontend | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/frontend/` (`FR-FE`, `NFR-FE`); also changed `docs/api-contract.md` (`series`, `truncated`) and FR-BE-4, FR-BE-17, FR-BE-33 |
 | Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Not started | `docs/deployment/` |
 | Evals and README (eval set, number check, metrics table, demo video, trade-offs) | Not started | `docs/evals/` |
 
@@ -36,7 +36,7 @@ Updated 8 Oct 2026. Process: `/extensive-interview` per phase, answers land in `
 - Logging and monitoring.
 
 **Evals and README**
-- The 30-question set, including off-topic and unanswerable questions; reference SQL; result comparison rules.
+- The 50-60 question set, tagged by type (simple, join, aggregate, ambiguous, off-topic, unanswerable), with a per-type report; reference SQL; result comparison rules.
 - The check that spoken numbers match `rows`.
 - Models to compare; accuracy / latency / cost table; how failures are reported.
 - README structure, architecture diagram, demo video.
@@ -54,6 +54,7 @@ Updated 8 Oct 2026. Process: `/extensive-interview` per phase, answers land in `
 - [ ] Open the DuckDB file and check real tables and columns; write the schema catalog and the eval questions from it (FR-BE-46).
 - [ ] Clean up leftover rent-a-car wording in the plan (§3 rationale, §6 build plan "dataset script").
 - [ ] Check the ElevenLabs account: real monthly credits and the credit cost per character for Flash v2.5 (FR-ST-13 budget depends on it).
+- [ ] Check the speech-to-text credit cost per second, and the keyterm surcharge and 20 s minimum above 100 terms (FR-ST-5; reported, not confirmed). Include it in the credit maths.
 - [ ] List the voices a free-tier key can use and pick the British male voice by listening; set the voice ID in config (FR-ST-10).
 - [ ] Test an ElevenLabs call from Cloud Run early for the free-tier IP block (`detected_unusual_activity`); decide on a paid plan if blocked.
 - [ ] Test MP3 with `MediaSource` on Safari and iPhone; confirm the fallback works (NFR-ST-8).
