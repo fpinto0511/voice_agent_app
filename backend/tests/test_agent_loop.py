@@ -1,0 +1,221 @@
+import duckdb
+import pytest
+
+from app.agent.loop import MAX_FAILED_SQL, MAX_STEPS, NO_ANSWER_MESSAGE, run_agent
+from app.agent.provider import LLMReply, ToolCall
+from app.db import new_cursor, open_database
+from tests.fakes import FakeLLM, text_reply, tool_reply
+
+
+@pytest.fixture(scope="module")
+def small_db(tmp_path_factory):
+    path = tmp_path_factory.mktemp("agent") / "small.duckdb"
+    setup = duckdb.connect(str(path))
+    setup.execute("CREATE TABLE clubs (name VARCHAR, founded INTEGER)")
+    setup.execute("INSERT INTO clubs VALUES ('Ajax', 1900), ('Benfica', 1904)")
+    setup.close()
+    db = open_database(path)
+    yield db
+    db.close()
+
+
+@pytest.fixture
+def cursor(small_db):
+    return new_cursor(small_db)
+
+
+GOOD_SQL = "SELECT name FROM clubs ORDER BY founded"
+BAD_SQL = "SELECT nope FROM clubs"
+CHART = {"type": "table"}
+
+
+def good_query():
+    return tool_reply("run_sql", query=GOOD_SQL)
+
+
+def bad_query():
+    return tool_reply("run_sql", query=BAD_SQL)
+
+
+def finish(status="answered", answer="Ajax is the oldest."):
+    return tool_reply("final_answer", status=status, answer=answer, chart_spec=CHART)
+
+
+def tool_messages(llm, call_index):
+    return [m for m in llm.received[call_index] if m["role"] == "tool"]
+
+
+def test_defaults_are_the_documented_limits():
+    assert (MAX_STEPS, MAX_FAILED_SQL) == (6, 3)
+
+
+def test_happy_path_uses_all_tools_and_returns_sql_and_rows_of_the_query(cursor):
+    llm = FakeLLM([
+        tool_reply("list_tables"),
+        tool_reply("describe_table", name="clubs"),
+        good_query(),
+        finish(),
+    ])
+    result = run_agent("Which club is oldest?", llm, cursor)
+    assert result.status == "answered"
+    assert result.answer == "Ajax is the oldest."
+    assert result.sql == GOOD_SQL
+    assert result.rows == [("Ajax",), ("Benfica",)]
+    assert result.truncated is False
+    assert result.chart_spec == CHART
+    assert result.steps == 4
+    assert result.failed_sql == 0
+
+
+def test_first_message_is_the_question_and_the_system_prompt_comes_first_when_given(cursor):
+    llm = FakeLLM([finish("off_topic", "Football only.")])
+    run_agent("Hello?", llm, cursor, system_prompt="You are a football analyst.")
+    assert llm.received[0] == [
+        {"role": "system", "content": "You are a football analyst."},
+        {"role": "user", "content": "Hello?"},
+    ]
+
+
+def test_tool_results_reach_the_llm_on_the_next_call(cursor):
+    llm = FakeLLM([tool_reply("list_tables"), finish("no_answer", "x")])
+    run_agent("q", llm, cursor)
+    (message,) = tool_messages(llm, 1)
+    assert message["name"] == "list_tables"
+    assert message["tool_call_id"] == "call-list_tables"
+    assert "clubs" in message["content"] or "players" in message["content"]
+
+
+def test_never_finishing_returns_no_answer_after_exactly_six_steps(cursor):
+    llm = FakeLLM([tool_reply("list_tables")] * 10)
+    result = run_agent("q", llm, cursor)
+    assert result.status == "no_answer"
+    assert result.answer == NO_ANSWER_MESSAGE
+    assert result.sql is None and result.rows == []
+    assert llm.calls == 6 and result.steps == 6
+
+
+def test_finishing_on_step_six_still_works(cursor):
+    llm = FakeLLM([good_query()] + [tool_reply("list_tables")] * 4 + [finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert result.steps == 6
+
+
+def test_a_lower_step_limit_shifts_the_boundary(cursor):
+    script = [tool_reply("list_tables"), good_query(), finish()]
+    assert run_agent("q", FakeLLM(script), cursor, max_steps=3).status == "answered"
+    llm = FakeLLM(script)
+    assert run_agent("q", llm, cursor, max_steps=2).status == "no_answer"
+    assert llm.calls == 2
+
+
+def test_third_failed_sql_returns_no_answer_without_another_llm_call(cursor):
+    llm = FakeLLM([bad_query()] * 5)
+    result = run_agent("q", llm, cursor)
+    assert result.status == "no_answer"
+    assert result.answer == NO_ANSWER_MESSAGE
+    assert result.failed_sql == 3
+    assert llm.calls == 3
+
+
+def test_two_failures_then_a_success_answers_with_the_rows_of_the_last_success(cursor):
+    llm = FakeLLM([bad_query(), bad_query(), good_query(), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert result.failed_sql == 2
+    assert result.sql == GOOD_SQL
+    assert result.rows == [("Ajax",), ("Benfica",)]
+
+
+def test_a_failure_after_a_success_does_not_replace_the_last_successful_rows(cursor):
+    llm = FakeLLM([good_query(), bad_query(), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.sql == GOOD_SQL
+    assert result.rows == [("Ajax",), ("Benfica",)]
+
+
+def test_the_duckdb_error_text_goes_back_to_the_llm(cursor):
+    llm = FakeLLM([bad_query(), good_query(), finish()])
+    run_agent("q", llm, cursor)
+    (message,) = tool_messages(llm, 1)
+    assert "nope" in message["content"]  # DuckDB: Referenced column "nope" not found ...
+
+
+def test_a_rejected_statement_counts_as_failed_sql_and_the_reason_goes_back(cursor):
+    llm = FakeLLM([tool_reply("run_sql", query="DROP TABLE clubs"), finish("no_answer", "x")])
+    result = run_agent("q", llm, cursor)
+    assert result.failed_sql == 1
+    assert "Only SELECT" in tool_messages(llm, 1)[0]["content"]
+
+
+def test_unknown_tool_name_goes_back_as_an_error_and_the_loop_continues(cursor):
+    llm = FakeLLM([tool_reply("drop_everything"), finish("off_topic", "Football only.")])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "off_topic"
+    assert "Unknown tool 'drop_everything'" in tool_messages(llm, 1)[0]["content"]
+
+
+def test_bad_arguments_go_back_as_an_error_and_the_loop_continues(cursor):
+    llm = FakeLLM([tool_reply("describe_table"), finish("off_topic", "x")])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "off_topic"
+    assert "name" in tool_messages(llm, 1)[0]["content"]
+
+
+def test_a_tool_call_with_no_arguments_at_all_is_an_error_not_a_crash(cursor):
+    reply = LLMReply(tool_call=ToolCall(id="c1", name="run_sql", args=None))
+    llm = FakeLLM([reply, finish("off_topic", "x")])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "off_topic"
+    assert "query" in tool_messages(llm, 1)[0]["content"]
+
+
+@pytest.mark.parametrize("status", ["off_topic", "no_answer"])
+def test_off_topic_and_no_answer_pass_through_with_no_sql_or_rows(cursor, status):
+    result = run_agent("q", FakeLLM([good_query(), finish(status, "Cannot help.")]), cursor)
+    assert (result.status, result.answer) == (status, "Cannot help.")
+    assert result.sql is None
+    assert result.rows == []
+    assert result.truncated is False
+
+
+def test_answered_without_a_successful_query_is_sent_back_and_counts_as_a_step(cursor):
+    llm = FakeLLM([finish(), good_query(), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert result.steps == 3
+    assert "run_sql" in tool_messages(llm, 1)[0]["content"]
+
+
+def test_answered_after_only_failed_queries_is_also_sent_back(cursor):
+    llm = FakeLLM([bad_query(), finish(), finish("no_answer", "x")])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "no_answer"
+    assert "run_sql" in tool_messages(llm, 2)[-1]["content"]
+
+
+def test_plain_text_reply_counts_as_a_step_and_the_model_is_told_to_use_a_tool(cursor):
+    llm = FakeLLM([text_reply("Ajax, I think."), good_query(), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert result.steps == 3
+    last = llm.received[1][-1]
+    assert last["role"] == "user" and "tool" in last["content"]
+
+
+def test_token_usage_is_summed_across_calls(cursor):
+    llm = FakeLLM([
+        tool_reply("list_tables", input_tokens=100, output_tokens=10),
+        tool_reply("final_answer", input_tokens=150, output_tokens=20, status="off_topic", answer="x"),
+    ])
+    result = run_agent("q", llm, cursor)
+    assert (result.usage.input_tokens, result.usage.output_tokens) == (250, 30)
+
+
+def test_truncated_flag_comes_from_the_last_successful_query(small_db):
+    cursor = new_cursor(small_db)
+    llm = FakeLLM([good_query(), finish()])
+    # max_rows=1 makes the sandbox cut the 2-row result
+    result = run_agent("q", llm, cursor, max_rows=1)
+    assert result.rows == [("Ajax",)]
+    assert result.truncated is True
