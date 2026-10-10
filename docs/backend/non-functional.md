@@ -4,7 +4,7 @@ How well, how fast, how safely, built with what. Functional behaviour is in `fun
 
 | ID | Pri | Requirement | How verified |
 |---|---|---|---|
-| NFR-BE-1 | M | **Accuracy:** ≥ 80% of the 50-60 eval questions return a result equal to the reference SQL result (row order ignored). Results are reported as a count with its denominator (for example 43 of 54) and per question type (simple, join, aggregate, ambiguous, off-topic, unanswerable). Results below target are published, not hidden. | Eval runner (FR-EV, later). |
+| NFR-BE-1 | M | **Accuracy:** ≥ 80% of the 50-60 eval questions return a result equal to the reference SQL result (row order ignored). Results are reported as a count with its denominator (for example 43 of 54) and per question type (simple, join, aggregate, ambiguous, off-topic, unanswerable). Results below target are published, not hidden. | Eval runner (`docs/evals/`, FR-EV-10..31). The published headline is the holdout figure (FR-EV-3). |
 | NFR-BE-2 | M | **Latency:** `/ask` p50 ≤ 3 s and p95 ≤ 8 s, measured server-side from request received to response sent. Treated as a target: published even if missed. | Eval runner timing. |
 | NFR-BE-3 | M | **Cost:** ≤ $0.01 per `/ask` including retries (free-tier runs report the equivalent paid price). | Eval runner token counts × price table. |
 | NFR-BE-4 | M | **Security:** ElevenLabs and LLM keys exist only on the server (env locally, Secret Manager in production). Never logged, never returned, never in git. | Test that no response or log line contains the key values; `git log -p -- .env` empty. |

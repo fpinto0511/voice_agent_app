@@ -2,7 +2,7 @@
 
 Related: `docs/api-contract.md`, `docs/backend/`.
 
-Status: backend phase interviewed (7 Oct 2026); streaming phase interviewed (8 Oct 2026, `docs/streaming/`); frontend phase interviewed (10 Oct 2026, `docs/frontend/`); deployment phase interviewed (10 Oct 2026, `docs/deployment/`). Eval details to be added after their interview.
+Status: backend phase interviewed (7 Oct 2026); streaming phase interviewed (8 Oct 2026, `docs/streaming/`); frontend phase interviewed (10 Oct 2026, `docs/frontend/`); deployment phase interviewed (10 Oct 2026, `docs/deployment/`). eval phase interviewed (10 Oct 2026, `docs/evals/`).
 
 ## Deployment
 
