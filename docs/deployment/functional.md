@@ -13,7 +13,7 @@ Terms: **prod** = the Cloud Run service `voice-agent` and the Vercel production 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
 | FR-DP-1 | M | Two long-lived branches: `dev` (daily work; branch off it, merge back freely) and `main` (production). `main` changes only through a pull request from `dev`. | Settings review; a direct push to `main` is rejected. |
-| FR-DP-2 | M | Branch protection on `main`: pull request required, required status checks `backend` and `frontend` must pass, no direct pushes. GitHub confirmed on 10 Oct 2026 that the repo's settings allow these rules. | Open a PR with a failing test: the merge button is blocked. |
+| FR-DP-2 | M | Branch protection on `main`: pull request required, required status checks `backend` and `frontend` must pass, no direct pushes. **Deferred until the repo is public** (decided 10 Oct 2026): GitHub's API refused the rule on the private repo on the free plan ("Upgrade to GitHub Pro or make this repository public"), which contradicted an earlier note that the settings allowed it. Until then it is held by convention: work on `dev`, and `main` changes only through a pull request from `dev`. The backend `deploy` job still `needs` the checks (FR-DP-10), so a red build never deploys even from a direct push. | Once public: open a PR with a failing test and see the merge button blocked. Until then: review of `git log main`. |
 | FR-DP-3 | M | The checks run on every push to `dev` and `main` and on every pull request. Backend: `ruff`, `pytest` (network off for unit and contract tests, NFR-BE-7). Frontend: `tsc`, Vitest with `jest-axe`, the no-hard-coded-colours check (NFR-FE), `vite build`. | CI config; a deliberate failure in each step turns the run red. |
 
 ## Backend pipeline
@@ -46,7 +46,7 @@ Terms: **prod** = the Cloud Run service `voice-agent` and the Vercel production 
 |---|---|---|---|
 | FR-DP-40 | M | Vercel's own GitHub integration builds the frontend (root directory `frontend/`). The production branch is `main`; `dev` gets a stable preview URL. Preview builds of every other branch are turned off. | Vercel project settings review. |
 | FR-DP-41 | M | `VITE_API_URL` is set per environment: Production points to the prod service, Preview points to the dev service (FR-FE-60). | Open each site; its network calls go to the matching service. |
-| FR-DP-42 | M | Production reaches Vercel only after a pull request passed the checks (FR-DP-2); Vercel's own build is not gated separately. The `dev` preview is not gated by the checks. It is the dev environment. | Review. |
+| FR-DP-42 | M | Production reaches Vercel only after a pull request passed the checks (FR-DP-2; by convention until the repo is public, because Vercel builds any push to `main`); Vercel's own build is not gated separately. The `dev` preview is not gated by the checks. It is the dev environment. | Review. |
 | FR-DP-43 | M | Audio and long streams never pass through Vercel functions (CLAUDE.md rule); the frontend is static files. | The Vercel project has no `api/` directory or functions. |
 | FR-DP-44 | M | No custom domain in v1: the production site uses its `*.vercel.app` URL. A custom domain comes later; adding it means one more entry in prod `ALLOWED_ORIGINS`. | Decision recorded; revisit before applying. |
 
