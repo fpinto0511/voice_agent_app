@@ -16,7 +16,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 | `GET /health` | none | `200 {"ok": true}` | FR-BE-4 |
 | `POST /api/transcribe` | audio body, ≤ 15 s | `{"text": string}` | FR-BE-1, FR-ST-2, FR-ST-3 |
 | `POST /api/ask` | `{"question": string}` (≤ 300 chars, single turn) | see below | FR-BE-2 |
-| `POST /api/speak` | `{"text": string}` (≤ 400 chars) | streamed audio (MP3 by default) | FR-BE-3, FR-ST-10..15 |
+| `POST /api/speak` | `{"text": string, "signature"?: string}` (text ≤ 400 chars; `signature` is the one returned by `/ask`, required when signing is on) | streamed audio (MP3 by default) | FR-BE-3, FR-ST-10..15 |
 
 ## `/api/ask` response
 
@@ -26,13 +26,18 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
   "answer": "one sentence, written to be read aloud",
   "sql": "SELECT ... | null",
   "rows": [{"col": "value"}],
-  "chart_spec": {"type": "bar | line | value | table", "x": "col", "y": ["col"], "title": "string"}
+  "truncated": false,
+  "signature": "hex string, present only when answer signing is on",
+  "chart_spec": {"type": "bar | line | value | table", "x": "col", "y": ["col"], "series": "col (optional)", "title": "string"}
 }
 ```
 
 - `rows` and `sql` come from the last successful query; `rows` has at most 1,000 entries (FR-BE-33).
-- For `no_answer` and `off_topic`, `sql` may be null, `rows` is `[]`, and `chart_spec` is `{"type": "table"}`.
-- `chart_spec` is validated per chart type (FR-BE-17); on any failed rule the server replaces it with `{"type": "table"}`. The frontend can therefore trust `x` and `y` to be real columns.
+- `truncated` is `true` when the query matched more than 1,000 rows and `rows` holds only the first 1,000 (FR-BE-33). The frontend then says so next to the chart or table. `false` otherwise.
+- `signature` is the HMAC of `answer` (FR-ST-16). It is present only when signing is on; the frontend passes it back to `/speak` unchanged. CORS exposes the `Server-Timing` header of `/transcribe` and `/speak` (FR-BE-6).
+- For `no_answer` and `off_topic`, `sql` may be null, `rows` is `[]`, `truncated` is `false`, and `chart_spec` is `{"type": "table"}`.
+- `chart_spec` is validated per chart type (FR-BE-17); on any failed rule the server replaces it with `{"type": "table"}`. The frontend can therefore trust `x`, `y` and `series` to be real columns.
+- `series` is optional and only on `bar` and `line`. It names a column whose distinct values each become one line or bar group (for example `"player"`). Lines = distinct `series` values × `y` columns, at most 12 (`MAX_SERIES`); the frontend does the grouping from the long-format `rows` and chooses the layout (one chart up to 6, small multiples for 7–12).
 - `value` means one row and one number: the frontend shows it as a big number with `title` as the label.
 - `answer` is at most 400 characters (FR-BE-16).
 
@@ -49,6 +54,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 | `no_speech` | 422 | No speech found in the audio, or clip under 100 ms |
 | `stt_unavailable` | 502 | ElevenLabs speech-to-text failed |
 | `tts_unavailable` | 502 | ElevenLabs text-to-speech failed, or the daily character budget is used up (the UI then shows text only) |
+| `invalid_signature` | 403 | `/speak` text and signature do not match, or the signature is missing while signing is on (FR-ST-16) |
 
 HTTP statuses for each code are proposed; confirm during implementation.
 
