@@ -184,7 +184,30 @@ To adopt a new snapshot: upload under a new dated path (never overwrite), record
 
 Still to do: grant `github-deployer` `roles/storage.objectViewer` on this bucket (it currently has the broader `storage.admin`), and verify the bucket copy by downloading it back and comparing the hash.
 
-## 4. Status
+## 4. Vercel project and backend CORS
+
+Set up on 10 Oct 2026 (FR-DP-40 to FR-DP-43). The frontend is static files; nothing runs in Vercel functions.
+
+| Setting | Value |
+|---|---|
+| Project | `voice-agent-app` (team `me`, Hobby), imported from `fpinto0511/voice_agent_app` |
+| Root Directory / preset | `frontend` / Vite (`npm run build`, output `dist`) |
+| Node.js version | 22.x (matches `frontend/.nvmrc` and CI) |
+| Production branch | `main`; production URL `https://voice-agent-app-psi.vercel.app` |
+| `dev` preview | stable alias `https://voice-agent-app-git-dev-me-15cc.vercel.app` (Vercel's SSO login protects previews; only the owner can open it) |
+| `VITE_API_URL` | Production: the `voice-agent` Cloud Run URL. Preview: the `voice-agent-dev` Cloud Run URL. No trailing slash, baked in at build time, so changing it needs a redeploy |
+| Ignored Build Step | Custom, so only `main` and `dev` build (the Hobby plan cannot restrict Preview branch tracking): `[ "$VERCEL_GIT_COMMIT_REF" = "main" ] \|\| [ "$VERCEL_GIT_COMMIT_REF" = "dev" ] && exit 1 \|\| exit 0` (exit 1 builds, exit 0 skips; write the `\|\|` as `||` in the field) |
+
+Backend CORS (`ALLOWED_ORIGINS`, FR-DP-32) is an environment variable on each Cloud Run service. The deploy step does not set it, so it should survive deploys (not yet confirmed: check after the next deploy of each service). Production never lists localhost.
+
+```
+gcloud run services update voice-agent --region europe-west1 --update-env-vars "ALLOWED_ORIGINS=https://voice-agent-app-psi.vercel.app"
+gcloud run services update voice-agent-dev --region europe-west1 --update-env-vars "^@^ALLOWED_ORIGINS=https://voice-agent-app-git-dev-me-15cc.vercel.app,http://localhost:5173"
+```
+
+The `^@^` prefix changes the list separator, because the dev value contains a comma. Verified with a preflight request: an allowed origin gets `access-control-allow-origin`; any other origin gets a 400 with no such header.
+
+## 5. Status
 
 - Done: APIs enabled, billing, spend cap, Artifact Registry repo, WIF and deployer roles, GitHub variables.
 - Cloud Run min/max instances (0 / 3) are passed at deploy time, since the service doesn't exist yet.
