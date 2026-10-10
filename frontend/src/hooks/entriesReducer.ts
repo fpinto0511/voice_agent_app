@@ -37,6 +37,6 @@ export function entriesReducer(state: Entry[], action: EntriesAction): Entry[] {
       return update(state, action.id, (e) => ({ ...e, open: !e.open }))
     case 'retry':
       // Same entry, same question: it goes back to pending instead of adding a new one.
-      return update(state, action.id, ({ errorMessage: _dropped, ...e }) => ({ ...e, status: 'pending' }))
+      return update(state, action.id, (e) => ({ ...e, status: 'pending', errorMessage: undefined }))
   }
 }

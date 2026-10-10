@@ -130,4 +130,27 @@ describe('useAsk', () => {
     unmount()
     expect(signal.aborted).toBe(true)
   })
+
+  it('retry ignores an entry that is not failed', async () => {
+    askMock.mockResolvedValue(fixtures.bar)
+    const { result } = renderHook(() => useAsk())
+    act(() => result.current.submit('q', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('answered'))
+
+    act(() => result.current.retry(result.current.entries[0].id))
+    expect(askMock).toHaveBeenCalledTimes(1)
+    expect(result.current.entries[0].status).toBe('answered')
+  })
+
+  it('a second failure after retry leaves the entry failed again', async () => {
+    askMock.mockImplementation(rejectWith(new ApiError('llm_unavailable', '')))
+    const { result } = renderHook(() => useAsk())
+    act(() => result.current.submit('q', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+
+    act(() => result.current.retry(result.current.entries[0].id))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+    expect(askMock).toHaveBeenCalledTimes(2)
+    expect(result.current.entries).toHaveLength(1)
+  })
 })
