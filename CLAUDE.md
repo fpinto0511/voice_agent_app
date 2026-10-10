@@ -37,7 +37,7 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 
 Backend (from `backend/`; Python 3.12 and dependencies via uv, locked in `uv.lock`):
 - Install: `uv sync`
-- Run: `uv run uvicorn app.main:app --reload --port 8000`
+- Run: `uv run uvicorn app.main:app --reload --port 8000`. To load `.env` (e.g. `ALLOWED_ORIGINS`): `uv run --env-file ../.env uvicorn app.main:app --reload --port 8000`. Empty `ALLOWED_ORIGINS` allows no origin.
 - Lint: `uv run ruff check .`
 - Test: `uv run pytest`
 - Add a dependency: `uv add <pkg>` (`--dev` for tooling), then commit `pyproject.toml` and `uv.lock`.

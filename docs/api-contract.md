@@ -56,7 +56,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 | `tts_unavailable` | 502 | ElevenLabs text-to-speech failed, or the daily character budget is used up (the UI then shows text only) |
 | `invalid_signature` | 403 | `/speak` text and signature do not match, or the signature is missing while signing is on (FR-ST-16) |
 
-HTTP statuses for each code are proposed; confirm during implementation.
+HTTP statuses are confirmed and implemented in `backend/app/errors.py`. Oversize audio is `invalid_input` with 413; every other `invalid_input` is 422. A request body that fails validation also returns `invalid_input` 422.
 
 ## Contract B: `/api/ask` as a stream (after A works)
 
