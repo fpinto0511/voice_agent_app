@@ -84,8 +84,8 @@ Contrast, computed from the hex values (WCAG relative luminance):
 | Accent `#d2703f` on bg `#131210` | about 5.4 | AA text, graphics |
 | `--color-on-accent` on accent (button label) | about 5.4 | AA |
 | Muted `#9e968a` on bg | about 6.4 | AA |
-| Muted on surface `#1e1c1a` | about 5.7 | AA |
-| Text `#efece6` on bg | above 14 | AAA |
+| Muted on surface `#1e1c1a` | about 5.8 | AA |
+| Text `#efece6` on bg | about 15.9 | AAA |
 | Accent-deep `#8f4523` on bg | about 2.7 | Fails; keep for fills only |
 
 ## Base classes (`base.css`)
