@@ -19,11 +19,36 @@ jobs:
   # Required status check for main (FR-DP-2). A `frontend` job is added with the frontend.
   backend:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: backend
+    env:
+      # A missing data file fails the data tests instead of skipping them.
+      REQUIRE_DATA: "1"
     steps:
       - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      # The cache key is the checksum file, so the 201 MiB download (bucket egress counts against the
+      # $10 cap) happens only when the snapshot changes (FR-BE-43). Path and checksum: SETUP.md.
+      - uses: actions/cache@v4
+        id: data
+        with:
+          path: backend/data/transfermarkt-datasets.duckdb
+          key: duckdb-${{ hashFiles('backend/data/transfermarkt.sha256') }}
+      - name: Download the DuckDB file
+        if: steps.data.outputs.cache-hit != 'true'
+        run: gcloud storage cp gs://voiceagentapp-510914-data/transfermarkt/2026-07-06/transfermarkt-datasets.duckdb backend/data/
+      # Also verifies a cached file.
+      - name: Verify the checksum
+        working-directory: backend/data
+        run: sha256sum -c transfermarkt.sha256
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.10.9"
@@ -51,8 +76,14 @@ jobs:
           service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@v2
 
-      # Object path and checksum are pinned in SETUP.md and backend/data/transfermarkt.sha256.
+      # Same cache as the backend job; the Dockerfile verifies the checksum again at build time.
+      - uses: actions/cache@v4
+        id: data
+        with:
+          path: backend/data/transfermarkt-datasets.duckdb
+          key: duckdb-${{ hashFiles('backend/data/transfermarkt.sha256') }}
       - name: Download the DuckDB file
+        if: steps.data.outputs.cache-hit != 'true'
         run: gcloud storage cp gs://voiceagentapp-510914-data/transfermarkt/2026-07-06/transfermarkt-datasets.duckdb backend/data/
 
       - name: Build and push the image (tagged with the commit SHA)
