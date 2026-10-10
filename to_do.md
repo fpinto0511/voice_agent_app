@@ -59,7 +59,8 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 - [ ] Create the service account `voice-agent-runtime` and the Secret Manager secrets by hand (FR-DP-30, FR-DP-31).
 - [ ] Create the Vercel project from the repo: root `frontend/`, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment (FR-DP-40, 41).
 - [ ] Set up the uptime check on prod `/health` (FR-DP-50).
-- [x] Artifact Registry cleanup policy (FR-DP-54): keep the last 3 versions per image name, delete the rest. Policy file `infra/artifact-cleanup-policy.json`; each service pushes to its own image name (`voice-agent/<service>`), so dev builds cannot evict the image prod runs.
+- [ ] Artifact Registry cleanup policy (FR-DP-54): policy file `infra/artifact-cleanup-policy.json` is in the repo (keep the last 3 versions per image name, delete the rest) and is set in dry-run mode. To finish: after both services have deployed under their new image names and some package has more than 3 versions, read the dry-run log entries to confirm the keep-3 rule works per image name (not verified yet), then apply it for real (command in SETUP.md). Rollback by SHA only reaches the last 3 images.
+- [ ] After both services run the new image names, delete the old `voice-agent/backend` package: `gcloud artifacts docker images delete europe-west1-docker.pkg.dev/voiceagentapp-510914/voice-agent/backend --delete-tags`.
 - [ ] Write the release checklist (FR-DP-52) in the README or `SETUP.md`.
 - [ ] Open the DuckDB file and check real tables and columns; write the schema catalog and the eval questions from it (FR-BE-46).
 - [ ] Clean up leftover rent-a-car wording in the plan (§3 rationale, §6 build plan "dataset script").
