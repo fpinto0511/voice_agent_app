@@ -41,6 +41,8 @@ def _check_single_select(cursor: duckdb.DuckDBPyConnection, sql: str) -> None:
     if statement.type != duckdb.StatementType.SELECT:
         raise SandboxError("rejected", "Only SELECT queries are allowed.")
     # DuckDB rewrites `PRAGMA x` into `SELECT * FROM pragma_x()`, so it parses as a SELECT.
+    # Best effort only: other spellings (`SELECT name FROM pragma_table_info(...)`) still run. They return
+    # read-only metadata; the real defences are the read-only connection and external access being off.
     if statement.query.lstrip().lower().startswith("select * from pragma_"):
         raise SandboxError("rejected", "PRAGMA is not allowed.")
 

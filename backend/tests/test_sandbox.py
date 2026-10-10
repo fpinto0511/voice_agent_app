@@ -71,6 +71,15 @@ def test_a_single_select_is_accepted(cursor, sql):
     assert run_query(cursor, sql).rows == [(1,)]
 
 
+@pytest.mark.parametrize(
+    "sql",
+    ["SHOW TABLES", "DESCRIBE clubs", "FROM clubs", "VALUES (1)", "SELECT name FROM pragma_table_info('clubs')"],
+)
+def test_read_only_forms_that_parse_as_select_are_accepted(cursor, sql):
+    # Documents the boundary: these are harmless because the connection is read-only with external access off.
+    run_query(cursor, sql)
+
+
 def test_the_result_has_columns_types_rows_and_timing(cursor):
     result = run_query(cursor, "SELECT name, founded FROM clubs ORDER BY founded")
     assert isinstance(result, QueryResult)
