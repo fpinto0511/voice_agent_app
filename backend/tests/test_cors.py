@@ -16,12 +16,6 @@ def make_client(monkeypatch, origins: str | None) -> TestClient:
     return TestClient(create_app())
 
 
-@pytest.fixture(autouse=True)
-def reset_settings():
-    yield
-    get_settings.cache_clear()
-
-
 def test_allowed_origin_gets_header_and_other_origin_does_not(monkeypatch):
     client = make_client(monkeypatch, ORIGIN)
     ok = client.get("/health", headers={"Origin": ORIGIN})
