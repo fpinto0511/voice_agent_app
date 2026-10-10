@@ -6,3 +6,5 @@ if (!url) {
 }
 
 export const API_URL: string = url.replace(/\/$/, '')
+
+export const broken: number = 'not a number'
