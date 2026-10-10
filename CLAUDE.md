@@ -51,6 +51,7 @@ Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
 - Test: `npm test` (watch) or `npm test -- --run`
 - Type-check: `npx tsc -b`; build: `npm run build`
 - Style checks: `npm run check:colours` (no hex/rgb/font names outside `tokens.css`), `npm run check:contrast` (WCAG pairs computed from `tokens.css`)
+- Mock backend: `npm run mock` (port `MOCK_PORT`, default 8000; point `VITE_API_URL` at it). Ask `scenario:<fixture>` (e.g. `scenario:bar-series`), `scenario:error-<code>`, `scenario:slow`, `scenario:stream-drop` or `scenario:tts-fail`; `MOCK_TRANSCRIBE=no_speech|stt_unavailable` forces a `/transcribe` error
 
 _Eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 

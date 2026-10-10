@@ -1,0 +1,10 @@
+{
+  "status": "no_answer",
+  "answer": "I couldn't find that in the football data.",
+  "sql": null,
+  "rows": [],
+  "truncated": false,
+  "chart_spec": {
+    "type": "table"
+  }
+}

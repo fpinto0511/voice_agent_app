@@ -1,0 +1,10 @@
+{
+  "status": "off_topic",
+  "answer": "I can only answer questions about football data.",
+  "sql": null,
+  "rows": [],
+  "truncated": false,
+  "chart_spec": {
+    "type": "table"
+  }
+}

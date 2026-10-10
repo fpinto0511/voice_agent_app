@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "llm_unavailable",
+    "message": "The assistant is not available right now. Please try again."
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "status": "answered",
+  "answer": "These are the league points of eight clubs over five seasons.",
+  "sql": "SELECT season, club, points FROM league_table WHERE club IN (...)",
+  "rows": [
+    {
+      "season": "2020/21",
+      "club": "Arsenal",
+      "points": 40
+    },
+    {
+      "season": "2021/22",
+      "club": "Arsenal",
+      "points": 51
+    },
+    {
+      "season": "2022/23",
+      "club": "Arsenal",
+      "points": 62
+    },
+    {
+      "season": "2023/24",
+      "club": "Arsenal",
+      "points": 73
+    },
+    {
+      "season": "2024/25",
+      "club": "Arsenal",
+      "points": 84
+    },
+    {
+      "season": "2020/21",
+      "club": "Aston Villa",
+      "points": 47
+    },
+    {
+      "season": "2021/22",
+      "club": "Aston Villa",
+      "points": 58
+    },
+    {
+      "season": "2022/23",
+      "club": "Aston Villa",
+      "points": 69
+    },
+    {
+      "season": "2023/24",
+      "club": "Aston Villa",
+      "points": 80
+    },
+    {
+      "season": "2024/25",
+      "club": "Aston Villa",
+      "points": 41
+    },
+    {
+      "season": "2020/21",
+      "club": "Chelsea",
+      "points": 54
+    },
+    {
+      "season": "2021/22",
+      "club": "Chelsea",
+      "points": 65
+    },
+    {
+      "season": "2022/23",
+      "club": "Chelsea",
+      "points": 76
+    },
+    {
+      "season": "2023/24",
+      "club": "Chelsea",
+      "points": 87
+    },
+    {
+      "season": "2024/25",
+      "club": "Chelsea",
+      "points": 48
+    },
+    {
+      "season": "2020/21",
+      "club": "Liverpool",
+      "points": 61
+    },
+    {
+      "season": "2021/22",
+      "club": "Liverpool",
+      "points": 72
+    },
+    {
+      "season": "2022/23",
+      "club": "Liverpool",
+      "points": 83
+    },
+    {
+      "season": "2023/24",
+      "club": "Liverpool",
+      "points": 44
+    },
+    {
+      "season": "2024/25",
+      "club": "Liverpool",
+      "points": 55
+    },
+    {
+      "season": "2020/21",
+      "club": "Manchester City",
+      "points": 68
+    },
+    {
+      "season": "2021/22",
+      "club": "Manchester City",
+      "points": 79
+    },
+    {
+      "season": "2022/23",
+      "club": "Manchester City",
+      "points": 40
+    },
+    {
+      "season": "2023/24",
+      "club": "Manchester City",
+      "points": 51
+    },
+    {
+      "season": "2024/25",
+      "club": "Manchester City",
+      "points": 62
+    },
+    {
+      "season": "2020/21",
+      "club": "Manchester United",
+      "points": 75
+    },
+    {
+      "season": "2021/22",
+      "club": "Manchester United",
+      "points": 86
+    },
+    {
+      "season": "2022/23",
+      "club": "Manchester United",
+      "points": 47
+    },
+    {
+      "season": "2023/24",
+      "club": "Manchester United",
+      "points": 58
+    },
+    {
+      "season": "2024/25",
+      "club": "Manchester United",
+      "points": 69
+    },
+    {
+      "season": "2020/21",
+      "club": "Newcastle United",
+      "points": 82
+    },
+    {
+      "season": "2021/22",
+      "club": "Newcastle United",
+      "points": 43
+    },
+    {
+      "season": "2022/23",
+      "club": "Newcastle United",
+      "points": 54
+    },
+    {
+      "season": "2023/24",
+      "club": "Newcastle United",
+      "points": 65
+    },
+    {
+      "season": "2024/25",
+      "club": "Newcastle United",
+      "points": 76
+    },
+    {
+      "season": "2020/21",
+      "club": "Tottenham Hotspur",
+      "points": 89
+    },
+    {
+      "season": "2021/22",
+      "club": "Tottenham Hotspur",
+      "points": 50
+    },
+    {
+      "season": "2022/23",
+      "club": "Tottenham Hotspur",
+      "points": 61
+    },
+    {
+      "season": "2023/24",
+      "club": "Tottenham Hotspur",
+      "points": 72
+    },
+    {
+      "season": "2024/25",
+      "club": "Tottenham Hotspur",
+      "points": 83
+    }
+  ],
+  "truncated": false,
+  "chart_spec": {
+    "type": "line",
+    "x": "season",
+    "y": [
+      "points"
+    ],
+    "series": "club",
+    "title": "League points per season"
+  }
+}

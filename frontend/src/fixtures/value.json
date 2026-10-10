@@ -1,0 +1,18 @@
+{
+  "status": "answered",
+  "answer": "Lionel Messi scored 672 goals in total.",
+  "sql": "SELECT SUM(goals) AS total_goals FROM appearances WHERE player_name = 'Lionel Messi'",
+  "rows": [
+    {
+      "total_goals": 672
+    }
+  ],
+  "truncated": false,
+  "chart_spec": {
+    "type": "value",
+    "y": [
+      "total_goals"
+    ],
+    "title": "Total goals by Lionel Messi"
+  }
+}
