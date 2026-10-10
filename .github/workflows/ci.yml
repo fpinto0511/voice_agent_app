@@ -44,7 +44,7 @@ jobs:
           key: duckdb-${{ hashFiles('backend/data/transfermarkt.sha256') }}
       - name: Download the DuckDB file
         if: steps.data.outputs.cache-hit != 'true'
-        run: gcloud storage cp gs://voiceagentapp-510914-data/transfermarkt/2026-07-06/transfermarkt-datasets.duckdb backend/data/
+        run: gcloud storage cp gs://voiceagentapp-510914-data/transfermarkt/2026-07-06/transfermarkt-datasets.duckdb data/
       # Also verifies a cached file.
       - name: Verify the checksum
         working-directory: backend/data
