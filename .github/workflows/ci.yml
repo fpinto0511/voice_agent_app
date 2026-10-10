@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: voiceagentapp-510914
+  REGION: europe-west1
+  # Artifact Registry repo `voice-agent`, image `backend`.
+  IMAGE: europe-west1-docker.pkg.dev/voiceagentapp-510914/voice-agent/backend
+
+jobs:
+  # Required status check for main (FR-DP-2). A `frontend` job is added with the frontend.
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.9"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run pytest
+
+  # dev -> voice-agent-dev, main -> voice-agent. Only after the checks pass (FR-DP-10).
+  deploy:
+    needs: backend
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency: deploy-${{ github.ref_name }}
+    env:
+      SERVICE: ${{ github.ref_name == 'main' && 'voice-agent' || 'voice-agent-dev' }}
+      MAX_INSTANCES: ${{ github.ref_name == 'main' && '3' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # Object path and checksum are pinned in SETUP.md and backend/data/transfermarkt.sha256.
+      - name: Download the DuckDB file
+        run: gcloud storage cp gs://voiceagentapp-510914-data/transfermarkt/2026-07-06/transfermarkt-datasets.duckdb backend/data/
+
+      - name: Build and push the image (tagged with the commit SHA)
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE:$GITHUB_SHA" backend
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      # Keys are added with --set-secrets once the app reads them (FR-DP-31).
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image "$IMAGE:$GITHUB_SHA" \
+            --region "$REGION" \
+            --service-account "voice-agent-runtime@$PROJECT.iam.gserviceaccount.com" \
+            --min-instances 0 \
+            --max-instances "$MAX_INSTANCES" \
+            --allow-unauthenticated \
+            --startup-probe httpGet.path=/health,periodSeconds=5,failureThreshold=12
+
+      - name: Check /health on the new revision
+        run: |
+          url=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "$url/health"

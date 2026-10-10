@@ -51,7 +51,11 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 - [x] Rename `ELEVEN_LABS_API_KEY` to `ELEVENLABS_API_KEY` in `.env`.
 - [ ] Verify the bucket copy: download it back and compare the SHA-256 (see `SETUP.md`, Data bucket).
 - [ ] Grant `github-deployer` `roles/storage.objectViewer` on the data bucket (FR-DP-53 also removes `storage.admin`, `cloudbuild.builds.editor`).
-- [ ] Create the `dev` branch; turn on branch protection for `main` (PR + required checks `backend`, `frontend`) once the workflows exist (FR-DP-1..3).
+- [x] Create the `dev` branch (done 10 Oct 2026).
+- [ ] Turn on branch protection for `main` (PR + required checks `backend`, `frontend`) after the `backend` check has run once; add the `frontend` job to `ci.yml` when the frontend exists, then require both (FR-DP-1..3).
+- [ ] First deploy needs the steps below (bucket read access, `voice-agent-runtime`). Until they are done the `deploy` job fails on `dev`; the `backend` job is unaffected. `--set-secrets` is added to the deploy step when the app reads the keys (FR-DP-31).
+- [ ] Accepted for now (review of 10 Oct 2026): GitHub Actions pinned by major tag, not commit SHA (pin the two Google actions and add Dependabot before the repo goes public); base image `python:3.12-slim` not pinned to a digest (NFR-BE-8).
+- [ ] Docker image build is unverified: Docker is not installed locally, so the first CI run is its first real build.
 - [ ] Create the service account `voice-agent-runtime` and the Secret Manager secrets by hand (FR-DP-30, FR-DP-31).
 - [ ] Create the Vercel project from the repo: root `frontend/`, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment (FR-DP-40, 41).
 - [ ] Set up the uptime check on prod `/health` and the Artifact Registry cleanup policy (FR-DP-50, FR-DP-54).
