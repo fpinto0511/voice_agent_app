@@ -43,6 +43,13 @@ describe('fixtures', () => {
     })
   })
 
+  it('every status and chart type is one the contract allows', () => {
+    for (const f of Object.values(fixtures)) {
+      expect(['answered', 'no_answer', 'off_topic']).toContain(f.status)
+      expect(['bar', 'line', 'value', 'table']).toContain(f.chart_spec.type)
+    }
+  })
+
   it('value has exactly 1 row', () => {
     expect(fixtures.value.rows).toHaveLength(1)
   })

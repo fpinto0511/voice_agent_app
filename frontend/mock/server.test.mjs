@@ -80,6 +80,20 @@ describe('mock server', () => {
     expect((await ask('x'.repeat(301))).status).toBe(422)
   })
 
+  it('a malformed JSON body gets invalid_input instead of crashing the mock', async () => {
+    for (const path of ['/api/ask', '/api/speak']) {
+      const res = await fetch(base + path, { method: 'POST', body: '{not json' })
+      expect(res.status, path).toBe(422)
+      expect((await res.json()).error.code).toBe('invalid_input')
+    }
+    expect((await fetch(base + '/health')).status).toBe(200)
+  })
+
+  it('a scenario name cannot reach files outside the fixtures', async () => {
+    const res = await ask('scenario:../../package')
+    expect(res.status).toBe(422)
+  })
+
   it('scenario:stream-drop ends with no result or error frame', async () => {
     const res = await ask('scenario:stream-drop', { accept: 'text/event-stream' })
     const events = frames(await res.text()).map((f) => f.event)

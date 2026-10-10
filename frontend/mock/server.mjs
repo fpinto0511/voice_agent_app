@@ -32,6 +32,14 @@ const sendJson = (res, status, body) => {
   res.end(JSON.stringify(body))
 }
 const sendError = (res, code) => sendJson(res, STATUS[code], fixture(`error-${code}`))
+// Returns the parsed JSON body, or null when it is not valid JSON.
+const readJson = async (req) => {
+  try {
+    return JSON.parse((await readBody(req)) || '{}')
+  } catch {
+    return null
+  }
+}
 const readBody = async (req) => {
   const chunks = []
   for await (const c of req) chunks.push(c)
@@ -48,6 +56,7 @@ function pickScenario(question) {
   if (name === 'stream-drop') return { fixture: 'bar', drop: true }
   // /speak has no memory of the question, so the answer text carries the marker.
   if (name === 'tts-fail') return { fixture: 'bar', answerPrefix: 'scenario:tts-fail ' }
+  if (!/^[a-z0-9-]+$/.test(name)) return { error: 'invalid_input' } // no path tricks
   try {
     fixture(name)
     return { fixture: name }
@@ -91,15 +100,18 @@ export function startServer({
     }
 
     if (path === '/api/speak') {
-      const { text } = JSON.parse((await readBody(req)) || '{}')
+      const body = await readJson(req)
+      if (!body) return sendError(res, 'invalid_input')
+      const { text } = body
       if (text?.startsWith('scenario:tts-fail')) return sendError(res, 'tts_unavailable')
       res.writeHead(200, { 'content-type': 'audio/mpeg', 'server-timing': 'tts;dur=350' })
       return createReadStream(SILENCE).pipe(res)
     }
 
     if (path === '/api/ask') {
-      const { question } = JSON.parse((await readBody(req)) || '{}')
-      const scenario = pickScenario(question)
+      const request = await readJson(req)
+      if (!request) return sendError(res, 'invalid_input')
+      const scenario = pickScenario(request.question)
       if (scenario.error) return sendError(res, scenario.error)
 
       const body = fixture(scenario.fixture)
