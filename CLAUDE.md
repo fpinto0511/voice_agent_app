@@ -39,7 +39,7 @@ _To be filled in as the backend and frontend are created (run, test, eval, deplo
 
 ## Requirements and decisions
 
-Full text: `docs/backend/functional.md` (FR-BE-n), `docs/backend/non-functional.md` (NFR-BE-n), `docs/streaming/` (FR-ST-n, NFR-ST-n), `docs/deployment/` (FR-DP-n, NFR-DP-n), `docs/architecture.md`, `docs/api-contract.md` (shared shapes). Frontend and later phases get `docs/frontend/` etc. Update those, not this summary, when something changes.
+Full text: `docs/backend/functional.md` (FR-BE-n), `docs/evals/` (FR-EV-n, NFR-EV-n), `docs/backend/non-functional.md` (NFR-BE-n), `docs/streaming/` (FR-ST-n, NFR-ST-n), `docs/deployment/` (FR-DP-n, NFR-DP-n), `docs/architecture.md`, `docs/api-contract.md` (shared shapes). Frontend and later phases get `docs/frontend/` etc. Update those, not this summary, when something changes.
 
 Backend phase (interviewed 7 Oct 2026):
 - Monorepo: `backend/` (app, agent, sandbox, elevenlabs, data, evals, tests) and `frontend/`.
@@ -74,3 +74,10 @@ Deployment phase (interviewed 10 Oct 2026; `docs/deployment/`, FR-DP / NFR-DP, d
 - CORS via `ALLOWED_ORIGINS`: prod allows the production site only; dev allows the dev preview and `localhost:5173`. Dev has lower limits and shares ElevenLabs credits and the $10 cap with prod.
 - Frontend: Vercel Git integration, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment. No custom domain in v1 (added later).
 - Operations: Cloud Run logs, one uptime check on prod `/health` (email), budget alerts at 50% and 90%, written release checklist before sharing the link, rollback by redeploying a commit SHA (should).
+
+Evals and README phase (interviewed 10 Oct 2026; `docs/evals/`, FR-EV / NFR-EV):
+- Set: 50-60 questions in `backend/evals/questions.yaml`, about 40 tuning and about 15 holdout; both numbers published, the holdout one is the headline. Off-topic and unanswerable are scored on `status` alone; ambiguous ones list 2-3 readings (pass on a match, or on declining and offering them).
+- Scoring: result sets compared with reference SQL (column names/order ignored, float tolerance, order only for "top N", truncated fails). Extra columns allowed for now, with an "exact shape" metric (decided; revisit after the first run). Answer text is also checked against the reference result; the FR-BE-60 number check is reported (blocked, rescued, false alarms).
+- Runner: in-process agent call, throttled for free tiers. Models: Gemini Flash, Gemini Flash-Lite, one Groq (free only); default model run 3 times for the spread. Failures tagged by automatic reason; results committed in `docs/evals/results/`.
+- CI: offline scorer, schema and reference-SQL tests on every push. Full eval is manual (`workflow_dispatch`, fails under 80% holdout) and a release-checklist item; no accuracy gate on every push.
+- README: two-minute skim, detail in `docs/`; release checklist lives in `SETUP.md`. Demo video on hold.

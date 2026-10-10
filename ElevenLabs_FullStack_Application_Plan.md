@@ -143,7 +143,7 @@ Your story for this role: **"I've spent three years turning ambiguous business p
 **Presentation**
 
 - [ ] **README:**
-  - 60–90 s demo video at the top
+  - ~~60–90 s demo video at the top~~ (on hold, 10 Oct 2026; see `docs/evals/functional.md`)
   - live link
   - architecture diagram
   - evaluation results
@@ -195,7 +195,7 @@ User accounts, payments, multi-tenancy, mobile apps, fine-tuning. They add time 
 | **Weekend 1** | Dataset script, DuckDB, FastAPI `/ask` with the agent working through **text only**, evaluation set and runner, first tests |
 | **Weeknights** | Fix the failures the evaluation set shows, SQL sandbox hardening, README draft |
 | **Weekend 2** | React/TS front end, mic, ElevenLabs speech-to-text and text-to-speech streaming, deployment |
-| **Final evenings** | Demo video, architecture diagram, evaluation table in the README, final pass on the repo |
+| **Final evenings** | Architecture diagram (demo video on hold), evaluation table in the README, final pass on the repo |
 | **Then** | **Apply.** Don't hold it back to polish. |
 
 **Rule:** understand every line. Using AI coding tools to move fast is fine and expected, but the interview will dig into your design choices.
@@ -212,7 +212,7 @@ User accounts, payments, multi-tenancy, mobile apps, fine-tuning. They add time 
    - what you built on their API
    - one thing you learned about it (for example, where the latency goes)
    - why consulting experience helps with partner proofs of concept and Growth/Sales work
-3. **Links:** live demo · GitHub repo · demo video · LinkedIn.
+3. **Links:** live demo · GitHub repo · LinkedIn (demo video on hold).
 4. **Interview prep:**
    - walk through the architecture in 3 minutes
    - explain two trade-offs you made and one you'd change

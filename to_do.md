@@ -10,7 +10,7 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 | Streaming | Interviewed 8 Oct 2026. Francisco has reviewed the docs | `docs/streaming/` (`FR-ST`, `NFR-ST`) and contract B in `docs/api-contract.md` |
 | Frontend | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/frontend/` (`FR-FE`, `NFR-FE`); also changed `docs/api-contract.md` (`series`, `truncated`) and FR-BE-4, FR-BE-17, FR-BE-33 |
 | Deployment (CI/CD, Cloud Run, Vercel, secrets, observability) | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs | `docs/deployment/` (`FR-DP`, `NFR-DP`, `deployment-diagram.png`); also changed `SETUP.md` and `docs/architecture.md` |
-| Evals and README (eval set, number check, metrics table, demo video, trade-offs) | Not started | `docs/evals/` |
+| Evals and README (eval set, number check, metrics table, trade-offs) | Interviewed 10 Oct 2026. Waiting for Francisco's review of the docs. Demo video on hold | `docs/evals/` (`FR-EV`, `NFR-EV`); also changed FR-DP-52, the plan (§4.1 video) and backend doc references |
 
 ### Topics to cover per phase
 
@@ -39,7 +39,7 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 - The 50-60 question set, tagged by type (simple, join, aggregate, ambiguous, off-topic, unanswerable), with a per-type report; reference SQL; result comparison rules.
 - The check that spoken numbers match `rows`.
 - Models to compare; accuracy / latency / cost table; how failures are reported.
-- README structure, architecture diagram, demo video.
+- README structure, architecture diagram (demo video on hold).
 
 ## Reviews pending from Francisco
 
@@ -65,6 +65,7 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 - [ ] Test MP3 with `MediaSource` on Safari and iPhone; confirm the fallback works (NFR-ST-8).
 - [ ] Tune the proposed limits from evals: 6 agent steps, 3 failed SQL, 5 s timeout, 1,000 rows, 3k-token inline budget, 400-char answer, chart thresholds.
 
+
 ## Build order (from the plan, to confirm after the interviews)
 
 1. Backend skeleton with Dockerfile and `/health`; deploy once to prove CI/CD and WIF.
@@ -73,4 +74,4 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 4. Eval set and runner.
 5. ElevenLabs STT and TTS; streaming.
 6. React frontend.
-7. README, diagram, demo video; then apply.
+7. README and diagram (demo video on hold); then apply.
