@@ -1,4 +1,4 @@
-"""Check a proposed chart_spec against the executed result (FR-BE-17).
+﻿"""Check a proposed chart_spec against the executed result (FR-BE-17).
 
 The LLM only proposes a spec. Here the server checks it against the real
 columns and rows, and replaces a bad one with {"type": "table"}.
@@ -67,25 +67,35 @@ def _check(spec, columns, column_types, rows, max_series) -> str | None:
         return "unknown chart type"
     if not rows:
         return "empty result"
-    if len(spec.get("title", "")) > MAX_TITLE:
+    title = spec.get("title", "")
+    if not isinstance(title, str):
+        return "title must be a string"
+    if len(title) > MAX_TITLE:
         return f"title longer than {MAX_TITLE} characters"
     chart = spec["type"]
     series = spec.get("series")
     if chart == "table":
         return "series only on bar and line" if series else None
 
-    kinds = dict(zip(columns, map(column_kind, column_types), strict=True))
-    y = spec.get("y", [])
+    # the spec comes from an LLM: check the shapes before using the values as column names
     x = spec.get("x")
-    for name in [*y, *([x] if x else []), *([series] if series else [])]:
+    y = spec.get("y", [])
+    for key, name in (("x", x), ("series", series)):
+        if name is not None and not isinstance(name, str):
+            return f"{key} must be a column name"
+    if not isinstance(y, list) or not all(isinstance(c, str) for c in y):
+        return "y must be a list of column names"
+
+    kinds = dict(zip(columns, map(column_kind, column_types), strict=True))
+    for name in [*y, *(n for n in (x, series) if n is not None)]:
         if name not in kinds:
             return f"unknown column {name!r}"
 
     y_ok = all(kinds[c] == "numeric" for c in y)
     if chart == "value":
-        if series:
+        if series is not None:
             return "series only on bar and line"
-        if x:
+        if x is not None:
             return "value has no x"
         if len(rows) != 1:
             return "value needs exactly 1 row"

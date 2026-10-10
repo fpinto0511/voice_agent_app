@@ -375,3 +375,26 @@ def test_null_or_mixed_values_fall_back_to_table(spec, schema, rows, expected_re
     assert out_spec == TABLE
     assert out_rows == rows
     assert expected_reason in reason
+
+
+MALFORMED = [
+    ("x-list", bar(x=["name"])),
+    ("x-int", bar(x=5)),
+    ("x-empty-string", bar(x="")),
+    ("y-int", bar(y=5)),
+    ("y-none", bar(y=None)),
+    ("y-list-of-ints", bar(y=[1])),
+    ("y-bare-string", bar(y="goals")),
+    ("series-list", bar(series=["name"])),
+    ("series-int", bar(series=3)),
+    ("title-none", bar(title=None)),
+    ("title-int", bar(title=5)),
+]
+
+
+@pytest.mark.parametrize(("spec"), [c[1] for c in MALFORMED], ids=[c[0] for c in MALFORMED])
+def test_malformed_spec_falls_back_to_table_and_never_raises(spec):
+    out_spec, out_rows, reason = validate_chart_spec(spec, *NAME_GOALS, names(3))
+    assert out_spec == TABLE
+    assert out_rows == names(3)
+    assert reason
