@@ -15,5 +15,5 @@ def get_settings() -> Settings:
     origins = os.environ.get("ALLOWED_ORIGINS", "")
     return Settings(
         ALLOWED_ORIGINS=[o.strip() for o in origins.split(",") if o.strip()],
-        DATA_PATH=os.environ.get("DATA_PATH", "backend/data/transfermarkt-datasets.duckdb"),
+        DATA_PATH=os.environ.get("DATA_PATH", "data/transfermarkt-datasets.duckdb"),
     )
