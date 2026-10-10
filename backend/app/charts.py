@@ -1,4 +1,4 @@
-﻿"""Check a proposed chart_spec against the executed result (FR-BE-17).
+"""Check a proposed chart_spec against the executed result (FR-BE-17).
 
 The LLM only proposes a spec. Here the server checks it against the real
 columns and rows, and replaces a bad one with {"type": "table"}.
@@ -53,6 +53,8 @@ def validate_chart_spec(
         return dict(TABLE), rows, reason
     if spec["type"] == "line":
         rows = _sorted_for_line(spec, columns, rows)
+    if spec["type"] == "table":  # drop stray x/y/series: the frontend trusts what is left
+        return {k: spec[k] for k in ("type", "title") if k in spec}, rows, None
     return spec, rows, None
 
 
@@ -65,8 +67,6 @@ def _check(spec, columns, column_types, rows, max_series) -> str | None:
         "table",
     ):
         return "unknown chart type"
-    if not rows:
-        return "empty result"
     title = spec.get("title", "")
     if not isinstance(title, str):
         return "title must be a string"
@@ -75,7 +75,13 @@ def _check(spec, columns, column_types, rows, max_series) -> str | None:
     chart = spec["type"]
     series = spec.get("series")
     if chart == "table":
-        return "series only on bar and line" if series else None
+        return "series only on bar and line" if series is not None else None
+    if not rows:
+        return "empty result"
+    if len(set(columns)) != len(columns):
+        return (
+            "duplicate column names in the result"  # lookups by name would be ambiguous
+        )
 
     # the spec comes from an LLM: check the shapes before using the values as column names
     x = spec.get("x")
@@ -85,6 +91,8 @@ def _check(spec, columns, column_types, rows, max_series) -> str | None:
             return f"{key} must be a column name"
     if not isinstance(y, list) or not all(isinstance(c, str) for c in y):
         return "y must be a list of column names"
+    if len(set(y)) != len(y):
+        return "y has duplicate columns"
 
     kinds = dict(zip(columns, map(column_kind, column_types), strict=True))
     for name in [*y, *(n for n in (x, series) if n is not None)]:

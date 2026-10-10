@@ -1,4 +1,4 @@
-﻿import datetime as dt
+import datetime as dt
 
 import pytest
 
@@ -284,7 +284,6 @@ INVALID = [
     ("missing-type", {"title": "t"}, NAME_GOALS, names(3), "unknown chart type"),
     ("not-a-dict", None, NAME_GOALS, names(3), "unknown chart type"),
     ("empty-result-bar", bar(), NAME_GOALS, [], "empty result"),
-    ("empty-result-table", TABLE, NAME_GOALS, [], "empty result"),
     ("title-81-chars", bar(title="t" * 81), NAME_GOALS, names(3), "title"),
 ]
 
@@ -385,6 +384,8 @@ MALFORMED = [
     ("y-none", bar(y=None)),
     ("y-list-of-ints", bar(y=[1])),
     ("y-bare-string", bar(y="goals")),
+    ("y-bare-single-char", bar(y="b")),
+    ("y-duplicate", bar(y=["goals", "goals"])),
     ("series-list", bar(series=["name"])),
     ("series-int", bar(series=3)),
     ("title-none", bar(title=None)),
@@ -392,9 +393,42 @@ MALFORMED = [
 ]
 
 
-@pytest.mark.parametrize(("spec"), [c[1] for c in MALFORMED], ids=[c[0] for c in MALFORMED])
+@pytest.mark.parametrize(
+    ("spec"), [c[1] for c in MALFORMED], ids=[c[0] for c in MALFORMED]
+)
 def test_malformed_spec_falls_back_to_table_and_never_raises(spec):
     out_spec, out_rows, reason = validate_chart_spec(spec, *NAME_GOALS, names(3))
     assert out_spec == TABLE
     assert out_rows == names(3)
     assert reason
+
+
+def test_table_spec_comes_back_clean_without_stray_keys():
+    spec = {
+        "type": "table",
+        "title": "All",
+        "x": "nope",
+        "y": 5,
+        "series": None,
+        "extra": 1,
+    }
+    out_spec, _, reason = validate_chart_spec(spec, *NAME_GOALS, names(3))
+    assert out_spec == {"type": "table", "title": "All"}
+    assert reason is None
+
+
+def test_empty_result_with_a_table_spec_needs_no_reason():
+    out_spec, out_rows, reason = validate_chart_spec(TABLE, *NAME_GOALS, [])
+    assert out_spec == TABLE
+    assert out_rows == []
+    assert reason is None
+
+
+def test_duplicate_column_names_fall_back_to_table():
+    # SELECT a, a would make column lookups by name ambiguous
+    spec = {"type": "bar", "x": "a", "y": ["a"], "title": "t"}
+    out_spec, _, reason = validate_chart_spec(
+        spec, ["a", "a"], ["VARCHAR", "BIGINT"], [("x", 1), ("y", 2)]
+    )
+    assert out_spec == TABLE
+    assert "duplicate column" in reason
