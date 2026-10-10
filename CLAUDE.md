@@ -25,6 +25,7 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 - Keep scope tight: out of scope are accounts, payments, multi-tenancy, mobile, fine-tuning. Version 2 items in plan §4.2 wait until after applying.
 - Don't route audio or long streams through Vercel functions; browser calls the backend directly (CORS allowlist).
 - Cost guardrails matter: $10 GCP spend cap, per-IP rate limit, character cap per request, cached TTS for example questions.
+- Build test-first (TDD): for each behaviour write the failing test, run it and see it fail for the right reason, then write the minimum code to pass, then refactor. Every test in the issue's Tests section must exist before the issue is done; when one cannot be a unit test (CI behaviour), prove it with a real run and cite the URL in the PR. Do not skip a listed test and disclose it instead.
 - Code is read in interviews: prefer simple, explainable code over clever code. Keep a clean commit history (small commits, clear messages).
 
 ## Environment
