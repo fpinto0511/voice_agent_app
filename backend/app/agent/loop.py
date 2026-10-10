@@ -1,0 +1,102 @@
+"""The agent loop (FR-BE-10..14, 18): ask the LLM, run the tool it picks, feed the result back, repeat."""
+
+import json
+from dataclasses import dataclass, field
+
+import duckdb
+
+from app import catalog
+from app.agent.provider import LLMProvider
+from app.agent.tools import TOOLS, check_arguments, query_result_for_llm
+from app.sandbox import MAX_ROWS, QueryResult, SandboxError, run_query
+
+MAX_STEPS = 6  # LLM calls per question
+MAX_FAILED_SQL = 3
+NO_ANSWER_MESSAGE = "Sorry, I could not work out an answer to that. Try asking it in a different way."
+USE_A_TOOL = "Reply with a tool call only. When you are done, call final_answer."
+NEEDS_A_QUERY = (
+    "An answered final_answer needs data: call run_sql first and answer from its rows, "
+    "or use status no_answer if the data cannot answer the question."
+)
+
+
+@dataclass
+class Usage:
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+@dataclass
+class AgentResult:
+    status: str
+    answer: str
+    sql: str | None = None
+    rows: list[tuple] = field(default_factory=list)
+    truncated: bool = False
+    chart_spec: dict | None = None
+    steps: int = 0
+    failed_sql: int = 0
+    usage: Usage = field(default_factory=Usage)
+
+
+def run_agent(
+    question: str,
+    provider: LLMProvider,
+    cursor: duckdb.DuckDBPyConnection,
+    system_prompt: str = "",
+    max_steps: int = MAX_STEPS,
+    max_failed_sql: int = MAX_FAILED_SQL,
+    max_rows: int = MAX_ROWS,
+) -> AgentResult:
+    messages = [{"role": "system", "content": system_prompt}] if system_prompt else []
+    messages.append({"role": "user", "content": question})
+    result = AgentResult(status="no_answer", answer=NO_ANSWER_MESSAGE)
+    last_success: tuple[str, QueryResult] | None = None  # FR-BE-18: sql and rows come only from here
+
+    while result.steps < max_steps:
+        reply = provider.generate(messages, TOOLS)
+        result.steps += 1
+        result.usage.input_tokens += reply.input_tokens
+        result.usage.output_tokens += reply.output_tokens
+        messages.append({"role": "assistant", "content": reply.text, "tool_call": reply.tool_call})
+
+        call = reply.tool_call
+        if call is None:
+            messages.append({"role": "user", "content": USE_A_TOOL})
+            continue
+
+        error = check_arguments(call.name, call.args)
+        if error is None and call.name == "final_answer":
+            if call.args["status"] != "answered":
+                result.status, result.answer = call.args["status"], call.args["answer"]
+                return result
+            if last_success is None:
+                error = NEEDS_A_QUERY
+            else:
+                sql, query = last_success
+                return AgentResult(
+                    "answered", call.args["answer"], sql, query.rows, query.truncated,
+                    call.args.get("chart_spec"), result.steps, result.failed_sql, result.usage,
+                )
+
+        if error is not None:
+            content = json.dumps({"error": error})
+        elif call.name == "run_sql":
+            try:
+                query = run_query(cursor, call.args["query"], max_rows=max_rows)
+            except SandboxError as failure:
+                result.failed_sql += 1
+                content = json.dumps({"error": failure.message})
+                if result.failed_sql >= max_failed_sql:
+                    return result
+            else:
+                last_success = (call.args["query"], query)
+                content = query_result_for_llm(query)
+        elif call.name == "list_tables":
+            content = json.dumps(catalog.list_tables())
+        else:  # describe_table
+            content = json.dumps(catalog.describe_table(call.args["name"]))
+
+        messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name, "content": content})
+
+    return result

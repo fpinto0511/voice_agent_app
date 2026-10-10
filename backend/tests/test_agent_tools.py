@@ -1,3 +1,4 @@
+import datetime
 import json
 
 import pytest
@@ -59,7 +60,5 @@ def test_query_result_for_llm_shows_only_the_first_rows_but_reports_the_count():
 
 
 def test_query_result_for_llm_turns_dates_into_text():
-    import datetime
-
     result = QueryResult(["d"], ["DATE"], [(datetime.date(2020, 1, 2),)], False, 1)
     assert json.loads(query_result_for_llm(result))["rows"] == [["2020-01-02"]]

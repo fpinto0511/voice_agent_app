@@ -1,7 +1,7 @@
 from app.agent.provider import LLMReply, ToolCall
 
 
-def tool_reply(name: str, input_tokens: int = 0, output_tokens: int = 0, **args) -> LLMReply:
+def tool_reply(name: str, /, input_tokens: int = 0, output_tokens: int = 0, **args) -> LLMReply:
     return LLMReply(
         tool_call=ToolCall(id=f"call-{name}", name=name, args=args),
         input_tokens=input_tokens,
