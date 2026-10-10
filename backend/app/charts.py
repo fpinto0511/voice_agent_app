@@ -26,3 +26,112 @@ def column_kind(duckdb_type: str) -> str:
     if base == "DATE" or base == "TIME" or base.startswith("TIMESTAMP"):
         return "datetime"
     return "other"
+
+
+MAX_TITLE = 80
+BAR_X = (2, 25)  # distinct x values
+LINE_ROWS = (3, 600)
+LINE_ROWS_NO_SERIES = 200
+MAX_Y = 3
+TABLE = {"type": "table"}
+
+
+def validate_chart_spec(
+    spec: dict,
+    columns: list[str],
+    column_types: list[str],
+    rows: list[tuple],
+    max_series: int = 12,
+) -> tuple[dict, list[tuple], str | None]:
+    """Return (spec, rows, reason). A spec that breaks a rule becomes {"type": "table"}.
+
+    reason is None when the spec is kept, otherwise a short sentence for the log.
+    Rows come back unchanged, except line charts, which are sorted by x then series.
+    """
+    reason = _check(spec, columns, column_types, rows, max_series)
+    if reason:
+        return dict(TABLE), rows, reason
+    if spec["type"] == "line":
+        rows = _sorted_for_line(spec, columns, rows)
+    return spec, rows, None
+
+
+def _check(spec, columns, column_types, rows, max_series) -> str | None:
+    """The first broken rule as a sentence, or None."""
+    if not isinstance(spec, dict) or spec.get("type") not in (
+        "value",
+        "bar",
+        "line",
+        "table",
+    ):
+        return "unknown chart type"
+    if not rows:
+        return "empty result"
+    if len(spec.get("title", "")) > MAX_TITLE:
+        return f"title longer than {MAX_TITLE} characters"
+    chart = spec["type"]
+    series = spec.get("series")
+    if chart == "table":
+        return "series only on bar and line" if series else None
+
+    kinds = dict(zip(columns, map(column_kind, column_types), strict=True))
+    y = spec.get("y", [])
+    x = spec.get("x")
+    for name in [*y, *([x] if x else []), *([series] if series else [])]:
+        if name not in kinds:
+            return f"unknown column {name!r}"
+
+    y_ok = all(kinds[c] == "numeric" for c in y)
+    if chart == "value":
+        if series:
+            return "series only on bar and line"
+        if x:
+            return "value has no x"
+        if len(rows) != 1:
+            return "value needs exactly 1 row"
+        if len(y) != 1:
+            return "value needs exactly one y"
+        return None if y_ok else "value y must be numeric"
+
+    if not 1 <= len(y) <= MAX_Y or not y_ok:
+        return f"{chart} needs 1 to {MAX_Y} numeric y columns"
+    if x is None:
+        return f"{chart} needs x"
+    x_values = [row[columns.index(x)] for row in rows]
+    if chart == "bar":
+        if kinds[x] != "text":
+            return "bar x must be a text column"
+        if not BAR_X[0] <= len(set(x_values)) <= BAR_X[1]:
+            return f"bar needs {BAR_X[0]} to {BAR_X[1]} distinct x values"
+    else:
+        if kinds[x] not in ("datetime", "numeric"):
+            return "line x must be a date/time or numeric column"
+        if not LINE_ROWS[0] <= len(rows) <= LINE_ROWS[1]:
+            return f"line needs {LINE_ROWS[0]} to {LINE_ROWS[1]} rows"
+        if not series and len(rows) > LINE_ROWS_NO_SERIES:
+            return f"line allows {LINE_ROWS_NO_SERIES} rows without series"
+
+    if series:
+        if kinds[series] != "text":
+            return "series must be a text column"
+        series_values = [row[columns.index(series)] for row in rows]
+        lines = len(set(series_values)) * len(y)
+        if lines > max_series:
+            return f"too many lines ({lines}, max {max_series})"
+        keys = list(zip(x_values, series_values, strict=True))
+    else:
+        keys = x_values
+    if chart == "line" and len(set(keys)) != len(keys):
+        return (
+            "line (x, series) pairs must be unique"
+            if series
+            else "line x values must be unique"
+        )
+    return None
+
+
+def _sorted_for_line(spec: dict, columns: list[str], rows: list[tuple]) -> list[tuple]:
+    positions = [columns.index(spec["x"])]
+    if spec.get("series"):
+        positions.append(columns.index(spec["series"]))
+    return sorted(rows, key=lambda row: tuple(row[i] for i in positions))
