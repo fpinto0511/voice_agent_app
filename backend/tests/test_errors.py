@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.errors import STATUS, ApiError, add_error_handlers
+from app.main import create_app
 
 app = FastAPI()
 add_error_handlers(app)
@@ -63,3 +64,23 @@ def test_validation_failure_uses_contract_shape():
     body = r.json()
     assert body["error"]["code"] == "invalid_input"
     assert "detail" not in body
+
+
+def test_real_app_has_the_error_handlers_installed():
+    real_app = create_app()
+
+    @real_app.get("/raise")
+    def raise_error():
+        raise ApiError("rate_limited", "Slow down.")
+
+    @real_app.post("/validate")
+    def validate(body: Body):
+        return {}
+
+    real = TestClient(real_app)
+    limited = real.get("/raise")
+    assert limited.status_code == 429
+    assert limited.json() == {"error": {"code": "rate_limited", "message": "Slow down."}}
+    invalid = real.post("/validate", json={})
+    assert invalid.status_code == 422
+    assert invalid.json()["error"]["code"] == "invalid_input"
