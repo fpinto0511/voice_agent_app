@@ -15,5 +15,7 @@ RUN cd data && sha256sum -c transfermarkt.sha256
 
 COPY app app
 
-# Cloud Run sets PORT.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+USER nobody
+
+# Cloud Run sets PORT. `exec` makes uvicorn PID 1 so it receives SIGTERM on shutdown.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
