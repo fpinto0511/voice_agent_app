@@ -16,4 +16,6 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-p pytester"
 pythonpath = ["."]
+markers = ["data: needs the DuckDB file (skipped when missing; an error when REQUIRE_DATA=1)"]

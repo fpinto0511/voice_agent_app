@@ -25,6 +25,7 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 - Keep scope tight: out of scope are accounts, payments, multi-tenancy, mobile, fine-tuning. Version 2 items in plan §4.2 wait until after applying.
 - Don't route audio or long streams through Vercel functions; browser calls the backend directly (CORS allowlist).
 - Cost guardrails matter: $10 GCP spend cap, per-IP rate limit, character cap per request, cached TTS for example questions.
+- Build test-first (TDD): for each behaviour write the failing test, run it and see it fail for the right reason, then write the minimum code to pass, then refactor. Every test in the issue's Tests section must exist before the issue is done; when one cannot be a unit test (CI behaviour), prove it with a real run and cite the URL in the PR. Do not skip a listed test and disclose it instead.
 - Code is read in interviews: prefer simple, explainable code over clever code. Keep a clean commit history (small commits, clear messages).
 
 ## Environment
@@ -37,13 +38,20 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 
 Backend (from `backend/`; Python 3.12 and dependencies via uv, locked in `uv.lock`):
 - Install: `uv sync`
-- Run: `uv run uvicorn app.main:app --reload --port 8000`
+- Run: `uv run uvicorn app.main:app --reload --port 8000`. To load `.env` (e.g. `ALLOWED_ORIGINS`): `uv run --env-file ../.env uvicorn app.main:app --reload --port 8000`. Empty `ALLOWED_ORIGINS` allows no origin.
 - Lint: `uv run ruff check .`
-- Test: `uv run pytest`
+- Test: `uv run pytest`. Tests marked `data` need the DuckDB file and are skipped when it is missing; offline only: `uv run pytest -m "not data"`. CI sets `REQUIRE_DATA=1`, so a missing file fails there.
 - Add a dependency: `uv add <pkg>` (`--dev` for tooling), then commit `pyproject.toml` and `uv.lock`.
-- The Docker build needs `backend/data/transfermarkt-datasets.duckdb` (fetched with `gcloud storage cp`, see SETUP.md); its checksum is in `backend/data/transfermarkt.sha256`.
+- The Docker build needs `backend/data/transfermarkt-datasets.duckdb` (fetched with `gcloud storage cp`, see SETUP.md); its checksum is in `backend/data/transfermarkt.sha256`. To run the data tests locally, fetch the same file into `backend/data/` (command in SETUP.md §3). In CI the `backend` job restores it from `actions/cache` (key: the checksum file) and downloads only on a miss.
 
-_Frontend, eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: job `backend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
+Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
+- Install: `npm ci` (or `npm install` after adding a dependency)
+- Config: copy `.env.example` to `.env.local` (`VITE_API_URL`, the backend base URL)
+- Run: `npm run dev` (http://localhost:5173)
+- Test: `npm test` (watch) or `npm test -- --run`
+- Type-check: `npx tsc -b`; build: `npm run build`
+
+_Eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 
 ## Requirements and decisions
 
@@ -76,7 +84,7 @@ Frontend phase (interviewed 10 Oct 2026; `docs/frontend/`, FR-FE / NFR-FE):
 - Tests: Vitest + Testing Library with mocked fetch and faked mic/audio, plus `jest-axe` in CI; no end-to-end browser test in v1. Manual keyboard, NVDA and VoiceOver pass before release.
 
 Deployment phase (interviewed 10 Oct 2026; `docs/deployment/`, FR-DP / NFR-DP, diagram `deployment-diagram.png`):
-- Branches: `dev` (daily work) and `main` (production); `main` is protected (PR from `dev`, required checks `backend` and `frontend`). Checks run on every push and PR: ruff, pytest, tsc, Vitest + jest-axe, colour check, vite build.
+- Branches: `dev` (daily work) and `main` (production); `main` changes only through a PR from `dev`, with required checks `backend` and `frontend`; GitHub branch protection enforces this only once the repo is public (the free plan refuses it on private repos), so until then it is held by convention. Checks run on every push and PR: ruff, pytest, tsc, Vitest + jest-axe, colour check, vite build.
 - Backend: the GitHub runner downloads the DuckDB file from the bucket, builds the image (SHA-256 verified), tags it with the commit SHA, pushes to `voice-agent`, deploys with `--image` (no `--source`, no Cloud Build). Push to `dev` → `voice-agent-dev`; merge to `main` → `voice-agent`. Startup probe and post-deploy check on `/health`; the old revision keeps serving if the new one fails.
 - Identity and secrets: both services run as `voice-agent-runtime` (only `secretAccessor` on the named secrets). Keys live in Secret Manager only, created by hand, injected with `--set-secrets` at `latest`. `github-deployer` roles tightened (FR-DP-53).
 - CORS via `ALLOWED_ORIGINS`: prod allows the production site only; dev allows the dev preview and `localhost:5173`. Dev has lower limits and shares ElevenLabs credits and the $10 cap with prod.

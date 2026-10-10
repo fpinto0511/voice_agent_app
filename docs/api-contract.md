@@ -13,7 +13,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 
 | Endpoint | Request | Success response | Backend IDs |
 |---|---|---|---|
-| `GET /health` | none | `200 {"ok": true}` | FR-BE-4 |
+| `GET /health` | none | `200 {"status": "ok"}` | FR-BE-4 |
 | `POST /api/transcribe` | audio body, ≤ 15 s | `{"text": string}` | FR-BE-1, FR-ST-2, FR-ST-3 |
 | `POST /api/ask` | `{"question": string}` (≤ 300 chars, single turn) | see below | FR-BE-2 |
 | `POST /api/speak` | `{"text": string, "signature"?: string}` (text ≤ 400 chars; `signature` is the one returned by `/ask`, required when signing is on) | streamed audio (MP3 by default) | FR-BE-3, FR-ST-10..15 |
@@ -56,7 +56,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 | `tts_unavailable` | 502 | ElevenLabs text-to-speech failed, or the daily character budget is used up (the UI then shows text only) |
 | `invalid_signature` | 403 | `/speak` text and signature do not match, or the signature is missing while signing is on (FR-ST-16) |
 
-HTTP statuses for each code are proposed; confirm during implementation.
+HTTP statuses are confirmed and implemented in `backend/app/errors.py`. Oversize audio is `invalid_input` with 413; every other `invalid_input` is 422. A request body that fails validation also returns `invalid_input` 422.
 
 ## Contract B: `/api/ask` as a stream (after A works)
 
