@@ -1,0 +1,205 @@
+# Schema catalog: the only source of schema text for the agent (FR-BE-20).
+# Written from the real file (information_schema + distinct values), snapshot 6 July 2026.
+# is_name: true marks columns holding a person, club, competition or country name;
+# compare them with strip_accents() and lower() (FR-BE-23). Money is in EUR.
+# Ids are INTEGER in some tables and VARCHAR in others: cast when joining (CAST(x AS INTEGER)).
+tables:
+  appearances:
+    description: One row per player per game played (2012 onward); goals, assists, cards, minutes.
+    columns:
+      appearance_id: {type: VARCHAR, description: "Unique id, game_id_player_id."}
+      game_id: {type: INTEGER, description: "Game; join games.game_id (VARCHAR there, cast)."}
+      player_id: {type: INTEGER, description: "Player; join players.player_id."}
+      player_club_id: {type: INTEGER, description: "Club the player played for in this game."}
+      player_current_club_id: {type: VARCHAR, description: "Player's club at snapshot time (VARCHAR)."}
+      date: {type: DATE, description: "Game date."}
+      player_name: {type: VARCHAR, description: "Player name.", is_name: true}
+      competition_id: {type: VARCHAR, description: "Competition; join competitions.competition_id.", examples: [GB1, CL, L1]}
+      yellow_cards: {type: INTEGER, description: "Yellow cards in this game (0-2)."}
+      red_cards: {type: INTEGER, description: "Red cards in this game (0-1)."}
+      goals: {type: INTEGER, description: "Goals scored in this game."}
+      assists: {type: INTEGER, description: "Assists in this game."}
+      minutes_played: {type: INTEGER, description: "Minutes on the pitch."}
+  club_games:
+    description: Two rows per game, one per club, from that club's point of view (own vs opponent).
+    columns:
+      game_id: {type: VARCHAR, description: "Game; join games.game_id."}
+      club_id: {type: INTEGER, description: "The club this row describes."}
+      own_goals: {type: INTEGER, description: "Goals scored by this club (not own goals)."}
+      own_position: {type: INTEGER, description: "League position of this club at the time."}
+      own_manager_name: {type: VARCHAR, description: "Manager of this club.", is_name: true}
+      opponent_id: {type: INTEGER, description: "Opposing club id."}
+      opponent_goals: {type: INTEGER, description: "Goals scored by the opponent."}
+      opponent_position: {type: INTEGER, description: "League position of the opponent."}
+      opponent_manager_name: {type: VARCHAR, description: "Manager of the opponent.", is_name: true}
+      hosting: {type: VARCHAR, description: "Whether this club played at home or away.", examples: [Home, Away]}
+      is_win: {type: INTEGER, description: "1 if this club won, else 0 (draws and losses are 0).", examples: [0, 1]}
+  clubs:
+    description: One row per club (796 clubs from the covered leagues), with squad and stadium facts.
+    columns:
+      club_id: {type: VARCHAR, description: "Club id (VARCHAR; cast to join with INTEGER club ids)."}
+      club_code: {type: VARCHAR, description: "URL slug, e.g. real-madrid."}
+      name: {type: VARCHAR, description: "Club name.", is_name: true}
+      domestic_competition_id: {type: VARCHAR, description: "Id of the club's domestic league.", examples: [GB1, ES1, L1, IT1, FR1]}
+      total_market_value: {type: FLOAT, description: "Always NULL; use players.market_value_in_eur summed."}
+      squad_size: {type: INTEGER, description: "Number of players in the squad."}
+      average_age: {type: FLOAT, description: "Average squad age in years."}
+      foreigners_number: {type: INTEGER, description: "Foreign players in the squad."}
+      foreigners_percentage: {type: FLOAT, description: "Share of foreign players, 0-100."}
+      national_team_players: {type: INTEGER, description: "Squad players with a national team cap."}
+      stadium_name: {type: VARCHAR, description: "Home stadium."}
+      stadium_seats: {type: INTEGER, description: "Stadium capacity."}
+      net_transfer_record: {type: VARCHAR, description: "Text such as '+€5.90m'; not numeric."}
+      coach_name: {type: VARCHAR, description: "Current coach.", is_name: true}
+      last_season: {type: VARCHAR, description: "Latest season year the club was seen (VARCHAR).", examples: ["2025", "2024"]}
+      filename: {type: VARCHAR, description: "Source file path; not useful."}
+      url: {type: VARCHAR, description: "Transfermarkt page."}
+  competitions:
+    description: One row per competition (65), covering leagues, cups and international tournaments.
+    columns:
+      competition_id: {type: VARCHAR, description: "Short code used by other tables.", examples: [GB1, ES1, L1, IT1, FR1, CL]}
+      competition_code: {type: VARCHAR, description: "URL slug, e.g. premier-league."}
+      name: {type: VARCHAR, description: "Lowercase slug, e.g. premier-league, laliga, bundesliga.", is_name: true, examples: [premier-league, laliga, bundesliga, serie-a]}
+      sub_type: {type: VARCHAR, description: "Finer kind of competition.", examples: [first_tier, domestic_cup, uefa_champions_league, world_cup, uefa_euro]}
+      type: {type: VARCHAR, description: "Kind of competition.", examples: [domestic_league, domestic_cup, international_cup, national_team_competition, other]}
+      country_id: {type: INTEGER, description: "Country id; -1 for international competitions."}
+      country_name: {type: VARCHAR, description: "Host country; NULL for international.", is_name: true, examples: [England, Spain, Germany]}
+      domestic_league_code: {type: VARCHAR, description: "Domestic league id of the country."}
+      confederation: {type: VARCHAR, description: "Region, in German spellings.", examples: [europa, amerika, asien, afrika, fifa]}
+      total_clubs: {type: INTEGER, description: "Number of clubs; often NULL."}
+      url: {type: VARCHAR, description: "Transfermarkt page."}
+  countries:
+    description: One row per country (124) with league counts and average player age.
+    columns:
+      country_id: {type: VARCHAR, description: "Country id (VARCHAR)."}
+      country_name: {type: VARCHAR, description: "Country name.", is_name: true, examples: [England, Spain, Brazil]}
+      country_code: {type: VARCHAR, description: "Code such as ARM1."}
+      confederation: {type: VARCHAR, description: "Region, in German spellings.", examples: [europa, amerika, asien, afrika]}
+      total_clubs: {type: INTEGER, description: "Clubs in the country."}
+      total_players: {type: INTEGER, description: "Players in the country."}
+      average_age: {type: FLOAT, description: "Average player age in years."}
+      url: {type: VARCHAR, description: "Transfermarkt page."}
+  game_events:
+    description: One row per goal, card, substitution or shootout kick in a game.
+    columns:
+      game_event_id: {type: VARCHAR, description: "Unique event id."}
+      date: {type: DATE, description: "Game date."}
+      game_id: {type: VARCHAR, description: "Game; join games.game_id."}
+      minute: {type: INTEGER, description: "Minute of the event (-1 to 120)."}
+      type: {type: VARCHAR, description: "Kind of event.", examples: [Goals, Cards, Substitutions, Shootout]}
+      club_id: {type: INTEGER, description: "Club of the player."}
+      club_name: {type: VARCHAR, description: "Club name (also national teams).", is_name: true}
+      player_id: {type: INTEGER, description: "Player the event is about (player going off for substitutions)."}
+      description: {type: VARCHAR, description: "Free text, e.g. '1. Yellow card  , Foul'."}
+      player_in_id: {type: INTEGER, description: "Player coming on, substitutions only."}
+      player_assist_id: {type: INTEGER, description: "Player who assisted, goals only; often NULL."}
+  game_lineups:
+    description: One row per player in a game squad (starting eleven or bench) with position and shirt number.
+    columns:
+      game_lineups_id: {type: VARCHAR, description: "Unique id."}
+      date: {type: DATE, description: "Game date."}
+      game_id: {type: INTEGER, description: "Game; join games.game_id (cast)."}
+      player_id: {type: INTEGER, description: "Player."}
+      club_id: {type: INTEGER, description: "Club."}
+      player_name: {type: VARCHAR, description: "Player name.", is_name: true}
+      type: {type: VARCHAR, description: "Squad role.", examples: [starting_lineup, substitutes]}
+      position: {type: VARCHAR, description: "Position played; mixes broad and specific labels.", examples: [Goalkeeper, Centre-Back, Central Midfield, Centre-Forward]}
+      number: {type: VARCHAR, description: "Shirt number (VARCHAR)."}
+      team_captain: {type: INTEGER, description: "1 if captain, else 0.", examples: [0, 1]}
+  games:
+    description: One row per game (2005-2025 seasons), with score, teams, manager, stadium, referee.
+    columns:
+      game_id: {type: VARCHAR, description: "Unique game id (VARCHAR)."}
+      competition_id: {type: VARCHAR, description: "Competition; join competitions.competition_id.", examples: [GB1, CL, L1]}
+      season: {type: VARCHAR, description: "Start year of the season: '2024' is 2024/25.", examples: ["2024", "2023", "2005"]}
+      round: {type: VARCHAR, description: "Round name, e.g. '1. Matchday' or 'Final'.", examples: ["1. Matchday", "Final"]}
+      date: {type: DATE, description: "Game date."}
+      home_club_id: {type: INTEGER, description: "Home club."}
+      away_club_id: {type: INTEGER, description: "Away club."}
+      home_club_goals: {type: INTEGER, description: "Goals scored by the home club."}
+      away_club_goals: {type: INTEGER, description: "Goals scored by the away club."}
+      home_club_position: {type: INTEGER, description: "Home club league position at the time."}
+      away_club_position: {type: INTEGER, description: "Away club league position at the time."}
+      home_club_manager_name: {type: VARCHAR, description: "Home manager.", is_name: true}
+      away_club_manager_name: {type: VARCHAR, description: "Away manager.", is_name: true}
+      stadium: {type: VARCHAR, description: "Stadium name."}
+      attendance: {type: INTEGER, description: "Spectators."}
+      referee: {type: VARCHAR, description: "Referee name.", is_name: true}
+      url: {type: VARCHAR, description: "Transfermarkt page."}
+      home_club_formation: {type: VARCHAR, description: "Formation, e.g. 4-3-3 Defending."}
+      away_club_formation: {type: VARCHAR, description: "Formation of the away club."}
+      home_club_name: {type: VARCHAR, description: "Home club name.", is_name: true}
+      away_club_name: {type: VARCHAR, description: "Away club name.", is_name: true}
+      aggregate: {type: VARCHAR, description: "Two-leg aggregate score such as '2:1'; often NULL."}
+      competition_type: {type: VARCHAR, description: "Same values as competitions.type; NULL for some games.", examples: [domestic_league, domestic_cup, international_cup, national_team_competition, other]}
+  national_teams:
+    description: One row per national team (124) with squad stats and FIFA ranking.
+    columns:
+      national_team_id: {type: VARCHAR, description: "Team id (VARCHAR)."}
+      name: {type: VARCHAR, description: "Team name, same as the country.", is_name: true, examples: [Germany, Brazil, Spain]}
+      team_code: {type: VARCHAR, description: "URL slug."}
+      country_id: {type: VARCHAR, description: "Country id; join countries.country_id."}
+      country_name: {type: VARCHAR, description: "Country name.", is_name: true}
+      country_code: {type: VARCHAR, description: "Code such as SMR1."}
+      confederation: {type: VARCHAR, description: "Confederation in capitals; NULL for some.", examples: [UEFA, CAF, AFC, CONMEBOL, CONCACAF, OFC]}
+      team_image_url: {type: VARCHAR, description: "Badge image."}
+      squad_size: {type: INTEGER, description: "Squad size."}
+      average_age: {type: FLOAT, description: "Average squad age in years."}
+      foreigners_number: {type: INTEGER, description: "Foreign-born players in the squad."}
+      foreigners_percentage: {type: FLOAT, description: "Share of foreign-born players, 0-100."}
+      total_market_value: {type: INTEGER, description: "Squad market value in EUR."}
+      coach_name: {type: VARCHAR, description: "Always NULL.", is_name: true}
+      fifa_ranking: {type: INTEGER, description: "FIFA rank (1 is best)."}
+      last_season: {type: VARCHAR, description: "Always '2025'.", examples: ["2025"]}
+      url: {type: VARCHAR, description: "Transfermarkt page."}
+  player_valuations:
+    description: Market value history, one row per player per valuation date (2000-2026).
+    columns:
+      player_id: {type: INTEGER, description: "Player; join players.player_id."}
+      date: {type: DATE, description: "Valuation date."}
+      market_value_in_eur: {type: INTEGER, description: "Market value in EUR on that date."}
+      current_club_name: {type: VARCHAR, description: "Club at that time; may be 'Unknown'.", is_name: true}
+      current_club_id: {type: INTEGER, description: "Club id at that time."}
+      player_club_domestic_competition_id: {type: VARCHAR, description: "Domestic league id of that club.", examples: [GB1, ES1, L1]}
+  players:
+    description: One row per player (about 50,000) with profile, current club and latest market value.
+    columns:
+      player_id: {type: INTEGER, description: "Unique player id."}
+      first_name: {type: VARCHAR, description: "First name; can be NULL.", is_name: true}
+      last_name: {type: VARCHAR, description: "Last name.", is_name: true}
+      name: {type: VARCHAR, description: "Full name; use for lookups.", is_name: true, examples: [Kylian Mbappé, Miroslav Klose]}
+      last_season: {type: VARCHAR, description: "Latest season year the player was seen (VARCHAR).", examples: ["2025", "2024"]}
+      current_club_id: {type: VARCHAR, description: "Current club (VARCHAR; cast to join clubs)."}
+      player_code: {type: VARCHAR, description: "URL slug."}
+      country_of_birth: {type: VARCHAR, description: "Birth country.", is_name: true, examples: [France, Brazil, Germany]}
+      city_of_birth: {type: VARCHAR, description: "Birth city; may end in non-breaking spaces."}
+      country_of_citizenship: {type: VARCHAR, description: "Nationality (first citizenship).", is_name: true, examples: [France, Spain, England]}
+      date_of_birth: {type: TIMESTAMP, description: "Birth date (time part is midnight)."}
+      sub_position: {type: VARCHAR, description: "Specific position; may be NULL.", examples: [Goalkeeper, Centre-Back, Centre-Forward, Left Winger]}
+      position: {type: VARCHAR, description: "Broad position; 'Missing' when unknown.", examples: [Attack, Midfield, Defender, Goalkeeper, Missing]}
+      foot: {type: VARCHAR, description: "Preferred foot; may be NULL.", examples: [right, left, both]}
+      height_in_cm: {type: INTEGER, description: "Height in centimetres; may be NULL."}
+      contract_expiration_date: {type: TIMESTAMP, description: "Contract end; may be NULL."}
+      agent_name: {type: VARCHAR, description: "Agency name; often NULL."}
+      image_url: {type: VARCHAR, description: "Portrait image."}
+      international_caps: {type: INTEGER, description: "Senior national team appearances."}
+      international_goals: {type: INTEGER, description: "Senior national team goals."}
+      current_national_team_id: {type: VARCHAR, description: "National team id; join national_teams (VARCHAR)."}
+      url: {type: VARCHAR, description: "Transfermarkt page."}
+      current_club_domestic_competition_id: {type: VARCHAR, description: "Domestic league id of the current club.", examples: [GB1, ES1, L1, IT1]}
+      current_club_name: {type: VARCHAR, description: "Current club name.", is_name: true}
+      market_value_in_eur: {type: INTEGER, description: "Latest market value in EUR; may be NULL."}
+      highest_market_value_in_eur: {type: INTEGER, description: "Highest market value ever, in EUR."}
+  transfers:
+    description: One row per transfer (1993-2030, some future-dated), with fee and clubs.
+    columns:
+      player_id: {type: INTEGER, description: "Player; join players.player_id."}
+      transfer_date: {type: DATE, description: "Date of transfer; some are in the future."}
+      transfer_season: {type: VARCHAR, description: "Season as 'YY/YY'; sorts wrongly as text ('99/00' is last).", examples: ["24/25", "23/24"]}
+      from_club_id: {type: INTEGER, description: "Selling club id."}
+      to_club_id: {type: INTEGER, description: "Buying club id."}
+      from_club_name: {type: VARCHAR, description: "Selling club name.", is_name: true}
+      to_club_name: {type: VARCHAR, description: "Buying club name.", is_name: true}
+      transfer_fee: {type: "DECIMAL(18,3)", description: "Fee in EUR; 0 means free or loan, NULL means unknown."}
+      market_value_in_eur: {type: "DECIMAL(18,3)", description: "Player market value at transfer time, EUR."}
+      player_name: {type: VARCHAR, description: "Player name.", is_name: true}
