@@ -44,8 +44,10 @@ TOOLS = [
 ]
 
 
-def check_arguments(name: str, args: dict) -> str | None:
+def check_arguments(name: str, args: dict | None) -> str | None:
     """None when the call is well formed, otherwise a message the LLM can act on."""
+    # Providers may send no arguments at all, or null for an optional one (chart_spec: null).
+    args = {key: value for key, value in (args or {}).items() if value is not None}
     tool = next((tool for tool in TOOLS if tool["name"] == name), None)
     if tool is None:
         return f"Unknown tool '{name}'. Use one of: {', '.join(t['name'] for t in TOOLS)}."

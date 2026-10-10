@@ -25,6 +25,11 @@ def test_valid_arguments_pass(name, args):
     assert check_arguments(name, args) is None
 
 
+def test_a_null_optional_argument_is_treated_as_absent():
+    # Models often send chart_spec: null when they have no chart.
+    assert check_arguments("final_answer", {"status": "answered", "answer": "x", "chart_spec": None}) is None
+
+
 @pytest.mark.parametrize(
     ("name", "args", "mentions"),
     [

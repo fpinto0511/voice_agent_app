@@ -2,6 +2,7 @@ import duckdb
 import pytest
 
 from app.agent.loop import MAX_FAILED_SQL, MAX_STEPS, NO_ANSWER_MESSAGE, run_agent
+from app.agent.provider import LLMReply, ToolCall
 from app.db import new_cursor, open_database
 from tests.fakes import FakeLLM, text_reply, tool_reply
 
@@ -159,6 +160,14 @@ def test_bad_arguments_go_back_as_an_error_and_the_loop_continues(cursor):
     result = run_agent("q", llm, cursor)
     assert result.status == "off_topic"
     assert "name" in tool_messages(llm, 1)[0]["content"]
+
+
+def test_a_tool_call_with_no_arguments_at_all_is_an_error_not_a_crash(cursor):
+    reply = LLMReply(tool_call=ToolCall(id="c1", name="run_sql", args=None))
+    llm = FakeLLM([reply, finish("off_topic", "x")])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "off_topic"
+    assert "query" in tool_messages(llm, 1)[0]["content"]
 
 
 @pytest.mark.parametrize("status", ["off_topic", "no_answer"])
