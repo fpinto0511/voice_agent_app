@@ -84,6 +84,41 @@ describe('ask', () => {
   })
 })
 
+describe('reading the response body', () => {
+  const abort = () => new DOMException('aborted', 'AbortError')
+  const bodyFails = (status: number, error: unknown) => {
+    const response = new Response('x', { status })
+    vi.spyOn(response, 'json').mockRejectedValue(error)
+    return response
+  }
+
+  it('rethrows AbortError when the abort happens while reading an error body', async () => {
+    fetchMock.mockResolvedValue(bodyFails(502, abort()))
+    const error = await ask('q').catch((e) => e)
+    expect(error).not.toBeInstanceOf(ApiError)
+    expect(error.name).toBe('AbortError')
+  })
+
+  it('maps a 200 with a non-JSON body to the generic message', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>hi</html>', { status: 200 }))
+    const error = await ask('q').catch((e) => e)
+    expect(error).toBeInstanceOf(ApiError)
+    expect(userMessage(error)).toBe('Something went wrong. Try again.')
+  })
+
+  it('maps a network drop while reading the body to connection_lost', async () => {
+    fetchMock.mockResolvedValue(bodyFails(200, new TypeError('terminated')))
+    const error = await ask('q').catch((e) => e)
+    expect(error.code).toBe('connection_lost')
+  })
+
+  it('rethrows AbortError when the abort happens while reading a success body', async () => {
+    fetchMock.mockResolvedValue(bodyFails(200, abort()))
+    const error = await transcribe(new Blob(['a'], { type: 'audio/webm' })).catch((e) => e)
+    expect(error.name).toBe('AbortError')
+  })
+})
+
 describe('transcribe', () => {
   it('sends the blob as the body with its own content type and reads Server-Timing', async () => {
     fetchMock.mockResolvedValue(json({ text: 'hello' }, { headers: { 'Server-Timing': 'total;dur=900' } }))

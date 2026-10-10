@@ -9,6 +9,17 @@ export function parseServerTiming(header: string | null): number | undefined {
   return dur ? Number(dur[1]) : undefined
 }
 
+/** Parses a JSON body; every failure except an abort becomes an ApiError. */
+async function readJson(response: Response) {
+  try {
+    return await response.json()
+  } catch (error) {
+    if (error instanceof TypeError) throw new ApiError('connection_lost', 'Network error')
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new ApiError('http_error', 'Response was not JSON')
+  }
+}
+
 /** fetch with the project's rules: no cookies, network failure -> connection_lost, error body -> ApiError. */
 async function call(path: string, init: RequestInit): Promise<Response> {
   let response: Response
@@ -20,7 +31,11 @@ async function call(path: string, init: RequestInit): Promise<Response> {
   }
   if (response.ok) return response
 
-  const body = await response.json().catch(() => null)
+  // A body that is not JSON (an HTML 502) leaves body null; an abort still propagates.
+  const body = await readJson(response).catch((error) => {
+    if (error instanceof ApiError) return null
+    throw error
+  })
   const code = body?.error?.code
   if (typeof code === 'string') throw new ApiError(code, String(body.error.message ?? ''))
   throw new ApiError('http_error', `HTTP ${response.status}`) // e.g. an HTML 502 from Cloud Run
@@ -41,7 +56,7 @@ export async function ask(question: string, signal?: AbortSignal): Promise<AskRe
     body: JSON.stringify({ question }),
     signal,
   })
-  return response.json()
+  return readJson(response)
 }
 
 export async function transcribe(
@@ -54,7 +69,7 @@ export async function transcribe(
     body: audio,
     signal,
   })
-  const { text } = await response.json()
+  const { text } = await readJson(response)
   return { text, serverTimingMs: parseServerTiming(response.headers.get('Server-Timing')) }
 }
 
