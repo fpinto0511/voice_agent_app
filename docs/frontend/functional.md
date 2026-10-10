@@ -73,7 +73,7 @@ Terms: **entry** = one question and its answer, shown as one item in the accordi
 
 ## Failures
 
-A failure of a question that exists becomes an entry in the failed state: the question, a plain message, and a **Retry** button. Retry is manual, never automatic (FR-ST-26). It asks the same question again as a new request.
+A failure of a question that exists becomes an entry in the failed state: the question, a plain message, and a **Retry** button. Retry is manual, never automatic (FR-ST-26). It asks the same question again as a new request and updates the same entry (back to pending), instead of adding a new one.
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
