@@ -1,0 +1,133 @@
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../api/errors'
+import { ask } from '../api/client'
+import { fixtures } from '../fixtures'
+import { useAsk } from './useAsk'
+
+vi.mock('../api/client', () => ({ ask: vi.fn() }))
+const askMock = vi.mocked(ask)
+
+// Braces matter: a function returned from beforeEach is run by vitest as a cleanup, and mockReset returns the mock.
+beforeEach(() => {
+  askMock.mockReset()
+})
+
+const rejectWith = (error: unknown) => () => Promise.reject(error)
+
+/** A promise the test settles by hand, to hold a request pending. */
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (error: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+describe('useAsk', () => {
+  it('submit calls ask with the question and ends with an answered entry', async () => {
+    askMock.mockResolvedValue(fixtures.bar)
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('Who scored most?', 'text'))
+    expect(askMock).toHaveBeenCalledWith('Who scored most?', expect.any(AbortSignal))
+    expect(result.current.entries[0]).toMatchObject({ question: 'Who scored most?', source: 'text', status: 'pending', open: true })
+
+    await waitFor(() => expect(result.current.entries[0].status).toBe('answered'))
+    expect(result.current.entries[0].result).toEqual(fixtures.bar)
+  })
+
+  it('a rejection gives a failed entry with the userMessage text', async () => {
+    askMock.mockImplementation(rejectWith(new ApiError('rate_limited', 'raw')))
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('q', 'voice'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+    expect(result.current.entries[0].errorMessage).toBe("You're asking too fast. Wait a minute and try again.")
+  })
+
+  it('an error that is not an ApiError shows the generic message', async () => {
+    askMock.mockImplementation(rejectWith(new SyntaxError('Unexpected token <')))
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('q', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+    expect(result.current.entries[0].errorMessage).toBe('Something went wrong. Try again.')
+  })
+
+  it('a second submit while the first is pending makes no second call', async () => {
+    const first = deferred<typeof fixtures.bar>()
+    askMock.mockReturnValue(first.promise)
+    const { result } = renderHook(() => useAsk())
+
+    act(() => {
+      result.current.submit('one', 'text')
+      result.current.submit('two', 'text')
+    })
+    expect(askMock).toHaveBeenCalledTimes(1)
+    expect(result.current.busy).toBe(true)
+    expect(result.current.entries).toHaveLength(1)
+
+    await act(async () => first.resolve(fixtures.bar))
+  })
+
+  it('busy is false after an answer and after a failure', async () => {
+    askMock.mockResolvedValueOnce(fixtures.bar).mockImplementationOnce(rejectWith(new ApiError('connection_lost', '')))
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('one', 'text'))
+    await waitFor(() => expect(result.current.busy).toBe(false))
+    expect(result.current.entries[0].status).toBe('answered')
+
+    act(() => result.current.submit('two', 'text'))
+    await waitFor(() => expect(result.current.entries[1].status).toBe('failed'))
+    expect(result.current.busy).toBe(false)
+  })
+
+  it('retry asks the same question again and the same entry ends answered', async () => {
+    askMock.mockImplementationOnce(rejectWith(new ApiError('llm_unavailable', ''))).mockResolvedValueOnce(fixtures.bar)
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('Who scored most?', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+    const { id } = result.current.entries[0]
+
+    act(() => result.current.retry(id))
+    expect(result.current.entries[0]).toMatchObject({ id, status: 'pending' })
+    expect(result.current.entries[0].errorMessage).toBeUndefined()
+    await waitFor(() => expect(result.current.entries[0].status).toBe('answered'))
+
+    expect(askMock).toHaveBeenCalledTimes(2)
+    expect(askMock.mock.calls[1][0]).toBe('Who scored most?')
+    expect(result.current.entries).toHaveLength(1)
+  })
+
+  it('retry does nothing while another question is pending', async () => {
+    askMock.mockImplementationOnce(rejectWith(new ApiError('llm_unavailable', '')))
+    const { result } = renderHook(() => useAsk())
+    act(() => result.current.submit('one', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+
+    const pending = deferred<typeof fixtures.bar>()
+    askMock.mockReturnValue(pending.promise)
+    act(() => result.current.submit('two', 'text'))
+    act(() => result.current.retry(result.current.entries[0].id))
+
+    expect(askMock).toHaveBeenCalledTimes(2)
+    expect(result.current.entries[0].status).toBe('failed')
+    await act(async () => pending.resolve(fixtures.bar))
+  })
+
+  it('unmounting while pending aborts the request', () => {
+    askMock.mockReturnValue(new Promise(() => {}))
+    const { result, unmount } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('q', 'text'))
+    const signal = askMock.mock.calls[0][1] as AbortSignal
+    expect(signal.aborted).toBe(false)
+    unmount()
+    expect(signal.aborted).toBe(true)
+  })
+})
