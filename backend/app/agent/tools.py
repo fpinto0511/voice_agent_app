@@ -1,0 +1,76 @@
+"""The four tools the LLM may call (FR-BE-11), and the checks on how it calls them.
+
+list_tables and describe_table are app.catalog functions and run_sql is app.sandbox.run_query;
+the loop calls them. final_answer is handled by the loop because it ends the run.
+"""
+
+import json
+
+from app.sandbox import QueryResult
+
+STATUSES = ("answered", "no_answer", "off_topic")
+LLM_ROW_LIMIT = 50  # the LLM sees this many rows; the full result still goes to the user
+
+# "type" and "required" use JSON Schema words; adapters hand these to the provider SDK.
+TOOLS = [
+    {
+        "name": "list_tables",
+        "description": "List every table with a one-line summary.",
+        "parameters": {},
+        "required": [],
+    },
+    {
+        "name": "describe_table",
+        "description": "Columns, types and descriptions of one table.",
+        "parameters": {"name": {"type": "string"}},
+        "required": ["name"],
+    },
+    {
+        "name": "run_sql",
+        "description": "Run one read-only DuckDB SELECT. Returns the rows, or the error text so you can fix the query.",
+        "parameters": {"query": {"type": "string"}},
+        "required": ["query"],
+    },
+    {
+        "name": "final_answer",
+        "description": "Finish. Use status answered only after a run_sql whose rows support the answer.",
+        "parameters": {
+            "status": {"type": "string", "enum": list(STATUSES)},
+            "answer": {"type": "string"},
+            "chart_spec": {"type": "object"},
+        },
+        "required": ["status", "answer"],
+    },
+]
+
+
+def check_arguments(name: str, args: dict) -> str | None:
+    """None when the call is well formed, otherwise a message the LLM can act on."""
+    tool = next((tool for tool in TOOLS if tool["name"] == name), None)
+    if tool is None:
+        return f"Unknown tool '{name}'. Use one of: {', '.join(t['name'] for t in TOOLS)}."
+    for key in args:
+        if key not in tool["parameters"]:
+            return f"{name} has no argument '{key}'."
+    for key in tool["required"]:
+        if key not in args:
+            return f"{name} needs the argument '{key}'."
+    for key, value in args.items():
+        spec = tool["parameters"][key]
+        if not isinstance(value, dict if spec["type"] == "object" else str):
+            return f"Argument '{key}' of {name} must be of type {spec['type']}."
+    if name == "final_answer" and args["status"] not in STATUSES:
+        return f"status must be one of: {', '.join(STATUSES)}."
+    return None
+
+
+def query_result_for_llm(result: QueryResult) -> str:
+    return json.dumps(
+        {
+            "columns": result.columns,
+            "rows": result.rows[:LLM_ROW_LIMIT],
+            "row_count": len(result.rows),
+            "truncated": result.truncated,
+        },
+        default=str,  # dates and decimals
+    )
