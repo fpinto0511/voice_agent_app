@@ -94,6 +94,14 @@ Purpose: the registry where CI pushes the app's Docker image, and where Cloud Ru
 
 Note: `gcloud run deploy --source .` ignores this repo and uses its own `cloud-run-source-deploy` repo (created automatically on first use). Decided 10 Oct 2026 (FR-DP-11): the workflow builds and pushes images itself to `voice-agent`, so `--source` is not used.
 
+Cleanup (FR-DP-54): each image carries the 201 MiB data file, so the repo keeps only the last 3 versions of each image. Each service pushes to its own image name (`voice-agent/voice-agent` and `voice-agent/voice-agent-dev`), so dev builds never count against prod's. The policy is `infra/artifact-cleanup-policy.json`:
+
+```
+gcloud artifacts repositories set-cleanup-policies voice-agent --location=europe-west1 --policy=infra/artifact-cleanup-policy.json
+```
+
+Add `--dry-run` first to log what would be deleted without deleting.
+
 ### 2.7 Cloud Run instance limits
 
 Set at deploy time, because the services don't exist yet. Two services (FR-DP-10, FR-DP-14): `voice-agent` (prod, from `main`, max 3) and `voice-agent-dev` (from `dev`, max 1). The workflow deploys an image it built:

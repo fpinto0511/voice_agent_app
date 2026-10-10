@@ -58,7 +58,8 @@ Updated 10 Oct 2026. Process: `/extensive-interview` per phase, answers land in 
 - [ ] Docker image build is unverified: Docker is not installed locally, so the first CI run is its first real build.
 - [ ] Create the service account `voice-agent-runtime` and the Secret Manager secrets by hand (FR-DP-30, FR-DP-31).
 - [ ] Create the Vercel project from the repo: root `frontend/`, production branch `main`, `dev` preview, other previews off, `VITE_API_URL` per environment (FR-DP-40, 41).
-- [ ] Set up the uptime check on prod `/health` and the Artifact Registry cleanup policy (FR-DP-50, FR-DP-54).
+- [ ] Set up the uptime check on prod `/health` (FR-DP-50).
+- [x] Artifact Registry cleanup policy (FR-DP-54): keep the last 3 versions per image name, delete the rest. Policy file `infra/artifact-cleanup-policy.json`; each service pushes to its own image name (`voice-agent/<service>`), so dev builds cannot evict the image prod runs.
 - [ ] Write the release checklist (FR-DP-52) in the README or `SETUP.md`.
 - [ ] Open the DuckDB file and check real tables and columns; write the schema catalog and the eval questions from it (FR-BE-46).
 - [ ] Clean up leftover rent-a-car wording in the plan (§3 rationale, §6 build plan "dataset script").
