@@ -2,7 +2,7 @@
 
 What the user sees and does. How it looks and is built: `non-functional.md` (tokens, base classes, tests). Shapes it consumes: `docs/api-contract.md`. Voice pipeline behaviour it relies on: `docs/streaming/functional.md` (FR-ST), which is not repeated here.
 
-Status: interviewed 10 Oct 2026 (three rounds), not yet reviewed by Francisco. Priority: **M** = must for v1, **S** = should, **C** = could.
+Status: interviewed in three rounds and settled 10 Oct 2026. Priority: **M** = must for v1, **S** = should, **C** = could.
 
 Terms: **entry** = one question and its answer, shown as one item in the accordion. **status line** = the single line of text that says what the app is doing. **text path** = asking by typing or by clicking an example, which skips speech-to-text.
 

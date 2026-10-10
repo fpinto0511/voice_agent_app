@@ -44,7 +44,14 @@ Backend (from `backend/`; Python 3.12 and dependencies via uv, locked in `uv.loc
 - Add a dependency: `uv add <pkg>` (`--dev` for tooling), then commit `pyproject.toml` and `uv.lock`.
 - The Docker build needs `backend/data/transfermarkt-datasets.duckdb` (fetched with `gcloud storage cp`, see SETUP.md); its checksum is in `backend/data/transfermarkt.sha256`. To run the data tests locally, fetch the same file into `backend/data/` (command in SETUP.md §3). In CI the `backend` job restores it from `actions/cache` (key: the checksum file) and downloads only on a miss.
 
-_Frontend, eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: job `backend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
+Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
+- Install: `npm ci` (or `npm install` after adding a dependency)
+- Config: copy `.env.example` to `.env.local` (`VITE_API_URL`, the backend base URL)
+- Run: `npm run dev` (http://localhost:5173)
+- Test: `npm test` (watch) or `npm test -- --run`
+- Type-check: `npx tsc -b`; build: `npm run build`
+
+_Eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 
 ## Requirements and decisions
 
