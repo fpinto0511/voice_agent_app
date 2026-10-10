@@ -110,11 +110,18 @@ def _check(spec, columns, column_types, rows, max_series) -> str | None:
             return f"line needs {LINE_ROWS[0]} to {LINE_ROWS[1]} rows"
         if not series and len(rows) > LINE_ROWS_NO_SERIES:
             return f"line allows {LINE_ROWS_NO_SERIES} rows without series"
+        # sorting by x (and series) needs values that can be compared
+        if None in x_values:
+            return "line has null x values"
+        if len({type(v) for v in x_values}) > 1:
+            return "line has mixed types in x"
 
     if series:
         if kinds[series] != "text":
             return "series must be a text column"
         series_values = [row[columns.index(series)] for row in rows]
+        if chart == "line" and None in series_values:
+            return "line has null series values"
         lines = len(set(series_values)) * len(y)
         if lines > max_series:
             return f"too many lines ({lines}, max {max_series})"

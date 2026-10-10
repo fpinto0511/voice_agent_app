@@ -349,3 +349,29 @@ def test_does_not_modify_the_input_spec():
     spec = bar(title="t" * 81)
     validate_chart_spec(spec, *NAME_GOALS, names(3))
     assert spec["type"] == "bar"
+
+
+# (id, spec, schema, rows, reason) - NULLs and mixed types must fall back, never raise
+NULL_CASES = [
+    ("line-null-x", line(), SEASON_GOALS, [(1, 1), (None, 2), (3, 3)], "null x"),
+    ("line-mixed-x", line(), SEASON_GOALS, [(1, 1), ("a", 2), (3, 3)], "mixed"),
+    (
+        "line-null-series",
+        line(series="player"),
+        SEASON_PLAYER_GOALS,
+        [(1, 1, "p"), (1, 2, None), (1, 3, "q")],
+        "null series",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("spec", "schema", "rows", "expected_reason"),
+    [c[1:] for c in NULL_CASES],
+    ids=[c[0] for c in NULL_CASES],
+)
+def test_null_or_mixed_values_fall_back_to_table(spec, schema, rows, expected_reason):
+    out_spec, out_rows, reason = validate_chart_spec(spec, *schema, rows)
+    assert out_spec == TABLE
+    assert out_rows == rows
+    assert expected_reason in reason
