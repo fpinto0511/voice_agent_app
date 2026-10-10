@@ -1,8 +1,8 @@
 # Non-functional requirements: frontend
 
-How the frontend looks and is built. Functional behaviour will be in `functional.md` (written after the rest of the frontend interview). Shapes the frontend consumes: `docs/api-contract.md`.
+How the frontend looks and is built. Functional behaviour is in `functional.md`. Shapes the frontend consumes: `docs/api-contract.md`.
 
-Status: interview in progress (started 10 Oct 2026). Covers the base CSS (look and feel, tokens, reusable classes), testing, accessibility and project structure. Interviewed in three rounds, not yet reviewed by Francisco. Priority: **M** = must for v1, **S** = should, **C** = could.
+Status: settled 10 Oct 2026. Covers the base CSS (look and feel, tokens, reusable classes), testing, accessibility and project structure. Interviewed in three rounds. Priority: **M** = must for v1, **S** = should, **C** = could.
 
 ## Where the look comes from
 
