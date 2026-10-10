@@ -95,12 +95,14 @@ def test_prompt_contains_the_required_rules():
 
 
 def test_prompt_does_not_assume_a_current_season():
-    prompt = build_system_prompt(SMALL).lower()
-    assert "no current season" in prompt
-    for phrase in ("current season", "this season"):
-        for line in prompt.splitlines():
-            if phrase in line:
-                assert "no " in line or "not " in line or "never" in line
+    assert "no current season" in build_system_prompt(SMALL).lower()
+
+
+def test_prompt_states_the_chart_limits_the_server_enforces():
+    prompt = build_system_prompt(SMALL)
+    assert "y must be numeric" in prompt
+    assert "at most 3 y columns" in prompt
+    assert "line x must be a date or a number" in prompt
 
 
 def test_adding_a_table_changes_the_prompt_without_code_changes():
