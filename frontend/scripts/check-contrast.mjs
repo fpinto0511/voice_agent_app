@@ -41,6 +41,11 @@ export function checkContrast(css) {
   ]
   const failures = []
   for (const [fg, bg, min] of pairs) {
+    const bad = [fg, bg].find((t) => !/^#([0-9a-fA-F]{3}){1,2}$/.test(tokens[t] ?? ''))
+    if (bad) {
+      failures.push(`${bad} is missing or not a hex colour`)
+      continue
+    }
     const ratio = contrastRatio(tokens[fg], tokens[bg])
     if (!meetsMinimum(ratio, min)) {
       failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)}:1, needs ${min}:1`)

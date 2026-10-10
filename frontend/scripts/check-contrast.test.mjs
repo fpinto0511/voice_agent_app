@@ -51,6 +51,23 @@ describe('checkContrast', () => {
   })
 })
 
+describe('checkContrast errors and coverage', () => {
+  it('reports a missing token by name instead of crashing', () => {
+    const css = tokensCss.replace(/--chart-3:\s*#[0-9a-fA-F]+;/, '')
+    expect(checkContrast(css).join('\n')).toContain('--chart-3')
+  })
+
+  it('reports a token that is not a hex value', () => {
+    const css = tokensCss.replace(/--color-on-accent:\s*#[0-9a-fA-F]+/, '--color-on-accent: var(--x)')
+    expect(checkContrast(css).join('\n')).toContain('--color-on-accent')
+  })
+
+  it('fails when the label on the accent button is too light', () => {
+    const css = tokensCss.replace(/--color-on-accent:\s*#[0-9a-fA-F]+/, '--color-on-accent: #d2703f')
+    expect(checkContrast(css).join('\n')).toContain('--color-on-accent')
+  })
+})
+
 describe('parseTokens', () => {
   it('reads custom properties into a map', () => {
     expect(parseTokens(':root { --a: #fff;\n --b:  #000000; }')).toMatchObject({ '--a': '#fff', '--b': '#000000' })
