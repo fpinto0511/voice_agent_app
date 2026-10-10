@@ -37,7 +37,7 @@ def test_table_has_the_snapshot_row_count(db, table, expected):
 
 @pytest.mark.data
 def test_writing_through_the_database_fails(db):
-    with pytest.raises(duckdb.Error):
+    with pytest.raises(duckdb.Error, match="read-only"):
         new_cursor(db).execute("INSERT INTO clubs SELECT * FROM clubs LIMIT 1")
 
 
@@ -68,7 +68,25 @@ def test_health_does_not_touch_the_database(monkeypatch, tmp_path):
 
 
 @pytest.mark.data
-def test_startup_opens_the_database_once_and_keeps_it_on_app_state():
+def test_startup_opens_the_database_and_shutdown_closes_it():
     app = create_app()
     with TestClient(app):
-        assert app.state.db is not None
+        db = app.state.db
+        assert isinstance(db, duckdb.DuckDBPyConnection)
+        assert new_cursor(db).execute("SELECT 1").fetchone() == (1,)
+    with pytest.raises(duckdb.Error):
+        db.execute("SELECT 1")
+
+
+@pytest.mark.data
+def test_health_works_even_if_every_database_call_would_raise():
+    class Exploding:
+        def __getattr__(self, name):
+            raise AssertionError(f"/health touched the database: {name}")
+
+    app = create_app()
+    with TestClient(app) as client:
+        real = app.state.db
+        app.state.db = Exploding()
+        assert client.get("/health").status_code == 200
+        app.state.db = real  # so shutdown closes the real connection
