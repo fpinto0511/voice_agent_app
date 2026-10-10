@@ -10,7 +10,7 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 
 ## Stack (decided)
 
-- Backend: Python, FastAPI, DuckDB (read-only, file downloaded in the Docker build from a private bucket and checksum-verified), httpx for ElevenLabs, pytest.
+- Backend: Python 3.12 with uv (lockfile), FastAPI, DuckDB (read-only, file downloaded in the Docker build from a private bucket and checksum-verified), httpx for ElevenLabs, pytest.
 - Agent LLM: Gemini Flash (free tier) behind a thin provider interface; Groq as fallback. Eval on 2–3 models.
 - Frontend: React + TypeScript (Vite), Recharts. Deployed on Vercel.
 - Backend hosting: Docker container on Cloud Run (`europe-west1`, min 0), two services: `voice-agent` (prod, max 3) and `voice-agent-dev` (max 1).
@@ -35,7 +35,15 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 
 ## Commands
 
-_To be filled in as the backend and frontend are created (run, test, eval, deploy)._
+Backend (from `backend/`; Python 3.12 and dependencies via uv, locked in `uv.lock`):
+- Install: `uv sync`
+- Run: `uv run uvicorn app.main:app --reload --port 8000`
+- Lint: `uv run ruff check .`
+- Test: `uv run pytest`
+- Add a dependency: `uv add <pkg>` (`--dev` for tooling), then commit `pyproject.toml` and `uv.lock`.
+- The Docker build needs `backend/data/transfermarkt-datasets.duckdb` (fetched with `gcloud storage cp`, see SETUP.md); its checksum is in `backend/data/transfermarkt.sha256`.
+
+_Frontend, eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: job `backend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 
 ## Requirements and decisions
 
