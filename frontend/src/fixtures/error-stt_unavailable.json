@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "stt_unavailable",
+    "message": "Speech recognition is not available right now. You can type your question instead."
+  }
+}

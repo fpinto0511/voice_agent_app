@@ -1,0 +1,5012 @@
+{
+  "status": "answered",
+  "answer": "There are more than 1,000 matching players; the first 1,000 are shown.",
+  "sql": "SELECT player, club, market_value_eur FROM players ORDER BY market_value_eur DESC",
+  "rows": [
+    {
+      "player": "Player 1",
+      "club": "Arsenal",
+      "market_value_eur": 180000000
+    },
+    {
+      "player": "Player 2",
+      "club": "Aston Villa",
+      "market_value_eur": 179010000
+    },
+    {
+      "player": "Player 3",
+      "club": "Chelsea",
+      "market_value_eur": 178020000
+    },
+    {
+      "player": "Player 4",
+      "club": "Liverpool",
+      "market_value_eur": 177030000
+    },
+    {
+      "player": "Player 5",
+      "club": "Manchester City",
+      "market_value_eur": 176040000
+    },
+    {
+      "player": "Player 6",
+      "club": "Manchester United",
+      "market_value_eur": 175050000
+    },
+    {
+      "player": "Player 7",
+      "club": "Newcastle United",
+      "market_value_eur": 174060000
+    },
+    {
+      "player": "Player 8",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 173000000
+    },
+    {
+      "player": "Player 9",
+      "club": "Arsenal",
+      "market_value_eur": 172010000
+    },
+    {
+      "player": "Player 10",
+      "club": "Aston Villa",
+      "market_value_eur": 171020000
+    },
+    {
+      "player": "Player 11",
+      "club": "Chelsea",
+      "market_value_eur": 170030000
+    },
+    {
+      "player": "Player 12",
+      "club": "Liverpool",
+      "market_value_eur": 169040000
+    },
+    {
+      "player": "Player 13",
+      "club": "Manchester City",
+      "market_value_eur": 168050000
+    },
+    {
+      "player": "Player 14",
+      "club": "Manchester United",
+      "market_value_eur": 167060000
+    },
+    {
+      "player": "Player 15",
+      "club": "Newcastle United",
+      "market_value_eur": 166000000
+    },
+    {
+      "player": "Player 16",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 165010000
+    },
+    {
+      "player": "Player 17",
+      "club": "Arsenal",
+      "market_value_eur": 164020000
+    },
+    {
+      "player": "Player 18",
+      "club": "Aston Villa",
+      "market_value_eur": 163030000
+    },
+    {
+      "player": "Player 19",
+      "club": "Chelsea",
+      "market_value_eur": 162040000
+    },
+    {
+      "player": "Player 20",
+      "club": "Liverpool",
+      "market_value_eur": 161050000
+    },
+    {
+      "player": "Player 21",
+      "club": "Manchester City",
+      "market_value_eur": 160060000
+    },
+    {
+      "player": "Player 22",
+      "club": "Manchester United",
+      "market_value_eur": 159000000
+    },
+    {
+      "player": "Player 23",
+      "club": "Newcastle United",
+      "market_value_eur": 158010000
+    },
+    {
+      "player": "Player 24",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 157020000
+    },
+    {
+      "player": "Player 25",
+      "club": "Arsenal",
+      "market_value_eur": 156030000
+    },
+    {
+      "player": "Player 26",
+      "club": "Aston Villa",
+      "market_value_eur": 155040000
+    },
+    {
+      "player": "Player 27",
+      "club": "Chelsea",
+      "market_value_eur": 154050000
+    },
+    {
+      "player": "Player 28",
+      "club": "Liverpool",
+      "market_value_eur": 153060000
+    },
+    {
+      "player": "Player 29",
+      "club": "Manchester City",
+      "market_value_eur": 152000000
+    },
+    {
+      "player": "Player 30",
+      "club": "Manchester United",
+      "market_value_eur": 151010000
+    },
+    {
+      "player": "Player 31",
+      "club": "Newcastle United",
+      "market_value_eur": 150020000
+    },
+    {
+      "player": "Player 32",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 149030000
+    },
+    {
+      "player": "Player 33",
+      "club": "Arsenal",
+      "market_value_eur": 148040000
+    },
+    {
+      "player": "Player 34",
+      "club": "Aston Villa",
+      "market_value_eur": 147050000
+    },
+    {
+      "player": "Player 35",
+      "club": "Chelsea",
+      "market_value_eur": 146060000
+    },
+    {
+      "player": "Player 36",
+      "club": "Liverpool",
+      "market_value_eur": 145000000
+    },
+    {
+      "player": "Player 37",
+      "club": "Manchester City",
+      "market_value_eur": 144010000
+    },
+    {
+      "player": "Player 38",
+      "club": "Manchester United",
+      "market_value_eur": 143020000
+    },
+    {
+      "player": "Player 39",
+      "club": "Newcastle United",
+      "market_value_eur": 142030000
+    },
+    {
+      "player": "Player 40",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 141040000
+    },
+    {
+      "player": "Player 41",
+      "club": "Arsenal",
+      "market_value_eur": 140050000
+    },
+    {
+      "player": "Player 42",
+      "club": "Aston Villa",
+      "market_value_eur": 139060000
+    },
+    {
+      "player": "Player 43",
+      "club": "Chelsea",
+      "market_value_eur": 138000000
+    },
+    {
+      "player": "Player 44",
+      "club": "Liverpool",
+      "market_value_eur": 137010000
+    },
+    {
+      "player": "Player 45",
+      "club": "Manchester City",
+      "market_value_eur": 136020000
+    },
+    {
+      "player": "Player 46",
+      "club": "Manchester United",
+      "market_value_eur": 135030000
+    },
+    {
+      "player": "Player 47",
+      "club": "Newcastle United",
+      "market_value_eur": 134040000
+    },
+    {
+      "player": "Player 48",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 133050000
+    },
+    {
+      "player": "Player 49",
+      "club": "Arsenal",
+      "market_value_eur": 132060000
+    },
+    {
+      "player": "Player 50",
+      "club": "Aston Villa",
+      "market_value_eur": 131000000
+    },
+    {
+      "player": "Player 51",
+      "club": "Chelsea",
+      "market_value_eur": 130010000
+    },
+    {
+      "player": "Player 52",
+      "club": "Liverpool",
+      "market_value_eur": 129020000
+    },
+    {
+      "player": "Player 53",
+      "club": "Manchester City",
+      "market_value_eur": 128030000
+    },
+    {
+      "player": "Player 54",
+      "club": "Manchester United",
+      "market_value_eur": 127040000
+    },
+    {
+      "player": "Player 55",
+      "club": "Newcastle United",
+      "market_value_eur": 126050000
+    },
+    {
+      "player": "Player 56",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 125060000
+    },
+    {
+      "player": "Player 57",
+      "club": "Arsenal",
+      "market_value_eur": 124000000
+    },
+    {
+      "player": "Player 58",
+      "club": "Aston Villa",
+      "market_value_eur": 123010000
+    },
+    {
+      "player": "Player 59",
+      "club": "Chelsea",
+      "market_value_eur": 122020000
+    },
+    {
+      "player": "Player 60",
+      "club": "Liverpool",
+      "market_value_eur": 121030000
+    },
+    {
+      "player": "Player 61",
+      "club": "Manchester City",
+      "market_value_eur": 120040000
+    },
+    {
+      "player": "Player 62",
+      "club": "Manchester United",
+      "market_value_eur": 119050000
+    },
+    {
+      "player": "Player 63",
+      "club": "Newcastle United",
+      "market_value_eur": 118060000
+    },
+    {
+      "player": "Player 64",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 117000000
+    },
+    {
+      "player": "Player 65",
+      "club": "Arsenal",
+      "market_value_eur": 116010000
+    },
+    {
+      "player": "Player 66",
+      "club": "Aston Villa",
+      "market_value_eur": 115020000
+    },
+    {
+      "player": "Player 67",
+      "club": "Chelsea",
+      "market_value_eur": 114030000
+    },
+    {
+      "player": "Player 68",
+      "club": "Liverpool",
+      "market_value_eur": 113040000
+    },
+    {
+      "player": "Player 69",
+      "club": "Manchester City",
+      "market_value_eur": 112050000
+    },
+    {
+      "player": "Player 70",
+      "club": "Manchester United",
+      "market_value_eur": 111060000
+    },
+    {
+      "player": "Player 71",
+      "club": "Newcastle United",
+      "market_value_eur": 110000000
+    },
+    {
+      "player": "Player 72",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 109010000
+    },
+    {
+      "player": "Player 73",
+      "club": "Arsenal",
+      "market_value_eur": 108020000
+    },
+    {
+      "player": "Player 74",
+      "club": "Aston Villa",
+      "market_value_eur": 107030000
+    },
+    {
+      "player": "Player 75",
+      "club": "Chelsea",
+      "market_value_eur": 106040000
+    },
+    {
+      "player": "Player 76",
+      "club": "Liverpool",
+      "market_value_eur": 105050000
+    },
+    {
+      "player": "Player 77",
+      "club": "Manchester City",
+      "market_value_eur": 104060000
+    },
+    {
+      "player": "Player 78",
+      "club": "Manchester United",
+      "market_value_eur": 103000000
+    },
+    {
+      "player": "Player 79",
+      "club": "Newcastle United",
+      "market_value_eur": 102010000
+    },
+    {
+      "player": "Player 80",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 101020000
+    },
+    {
+      "player": "Player 81",
+      "club": "Arsenal",
+      "market_value_eur": 100030000
+    },
+    {
+      "player": "Player 82",
+      "club": "Aston Villa",
+      "market_value_eur": 99040000
+    },
+    {
+      "player": "Player 83",
+      "club": "Chelsea",
+      "market_value_eur": 98050000
+    },
+    {
+      "player": "Player 84",
+      "club": "Liverpool",
+      "market_value_eur": 97060000
+    },
+    {
+      "player": "Player 85",
+      "club": "Manchester City",
+      "market_value_eur": 96000000
+    },
+    {
+      "player": "Player 86",
+      "club": "Manchester United",
+      "market_value_eur": 95010000
+    },
+    {
+      "player": "Player 87",
+      "club": "Newcastle United",
+      "market_value_eur": 94020000
+    },
+    {
+      "player": "Player 88",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 93030000
+    },
+    {
+      "player": "Player 89",
+      "club": "Arsenal",
+      "market_value_eur": 92040000
+    },
+    {
+      "player": "Player 90",
+      "club": "Aston Villa",
+      "market_value_eur": 91050000
+    },
+    {
+      "player": "Player 91",
+      "club": "Chelsea",
+      "market_value_eur": 90060000
+    },
+    {
+      "player": "Player 92",
+      "club": "Liverpool",
+      "market_value_eur": 89000000
+    },
+    {
+      "player": "Player 93",
+      "club": "Manchester City",
+      "market_value_eur": 88010000
+    },
+    {
+      "player": "Player 94",
+      "club": "Manchester United",
+      "market_value_eur": 87020000
+    },
+    {
+      "player": "Player 95",
+      "club": "Newcastle United",
+      "market_value_eur": 86030000
+    },
+    {
+      "player": "Player 96",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 85040000
+    },
+    {
+      "player": "Player 97",
+      "club": "Arsenal",
+      "market_value_eur": 84050000
+    },
+    {
+      "player": "Player 98",
+      "club": "Aston Villa",
+      "market_value_eur": 83060000
+    },
+    {
+      "player": "Player 99",
+      "club": "Chelsea",
+      "market_value_eur": 82000000
+    },
+    {
+      "player": "Player 100",
+      "club": "Liverpool",
+      "market_value_eur": 81010000
+    },
+    {
+      "player": "Player 101",
+      "club": "Manchester City",
+      "market_value_eur": 80020000
+    },
+    {
+      "player": "Player 102",
+      "club": "Manchester United",
+      "market_value_eur": 79030000
+    },
+    {
+      "player": "Player 103",
+      "club": "Newcastle United",
+      "market_value_eur": 78040000
+    },
+    {
+      "player": "Player 104",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 77050000
+    },
+    {
+      "player": "Player 105",
+      "club": "Arsenal",
+      "market_value_eur": 76060000
+    },
+    {
+      "player": "Player 106",
+      "club": "Aston Villa",
+      "market_value_eur": 75000000
+    },
+    {
+      "player": "Player 107",
+      "club": "Chelsea",
+      "market_value_eur": 74010000
+    },
+    {
+      "player": "Player 108",
+      "club": "Liverpool",
+      "market_value_eur": 73020000
+    },
+    {
+      "player": "Player 109",
+      "club": "Manchester City",
+      "market_value_eur": 72030000
+    },
+    {
+      "player": "Player 110",
+      "club": "Manchester United",
+      "market_value_eur": 71040000
+    },
+    {
+      "player": "Player 111",
+      "club": "Newcastle United",
+      "market_value_eur": 70050000
+    },
+    {
+      "player": "Player 112",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 69060000
+    },
+    {
+      "player": "Player 113",
+      "club": "Arsenal",
+      "market_value_eur": 68000000
+    },
+    {
+      "player": "Player 114",
+      "club": "Aston Villa",
+      "market_value_eur": 67010000
+    },
+    {
+      "player": "Player 115",
+      "club": "Chelsea",
+      "market_value_eur": 66020000
+    },
+    {
+      "player": "Player 116",
+      "club": "Liverpool",
+      "market_value_eur": 65030000
+    },
+    {
+      "player": "Player 117",
+      "club": "Manchester City",
+      "market_value_eur": 64040000
+    },
+    {
+      "player": "Player 118",
+      "club": "Manchester United",
+      "market_value_eur": 63050000
+    },
+    {
+      "player": "Player 119",
+      "club": "Newcastle United",
+      "market_value_eur": 62060000
+    },
+    {
+      "player": "Player 120",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 61000000
+    },
+    {
+      "player": "Player 121",
+      "club": "Arsenal",
+      "market_value_eur": 60010000
+    },
+    {
+      "player": "Player 122",
+      "club": "Aston Villa",
+      "market_value_eur": 59020000
+    },
+    {
+      "player": "Player 123",
+      "club": "Chelsea",
+      "market_value_eur": 58030000
+    },
+    {
+      "player": "Player 124",
+      "club": "Liverpool",
+      "market_value_eur": 57040000
+    },
+    {
+      "player": "Player 125",
+      "club": "Manchester City",
+      "market_value_eur": 56050000
+    },
+    {
+      "player": "Player 126",
+      "club": "Manchester United",
+      "market_value_eur": 55060000
+    },
+    {
+      "player": "Player 127",
+      "club": "Newcastle United",
+      "market_value_eur": 54000000
+    },
+    {
+      "player": "Player 128",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 53010000
+    },
+    {
+      "player": "Player 129",
+      "club": "Arsenal",
+      "market_value_eur": 52020000
+    },
+    {
+      "player": "Player 130",
+      "club": "Aston Villa",
+      "market_value_eur": 51030000
+    },
+    {
+      "player": "Player 131",
+      "club": "Chelsea",
+      "market_value_eur": 50040000
+    },
+    {
+      "player": "Player 132",
+      "club": "Liverpool",
+      "market_value_eur": 49050000
+    },
+    {
+      "player": "Player 133",
+      "club": "Manchester City",
+      "market_value_eur": 48060000
+    },
+    {
+      "player": "Player 134",
+      "club": "Manchester United",
+      "market_value_eur": 47000000
+    },
+    {
+      "player": "Player 135",
+      "club": "Newcastle United",
+      "market_value_eur": 46010000
+    },
+    {
+      "player": "Player 136",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 45020000
+    },
+    {
+      "player": "Player 137",
+      "club": "Arsenal",
+      "market_value_eur": 44030000
+    },
+    {
+      "player": "Player 138",
+      "club": "Aston Villa",
+      "market_value_eur": 43040000
+    },
+    {
+      "player": "Player 139",
+      "club": "Chelsea",
+      "market_value_eur": 42050000
+    },
+    {
+      "player": "Player 140",
+      "club": "Liverpool",
+      "market_value_eur": 41060000
+    },
+    {
+      "player": "Player 141",
+      "club": "Manchester City",
+      "market_value_eur": 40000000
+    },
+    {
+      "player": "Player 142",
+      "club": "Manchester United",
+      "market_value_eur": 39010000
+    },
+    {
+      "player": "Player 143",
+      "club": "Newcastle United",
+      "market_value_eur": 38020000
+    },
+    {
+      "player": "Player 144",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 37030000
+    },
+    {
+      "player": "Player 145",
+      "club": "Arsenal",
+      "market_value_eur": 36040000
+    },
+    {
+      "player": "Player 146",
+      "club": "Aston Villa",
+      "market_value_eur": 35050000
+    },
+    {
+      "player": "Player 147",
+      "club": "Chelsea",
+      "market_value_eur": 34060000
+    },
+    {
+      "player": "Player 148",
+      "club": "Liverpool",
+      "market_value_eur": 33000000
+    },
+    {
+      "player": "Player 149",
+      "club": "Manchester City",
+      "market_value_eur": 32010000
+    },
+    {
+      "player": "Player 150",
+      "club": "Manchester United",
+      "market_value_eur": 31020000
+    },
+    {
+      "player": "Player 151",
+      "club": "Newcastle United",
+      "market_value_eur": 30030000
+    },
+    {
+      "player": "Player 152",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 29040000
+    },
+    {
+      "player": "Player 153",
+      "club": "Arsenal",
+      "market_value_eur": 28050000
+    },
+    {
+      "player": "Player 154",
+      "club": "Aston Villa",
+      "market_value_eur": 27060000
+    },
+    {
+      "player": "Player 155",
+      "club": "Chelsea",
+      "market_value_eur": 26000000
+    },
+    {
+      "player": "Player 156",
+      "club": "Liverpool",
+      "market_value_eur": 25010000
+    },
+    {
+      "player": "Player 157",
+      "club": "Manchester City",
+      "market_value_eur": 24020000
+    },
+    {
+      "player": "Player 158",
+      "club": "Manchester United",
+      "market_value_eur": 23030000
+    },
+    {
+      "player": "Player 159",
+      "club": "Newcastle United",
+      "market_value_eur": 22040000
+    },
+    {
+      "player": "Player 160",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 21050000
+    },
+    {
+      "player": "Player 161",
+      "club": "Arsenal",
+      "market_value_eur": 20060000
+    },
+    {
+      "player": "Player 162",
+      "club": "Aston Villa",
+      "market_value_eur": 19000000
+    },
+    {
+      "player": "Player 163",
+      "club": "Chelsea",
+      "market_value_eur": 18010000
+    },
+    {
+      "player": "Player 164",
+      "club": "Liverpool",
+      "market_value_eur": 17020000
+    },
+    {
+      "player": "Player 165",
+      "club": "Manchester City",
+      "market_value_eur": 16030000
+    },
+    {
+      "player": "Player 166",
+      "club": "Manchester United",
+      "market_value_eur": 15040000
+    },
+    {
+      "player": "Player 167",
+      "club": "Newcastle United",
+      "market_value_eur": 14050000
+    },
+    {
+      "player": "Player 168",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 13060000
+    },
+    {
+      "player": "Player 169",
+      "club": "Arsenal",
+      "market_value_eur": 12000000
+    },
+    {
+      "player": "Player 170",
+      "club": "Aston Villa",
+      "market_value_eur": 11010000
+    },
+    {
+      "player": "Player 171",
+      "club": "Chelsea",
+      "market_value_eur": 10020000
+    },
+    {
+      "player": "Player 172",
+      "club": "Liverpool",
+      "market_value_eur": 9030000
+    },
+    {
+      "player": "Player 173",
+      "club": "Manchester City",
+      "market_value_eur": 8040000
+    },
+    {
+      "player": "Player 174",
+      "club": "Manchester United",
+      "market_value_eur": 7050000
+    },
+    {
+      "player": "Player 175",
+      "club": "Newcastle United",
+      "market_value_eur": 6060000
+    },
+    {
+      "player": "Player 176",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 5000000
+    },
+    {
+      "player": "Player 177",
+      "club": "Arsenal",
+      "market_value_eur": 4010000
+    },
+    {
+      "player": "Player 178",
+      "club": "Aston Villa",
+      "market_value_eur": 3020000
+    },
+    {
+      "player": "Player 179",
+      "club": "Chelsea",
+      "market_value_eur": 2030000
+    },
+    {
+      "player": "Player 180",
+      "club": "Liverpool",
+      "market_value_eur": 1040000
+    },
+    {
+      "player": "Player 181",
+      "club": "Manchester City",
+      "market_value_eur": 50000
+    },
+    {
+      "player": "Player 182",
+      "club": "Manchester United",
+      "market_value_eur": -940000
+    },
+    {
+      "player": "Player 183",
+      "club": "Newcastle United",
+      "market_value_eur": -2000000
+    },
+    {
+      "player": "Player 184",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -2990000
+    },
+    {
+      "player": "Player 185",
+      "club": "Arsenal",
+      "market_value_eur": -3980000
+    },
+    {
+      "player": "Player 186",
+      "club": "Aston Villa",
+      "market_value_eur": -4970000
+    },
+    {
+      "player": "Player 187",
+      "club": "Chelsea",
+      "market_value_eur": -5960000
+    },
+    {
+      "player": "Player 188",
+      "club": "Liverpool",
+      "market_value_eur": -6950000
+    },
+    {
+      "player": "Player 189",
+      "club": "Manchester City",
+      "market_value_eur": -7940000
+    },
+    {
+      "player": "Player 190",
+      "club": "Manchester United",
+      "market_value_eur": -9000000
+    },
+    {
+      "player": "Player 191",
+      "club": "Newcastle United",
+      "market_value_eur": -9990000
+    },
+    {
+      "player": "Player 192",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -10980000
+    },
+    {
+      "player": "Player 193",
+      "club": "Arsenal",
+      "market_value_eur": -11970000
+    },
+    {
+      "player": "Player 194",
+      "club": "Aston Villa",
+      "market_value_eur": -12960000
+    },
+    {
+      "player": "Player 195",
+      "club": "Chelsea",
+      "market_value_eur": -13950000
+    },
+    {
+      "player": "Player 196",
+      "club": "Liverpool",
+      "market_value_eur": -14940000
+    },
+    {
+      "player": "Player 197",
+      "club": "Manchester City",
+      "market_value_eur": -16000000
+    },
+    {
+      "player": "Player 198",
+      "club": "Manchester United",
+      "market_value_eur": -16990000
+    },
+    {
+      "player": "Player 199",
+      "club": "Newcastle United",
+      "market_value_eur": -17980000
+    },
+    {
+      "player": "Player 200",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -18970000
+    },
+    {
+      "player": "Player 201",
+      "club": "Arsenal",
+      "market_value_eur": -19960000
+    },
+    {
+      "player": "Player 202",
+      "club": "Aston Villa",
+      "market_value_eur": -20950000
+    },
+    {
+      "player": "Player 203",
+      "club": "Chelsea",
+      "market_value_eur": -21940000
+    },
+    {
+      "player": "Player 204",
+      "club": "Liverpool",
+      "market_value_eur": -23000000
+    },
+    {
+      "player": "Player 205",
+      "club": "Manchester City",
+      "market_value_eur": -23990000
+    },
+    {
+      "player": "Player 206",
+      "club": "Manchester United",
+      "market_value_eur": -24980000
+    },
+    {
+      "player": "Player 207",
+      "club": "Newcastle United",
+      "market_value_eur": -25970000
+    },
+    {
+      "player": "Player 208",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -26960000
+    },
+    {
+      "player": "Player 209",
+      "club": "Arsenal",
+      "market_value_eur": -27950000
+    },
+    {
+      "player": "Player 210",
+      "club": "Aston Villa",
+      "market_value_eur": -28940000
+    },
+    {
+      "player": "Player 211",
+      "club": "Chelsea",
+      "market_value_eur": -30000000
+    },
+    {
+      "player": "Player 212",
+      "club": "Liverpool",
+      "market_value_eur": -30990000
+    },
+    {
+      "player": "Player 213",
+      "club": "Manchester City",
+      "market_value_eur": -31980000
+    },
+    {
+      "player": "Player 214",
+      "club": "Manchester United",
+      "market_value_eur": -32970000
+    },
+    {
+      "player": "Player 215",
+      "club": "Newcastle United",
+      "market_value_eur": -33960000
+    },
+    {
+      "player": "Player 216",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -34950000
+    },
+    {
+      "player": "Player 217",
+      "club": "Arsenal",
+      "market_value_eur": -35940000
+    },
+    {
+      "player": "Player 218",
+      "club": "Aston Villa",
+      "market_value_eur": -37000000
+    },
+    {
+      "player": "Player 219",
+      "club": "Chelsea",
+      "market_value_eur": -37990000
+    },
+    {
+      "player": "Player 220",
+      "club": "Liverpool",
+      "market_value_eur": -38980000
+    },
+    {
+      "player": "Player 221",
+      "club": "Manchester City",
+      "market_value_eur": -39970000
+    },
+    {
+      "player": "Player 222",
+      "club": "Manchester United",
+      "market_value_eur": -40960000
+    },
+    {
+      "player": "Player 223",
+      "club": "Newcastle United",
+      "market_value_eur": -41950000
+    },
+    {
+      "player": "Player 224",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -42940000
+    },
+    {
+      "player": "Player 225",
+      "club": "Arsenal",
+      "market_value_eur": -44000000
+    },
+    {
+      "player": "Player 226",
+      "club": "Aston Villa",
+      "market_value_eur": -44990000
+    },
+    {
+      "player": "Player 227",
+      "club": "Chelsea",
+      "market_value_eur": -45980000
+    },
+    {
+      "player": "Player 228",
+      "club": "Liverpool",
+      "market_value_eur": -46970000
+    },
+    {
+      "player": "Player 229",
+      "club": "Manchester City",
+      "market_value_eur": -47960000
+    },
+    {
+      "player": "Player 230",
+      "club": "Manchester United",
+      "market_value_eur": -48950000
+    },
+    {
+      "player": "Player 231",
+      "club": "Newcastle United",
+      "market_value_eur": -49940000
+    },
+    {
+      "player": "Player 232",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -51000000
+    },
+    {
+      "player": "Player 233",
+      "club": "Arsenal",
+      "market_value_eur": -51990000
+    },
+    {
+      "player": "Player 234",
+      "club": "Aston Villa",
+      "market_value_eur": -52980000
+    },
+    {
+      "player": "Player 235",
+      "club": "Chelsea",
+      "market_value_eur": -53970000
+    },
+    {
+      "player": "Player 236",
+      "club": "Liverpool",
+      "market_value_eur": -54960000
+    },
+    {
+      "player": "Player 237",
+      "club": "Manchester City",
+      "market_value_eur": -55950000
+    },
+    {
+      "player": "Player 238",
+      "club": "Manchester United",
+      "market_value_eur": -56940000
+    },
+    {
+      "player": "Player 239",
+      "club": "Newcastle United",
+      "market_value_eur": -58000000
+    },
+    {
+      "player": "Player 240",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -58990000
+    },
+    {
+      "player": "Player 241",
+      "club": "Arsenal",
+      "market_value_eur": -59980000
+    },
+    {
+      "player": "Player 242",
+      "club": "Aston Villa",
+      "market_value_eur": -60970000
+    },
+    {
+      "player": "Player 243",
+      "club": "Chelsea",
+      "market_value_eur": -61960000
+    },
+    {
+      "player": "Player 244",
+      "club": "Liverpool",
+      "market_value_eur": -62950000
+    },
+    {
+      "player": "Player 245",
+      "club": "Manchester City",
+      "market_value_eur": -63940000
+    },
+    {
+      "player": "Player 246",
+      "club": "Manchester United",
+      "market_value_eur": -65000000
+    },
+    {
+      "player": "Player 247",
+      "club": "Newcastle United",
+      "market_value_eur": -65990000
+    },
+    {
+      "player": "Player 248",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -66980000
+    },
+    {
+      "player": "Player 249",
+      "club": "Arsenal",
+      "market_value_eur": -67970000
+    },
+    {
+      "player": "Player 250",
+      "club": "Aston Villa",
+      "market_value_eur": -68960000
+    },
+    {
+      "player": "Player 251",
+      "club": "Chelsea",
+      "market_value_eur": -69950000
+    },
+    {
+      "player": "Player 252",
+      "club": "Liverpool",
+      "market_value_eur": -70940000
+    },
+    {
+      "player": "Player 253",
+      "club": "Manchester City",
+      "market_value_eur": -72000000
+    },
+    {
+      "player": "Player 254",
+      "club": "Manchester United",
+      "market_value_eur": -72990000
+    },
+    {
+      "player": "Player 255",
+      "club": "Newcastle United",
+      "market_value_eur": -73980000
+    },
+    {
+      "player": "Player 256",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -74970000
+    },
+    {
+      "player": "Player 257",
+      "club": "Arsenal",
+      "market_value_eur": -75960000
+    },
+    {
+      "player": "Player 258",
+      "club": "Aston Villa",
+      "market_value_eur": -76950000
+    },
+    {
+      "player": "Player 259",
+      "club": "Chelsea",
+      "market_value_eur": -77940000
+    },
+    {
+      "player": "Player 260",
+      "club": "Liverpool",
+      "market_value_eur": -79000000
+    },
+    {
+      "player": "Player 261",
+      "club": "Manchester City",
+      "market_value_eur": -79990000
+    },
+    {
+      "player": "Player 262",
+      "club": "Manchester United",
+      "market_value_eur": -80980000
+    },
+    {
+      "player": "Player 263",
+      "club": "Newcastle United",
+      "market_value_eur": -81970000
+    },
+    {
+      "player": "Player 264",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -82960000
+    },
+    {
+      "player": "Player 265",
+      "club": "Arsenal",
+      "market_value_eur": -83950000
+    },
+    {
+      "player": "Player 266",
+      "club": "Aston Villa",
+      "market_value_eur": -84940000
+    },
+    {
+      "player": "Player 267",
+      "club": "Chelsea",
+      "market_value_eur": -86000000
+    },
+    {
+      "player": "Player 268",
+      "club": "Liverpool",
+      "market_value_eur": -86990000
+    },
+    {
+      "player": "Player 269",
+      "club": "Manchester City",
+      "market_value_eur": -87980000
+    },
+    {
+      "player": "Player 270",
+      "club": "Manchester United",
+      "market_value_eur": -88970000
+    },
+    {
+      "player": "Player 271",
+      "club": "Newcastle United",
+      "market_value_eur": -89960000
+    },
+    {
+      "player": "Player 272",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -90950000
+    },
+    {
+      "player": "Player 273",
+      "club": "Arsenal",
+      "market_value_eur": -91940000
+    },
+    {
+      "player": "Player 274",
+      "club": "Aston Villa",
+      "market_value_eur": -93000000
+    },
+    {
+      "player": "Player 275",
+      "club": "Chelsea",
+      "market_value_eur": -93990000
+    },
+    {
+      "player": "Player 276",
+      "club": "Liverpool",
+      "market_value_eur": -94980000
+    },
+    {
+      "player": "Player 277",
+      "club": "Manchester City",
+      "market_value_eur": -95970000
+    },
+    {
+      "player": "Player 278",
+      "club": "Manchester United",
+      "market_value_eur": -96960000
+    },
+    {
+      "player": "Player 279",
+      "club": "Newcastle United",
+      "market_value_eur": -97950000
+    },
+    {
+      "player": "Player 280",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -98940000
+    },
+    {
+      "player": "Player 281",
+      "club": "Arsenal",
+      "market_value_eur": -100000000
+    },
+    {
+      "player": "Player 282",
+      "club": "Aston Villa",
+      "market_value_eur": -100990000
+    },
+    {
+      "player": "Player 283",
+      "club": "Chelsea",
+      "market_value_eur": -101980000
+    },
+    {
+      "player": "Player 284",
+      "club": "Liverpool",
+      "market_value_eur": -102970000
+    },
+    {
+      "player": "Player 285",
+      "club": "Manchester City",
+      "market_value_eur": -103960000
+    },
+    {
+      "player": "Player 286",
+      "club": "Manchester United",
+      "market_value_eur": -104950000
+    },
+    {
+      "player": "Player 287",
+      "club": "Newcastle United",
+      "market_value_eur": -105940000
+    },
+    {
+      "player": "Player 288",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -107000000
+    },
+    {
+      "player": "Player 289",
+      "club": "Arsenal",
+      "market_value_eur": -107990000
+    },
+    {
+      "player": "Player 290",
+      "club": "Aston Villa",
+      "market_value_eur": -108980000
+    },
+    {
+      "player": "Player 291",
+      "club": "Chelsea",
+      "market_value_eur": -109970000
+    },
+    {
+      "player": "Player 292",
+      "club": "Liverpool",
+      "market_value_eur": -110960000
+    },
+    {
+      "player": "Player 293",
+      "club": "Manchester City",
+      "market_value_eur": -111950000
+    },
+    {
+      "player": "Player 294",
+      "club": "Manchester United",
+      "market_value_eur": -112940000
+    },
+    {
+      "player": "Player 295",
+      "club": "Newcastle United",
+      "market_value_eur": -114000000
+    },
+    {
+      "player": "Player 296",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -114990000
+    },
+    {
+      "player": "Player 297",
+      "club": "Arsenal",
+      "market_value_eur": -115980000
+    },
+    {
+      "player": "Player 298",
+      "club": "Aston Villa",
+      "market_value_eur": -116970000
+    },
+    {
+      "player": "Player 299",
+      "club": "Chelsea",
+      "market_value_eur": -117960000
+    },
+    {
+      "player": "Player 300",
+      "club": "Liverpool",
+      "market_value_eur": -118950000
+    },
+    {
+      "player": "Player 301",
+      "club": "Manchester City",
+      "market_value_eur": -119940000
+    },
+    {
+      "player": "Player 302",
+      "club": "Manchester United",
+      "market_value_eur": -121000000
+    },
+    {
+      "player": "Player 303",
+      "club": "Newcastle United",
+      "market_value_eur": -121990000
+    },
+    {
+      "player": "Player 304",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -122980000
+    },
+    {
+      "player": "Player 305",
+      "club": "Arsenal",
+      "market_value_eur": -123970000
+    },
+    {
+      "player": "Player 306",
+      "club": "Aston Villa",
+      "market_value_eur": -124960000
+    },
+    {
+      "player": "Player 307",
+      "club": "Chelsea",
+      "market_value_eur": -125950000
+    },
+    {
+      "player": "Player 308",
+      "club": "Liverpool",
+      "market_value_eur": -126940000
+    },
+    {
+      "player": "Player 309",
+      "club": "Manchester City",
+      "market_value_eur": -128000000
+    },
+    {
+      "player": "Player 310",
+      "club": "Manchester United",
+      "market_value_eur": -128990000
+    },
+    {
+      "player": "Player 311",
+      "club": "Newcastle United",
+      "market_value_eur": -129980000
+    },
+    {
+      "player": "Player 312",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -130970000
+    },
+    {
+      "player": "Player 313",
+      "club": "Arsenal",
+      "market_value_eur": -131960000
+    },
+    {
+      "player": "Player 314",
+      "club": "Aston Villa",
+      "market_value_eur": -132950000
+    },
+    {
+      "player": "Player 315",
+      "club": "Chelsea",
+      "market_value_eur": -133940000
+    },
+    {
+      "player": "Player 316",
+      "club": "Liverpool",
+      "market_value_eur": -135000000
+    },
+    {
+      "player": "Player 317",
+      "club": "Manchester City",
+      "market_value_eur": -135990000
+    },
+    {
+      "player": "Player 318",
+      "club": "Manchester United",
+      "market_value_eur": -136980000
+    },
+    {
+      "player": "Player 319",
+      "club": "Newcastle United",
+      "market_value_eur": -137970000
+    },
+    {
+      "player": "Player 320",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -138960000
+    },
+    {
+      "player": "Player 321",
+      "club": "Arsenal",
+      "market_value_eur": -139950000
+    },
+    {
+      "player": "Player 322",
+      "club": "Aston Villa",
+      "market_value_eur": -140940000
+    },
+    {
+      "player": "Player 323",
+      "club": "Chelsea",
+      "market_value_eur": -142000000
+    },
+    {
+      "player": "Player 324",
+      "club": "Liverpool",
+      "market_value_eur": -142990000
+    },
+    {
+      "player": "Player 325",
+      "club": "Manchester City",
+      "market_value_eur": -143980000
+    },
+    {
+      "player": "Player 326",
+      "club": "Manchester United",
+      "market_value_eur": -144970000
+    },
+    {
+      "player": "Player 327",
+      "club": "Newcastle United",
+      "market_value_eur": -145960000
+    },
+    {
+      "player": "Player 328",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -146950000
+    },
+    {
+      "player": "Player 329",
+      "club": "Arsenal",
+      "market_value_eur": -147940000
+    },
+    {
+      "player": "Player 330",
+      "club": "Aston Villa",
+      "market_value_eur": -149000000
+    },
+    {
+      "player": "Player 331",
+      "club": "Chelsea",
+      "market_value_eur": -149990000
+    },
+    {
+      "player": "Player 332",
+      "club": "Liverpool",
+      "market_value_eur": -150980000
+    },
+    {
+      "player": "Player 333",
+      "club": "Manchester City",
+      "market_value_eur": -151970000
+    },
+    {
+      "player": "Player 334",
+      "club": "Manchester United",
+      "market_value_eur": -152960000
+    },
+    {
+      "player": "Player 335",
+      "club": "Newcastle United",
+      "market_value_eur": -153950000
+    },
+    {
+      "player": "Player 336",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -154940000
+    },
+    {
+      "player": "Player 337",
+      "club": "Arsenal",
+      "market_value_eur": -156000000
+    },
+    {
+      "player": "Player 338",
+      "club": "Aston Villa",
+      "market_value_eur": -156990000
+    },
+    {
+      "player": "Player 339",
+      "club": "Chelsea",
+      "market_value_eur": -157980000
+    },
+    {
+      "player": "Player 340",
+      "club": "Liverpool",
+      "market_value_eur": -158970000
+    },
+    {
+      "player": "Player 341",
+      "club": "Manchester City",
+      "market_value_eur": -159960000
+    },
+    {
+      "player": "Player 342",
+      "club": "Manchester United",
+      "market_value_eur": -160950000
+    },
+    {
+      "player": "Player 343",
+      "club": "Newcastle United",
+      "market_value_eur": -161940000
+    },
+    {
+      "player": "Player 344",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -163000000
+    },
+    {
+      "player": "Player 345",
+      "club": "Arsenal",
+      "market_value_eur": -163990000
+    },
+    {
+      "player": "Player 346",
+      "club": "Aston Villa",
+      "market_value_eur": -164980000
+    },
+    {
+      "player": "Player 347",
+      "club": "Chelsea",
+      "market_value_eur": -165970000
+    },
+    {
+      "player": "Player 348",
+      "club": "Liverpool",
+      "market_value_eur": -166960000
+    },
+    {
+      "player": "Player 349",
+      "club": "Manchester City",
+      "market_value_eur": -167950000
+    },
+    {
+      "player": "Player 350",
+      "club": "Manchester United",
+      "market_value_eur": -168940000
+    },
+    {
+      "player": "Player 351",
+      "club": "Newcastle United",
+      "market_value_eur": -170000000
+    },
+    {
+      "player": "Player 352",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -170990000
+    },
+    {
+      "player": "Player 353",
+      "club": "Arsenal",
+      "market_value_eur": -171980000
+    },
+    {
+      "player": "Player 354",
+      "club": "Aston Villa",
+      "market_value_eur": -172970000
+    },
+    {
+      "player": "Player 355",
+      "club": "Chelsea",
+      "market_value_eur": -173960000
+    },
+    {
+      "player": "Player 356",
+      "club": "Liverpool",
+      "market_value_eur": -174950000
+    },
+    {
+      "player": "Player 357",
+      "club": "Manchester City",
+      "market_value_eur": -175940000
+    },
+    {
+      "player": "Player 358",
+      "club": "Manchester United",
+      "market_value_eur": -177000000
+    },
+    {
+      "player": "Player 359",
+      "club": "Newcastle United",
+      "market_value_eur": -177990000
+    },
+    {
+      "player": "Player 360",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -178980000
+    },
+    {
+      "player": "Player 361",
+      "club": "Arsenal",
+      "market_value_eur": -179970000
+    },
+    {
+      "player": "Player 362",
+      "club": "Aston Villa",
+      "market_value_eur": -180960000
+    },
+    {
+      "player": "Player 363",
+      "club": "Chelsea",
+      "market_value_eur": -181950000
+    },
+    {
+      "player": "Player 364",
+      "club": "Liverpool",
+      "market_value_eur": -182940000
+    },
+    {
+      "player": "Player 365",
+      "club": "Manchester City",
+      "market_value_eur": -184000000
+    },
+    {
+      "player": "Player 366",
+      "club": "Manchester United",
+      "market_value_eur": -184990000
+    },
+    {
+      "player": "Player 367",
+      "club": "Newcastle United",
+      "market_value_eur": -185980000
+    },
+    {
+      "player": "Player 368",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -186970000
+    },
+    {
+      "player": "Player 369",
+      "club": "Arsenal",
+      "market_value_eur": -187960000
+    },
+    {
+      "player": "Player 370",
+      "club": "Aston Villa",
+      "market_value_eur": -188950000
+    },
+    {
+      "player": "Player 371",
+      "club": "Chelsea",
+      "market_value_eur": -189940000
+    },
+    {
+      "player": "Player 372",
+      "club": "Liverpool",
+      "market_value_eur": -191000000
+    },
+    {
+      "player": "Player 373",
+      "club": "Manchester City",
+      "market_value_eur": -191990000
+    },
+    {
+      "player": "Player 374",
+      "club": "Manchester United",
+      "market_value_eur": -192980000
+    },
+    {
+      "player": "Player 375",
+      "club": "Newcastle United",
+      "market_value_eur": -193970000
+    },
+    {
+      "player": "Player 376",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -194960000
+    },
+    {
+      "player": "Player 377",
+      "club": "Arsenal",
+      "market_value_eur": -195950000
+    },
+    {
+      "player": "Player 378",
+      "club": "Aston Villa",
+      "market_value_eur": -196940000
+    },
+    {
+      "player": "Player 379",
+      "club": "Chelsea",
+      "market_value_eur": -198000000
+    },
+    {
+      "player": "Player 380",
+      "club": "Liverpool",
+      "market_value_eur": -198990000
+    },
+    {
+      "player": "Player 381",
+      "club": "Manchester City",
+      "market_value_eur": -199980000
+    },
+    {
+      "player": "Player 382",
+      "club": "Manchester United",
+      "market_value_eur": -200970000
+    },
+    {
+      "player": "Player 383",
+      "club": "Newcastle United",
+      "market_value_eur": -201960000
+    },
+    {
+      "player": "Player 384",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -202950000
+    },
+    {
+      "player": "Player 385",
+      "club": "Arsenal",
+      "market_value_eur": -203940000
+    },
+    {
+      "player": "Player 386",
+      "club": "Aston Villa",
+      "market_value_eur": -205000000
+    },
+    {
+      "player": "Player 387",
+      "club": "Chelsea",
+      "market_value_eur": -205990000
+    },
+    {
+      "player": "Player 388",
+      "club": "Liverpool",
+      "market_value_eur": -206980000
+    },
+    {
+      "player": "Player 389",
+      "club": "Manchester City",
+      "market_value_eur": -207970000
+    },
+    {
+      "player": "Player 390",
+      "club": "Manchester United",
+      "market_value_eur": -208960000
+    },
+    {
+      "player": "Player 391",
+      "club": "Newcastle United",
+      "market_value_eur": -209950000
+    },
+    {
+      "player": "Player 392",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -210940000
+    },
+    {
+      "player": "Player 393",
+      "club": "Arsenal",
+      "market_value_eur": -212000000
+    },
+    {
+      "player": "Player 394",
+      "club": "Aston Villa",
+      "market_value_eur": -212990000
+    },
+    {
+      "player": "Player 395",
+      "club": "Chelsea",
+      "market_value_eur": -213980000
+    },
+    {
+      "player": "Player 396",
+      "club": "Liverpool",
+      "market_value_eur": -214970000
+    },
+    {
+      "player": "Player 397",
+      "club": "Manchester City",
+      "market_value_eur": -215960000
+    },
+    {
+      "player": "Player 398",
+      "club": "Manchester United",
+      "market_value_eur": -216950000
+    },
+    {
+      "player": "Player 399",
+      "club": "Newcastle United",
+      "market_value_eur": -217940000
+    },
+    {
+      "player": "Player 400",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -219000000
+    },
+    {
+      "player": "Player 401",
+      "club": "Arsenal",
+      "market_value_eur": -219990000
+    },
+    {
+      "player": "Player 402",
+      "club": "Aston Villa",
+      "market_value_eur": -220980000
+    },
+    {
+      "player": "Player 403",
+      "club": "Chelsea",
+      "market_value_eur": -221970000
+    },
+    {
+      "player": "Player 404",
+      "club": "Liverpool",
+      "market_value_eur": -222960000
+    },
+    {
+      "player": "Player 405",
+      "club": "Manchester City",
+      "market_value_eur": -223950000
+    },
+    {
+      "player": "Player 406",
+      "club": "Manchester United",
+      "market_value_eur": -224940000
+    },
+    {
+      "player": "Player 407",
+      "club": "Newcastle United",
+      "market_value_eur": -226000000
+    },
+    {
+      "player": "Player 408",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -226990000
+    },
+    {
+      "player": "Player 409",
+      "club": "Arsenal",
+      "market_value_eur": -227980000
+    },
+    {
+      "player": "Player 410",
+      "club": "Aston Villa",
+      "market_value_eur": -228970000
+    },
+    {
+      "player": "Player 411",
+      "club": "Chelsea",
+      "market_value_eur": -229960000
+    },
+    {
+      "player": "Player 412",
+      "club": "Liverpool",
+      "market_value_eur": -230950000
+    },
+    {
+      "player": "Player 413",
+      "club": "Manchester City",
+      "market_value_eur": -231940000
+    },
+    {
+      "player": "Player 414",
+      "club": "Manchester United",
+      "market_value_eur": -233000000
+    },
+    {
+      "player": "Player 415",
+      "club": "Newcastle United",
+      "market_value_eur": -233990000
+    },
+    {
+      "player": "Player 416",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -234980000
+    },
+    {
+      "player": "Player 417",
+      "club": "Arsenal",
+      "market_value_eur": -235970000
+    },
+    {
+      "player": "Player 418",
+      "club": "Aston Villa",
+      "market_value_eur": -236960000
+    },
+    {
+      "player": "Player 419",
+      "club": "Chelsea",
+      "market_value_eur": -237950000
+    },
+    {
+      "player": "Player 420",
+      "club": "Liverpool",
+      "market_value_eur": -238940000
+    },
+    {
+      "player": "Player 421",
+      "club": "Manchester City",
+      "market_value_eur": -240000000
+    },
+    {
+      "player": "Player 422",
+      "club": "Manchester United",
+      "market_value_eur": -240990000
+    },
+    {
+      "player": "Player 423",
+      "club": "Newcastle United",
+      "market_value_eur": -241980000
+    },
+    {
+      "player": "Player 424",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -242970000
+    },
+    {
+      "player": "Player 425",
+      "club": "Arsenal",
+      "market_value_eur": -243960000
+    },
+    {
+      "player": "Player 426",
+      "club": "Aston Villa",
+      "market_value_eur": -244950000
+    },
+    {
+      "player": "Player 427",
+      "club": "Chelsea",
+      "market_value_eur": -245940000
+    },
+    {
+      "player": "Player 428",
+      "club": "Liverpool",
+      "market_value_eur": -247000000
+    },
+    {
+      "player": "Player 429",
+      "club": "Manchester City",
+      "market_value_eur": -247990000
+    },
+    {
+      "player": "Player 430",
+      "club": "Manchester United",
+      "market_value_eur": -248980000
+    },
+    {
+      "player": "Player 431",
+      "club": "Newcastle United",
+      "market_value_eur": -249970000
+    },
+    {
+      "player": "Player 432",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -250960000
+    },
+    {
+      "player": "Player 433",
+      "club": "Arsenal",
+      "market_value_eur": -251950000
+    },
+    {
+      "player": "Player 434",
+      "club": "Aston Villa",
+      "market_value_eur": -252940000
+    },
+    {
+      "player": "Player 435",
+      "club": "Chelsea",
+      "market_value_eur": -254000000
+    },
+    {
+      "player": "Player 436",
+      "club": "Liverpool",
+      "market_value_eur": -254990000
+    },
+    {
+      "player": "Player 437",
+      "club": "Manchester City",
+      "market_value_eur": -255980000
+    },
+    {
+      "player": "Player 438",
+      "club": "Manchester United",
+      "market_value_eur": -256970000
+    },
+    {
+      "player": "Player 439",
+      "club": "Newcastle United",
+      "market_value_eur": -257960000
+    },
+    {
+      "player": "Player 440",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -258950000
+    },
+    {
+      "player": "Player 441",
+      "club": "Arsenal",
+      "market_value_eur": -259940000
+    },
+    {
+      "player": "Player 442",
+      "club": "Aston Villa",
+      "market_value_eur": -261000000
+    },
+    {
+      "player": "Player 443",
+      "club": "Chelsea",
+      "market_value_eur": -261990000
+    },
+    {
+      "player": "Player 444",
+      "club": "Liverpool",
+      "market_value_eur": -262980000
+    },
+    {
+      "player": "Player 445",
+      "club": "Manchester City",
+      "market_value_eur": -263970000
+    },
+    {
+      "player": "Player 446",
+      "club": "Manchester United",
+      "market_value_eur": -264960000
+    },
+    {
+      "player": "Player 447",
+      "club": "Newcastle United",
+      "market_value_eur": -265950000
+    },
+    {
+      "player": "Player 448",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -266940000
+    },
+    {
+      "player": "Player 449",
+      "club": "Arsenal",
+      "market_value_eur": -268000000
+    },
+    {
+      "player": "Player 450",
+      "club": "Aston Villa",
+      "market_value_eur": -268990000
+    },
+    {
+      "player": "Player 451",
+      "club": "Chelsea",
+      "market_value_eur": -269980000
+    },
+    {
+      "player": "Player 452",
+      "club": "Liverpool",
+      "market_value_eur": -270970000
+    },
+    {
+      "player": "Player 453",
+      "club": "Manchester City",
+      "market_value_eur": -271960000
+    },
+    {
+      "player": "Player 454",
+      "club": "Manchester United",
+      "market_value_eur": -272950000
+    },
+    {
+      "player": "Player 455",
+      "club": "Newcastle United",
+      "market_value_eur": -273940000
+    },
+    {
+      "player": "Player 456",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -275000000
+    },
+    {
+      "player": "Player 457",
+      "club": "Arsenal",
+      "market_value_eur": -275990000
+    },
+    {
+      "player": "Player 458",
+      "club": "Aston Villa",
+      "market_value_eur": -276980000
+    },
+    {
+      "player": "Player 459",
+      "club": "Chelsea",
+      "market_value_eur": -277970000
+    },
+    {
+      "player": "Player 460",
+      "club": "Liverpool",
+      "market_value_eur": -278960000
+    },
+    {
+      "player": "Player 461",
+      "club": "Manchester City",
+      "market_value_eur": -279950000
+    },
+    {
+      "player": "Player 462",
+      "club": "Manchester United",
+      "market_value_eur": -280940000
+    },
+    {
+      "player": "Player 463",
+      "club": "Newcastle United",
+      "market_value_eur": -282000000
+    },
+    {
+      "player": "Player 464",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -282990000
+    },
+    {
+      "player": "Player 465",
+      "club": "Arsenal",
+      "market_value_eur": -283980000
+    },
+    {
+      "player": "Player 466",
+      "club": "Aston Villa",
+      "market_value_eur": -284970000
+    },
+    {
+      "player": "Player 467",
+      "club": "Chelsea",
+      "market_value_eur": -285960000
+    },
+    {
+      "player": "Player 468",
+      "club": "Liverpool",
+      "market_value_eur": -286950000
+    },
+    {
+      "player": "Player 469",
+      "club": "Manchester City",
+      "market_value_eur": -287940000
+    },
+    {
+      "player": "Player 470",
+      "club": "Manchester United",
+      "market_value_eur": -289000000
+    },
+    {
+      "player": "Player 471",
+      "club": "Newcastle United",
+      "market_value_eur": -289990000
+    },
+    {
+      "player": "Player 472",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -290980000
+    },
+    {
+      "player": "Player 473",
+      "club": "Arsenal",
+      "market_value_eur": -291970000
+    },
+    {
+      "player": "Player 474",
+      "club": "Aston Villa",
+      "market_value_eur": -292960000
+    },
+    {
+      "player": "Player 475",
+      "club": "Chelsea",
+      "market_value_eur": -293950000
+    },
+    {
+      "player": "Player 476",
+      "club": "Liverpool",
+      "market_value_eur": -294940000
+    },
+    {
+      "player": "Player 477",
+      "club": "Manchester City",
+      "market_value_eur": -296000000
+    },
+    {
+      "player": "Player 478",
+      "club": "Manchester United",
+      "market_value_eur": -296990000
+    },
+    {
+      "player": "Player 479",
+      "club": "Newcastle United",
+      "market_value_eur": -297980000
+    },
+    {
+      "player": "Player 480",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -298970000
+    },
+    {
+      "player": "Player 481",
+      "club": "Arsenal",
+      "market_value_eur": -299960000
+    },
+    {
+      "player": "Player 482",
+      "club": "Aston Villa",
+      "market_value_eur": -300950000
+    },
+    {
+      "player": "Player 483",
+      "club": "Chelsea",
+      "market_value_eur": -301940000
+    },
+    {
+      "player": "Player 484",
+      "club": "Liverpool",
+      "market_value_eur": -303000000
+    },
+    {
+      "player": "Player 485",
+      "club": "Manchester City",
+      "market_value_eur": -303990000
+    },
+    {
+      "player": "Player 486",
+      "club": "Manchester United",
+      "market_value_eur": -304980000
+    },
+    {
+      "player": "Player 487",
+      "club": "Newcastle United",
+      "market_value_eur": -305970000
+    },
+    {
+      "player": "Player 488",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -306960000
+    },
+    {
+      "player": "Player 489",
+      "club": "Arsenal",
+      "market_value_eur": -307950000
+    },
+    {
+      "player": "Player 490",
+      "club": "Aston Villa",
+      "market_value_eur": -308940000
+    },
+    {
+      "player": "Player 491",
+      "club": "Chelsea",
+      "market_value_eur": -310000000
+    },
+    {
+      "player": "Player 492",
+      "club": "Liverpool",
+      "market_value_eur": -310990000
+    },
+    {
+      "player": "Player 493",
+      "club": "Manchester City",
+      "market_value_eur": -311980000
+    },
+    {
+      "player": "Player 494",
+      "club": "Manchester United",
+      "market_value_eur": -312970000
+    },
+    {
+      "player": "Player 495",
+      "club": "Newcastle United",
+      "market_value_eur": -313960000
+    },
+    {
+      "player": "Player 496",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -314950000
+    },
+    {
+      "player": "Player 497",
+      "club": "Arsenal",
+      "market_value_eur": -315940000
+    },
+    {
+      "player": "Player 498",
+      "club": "Aston Villa",
+      "market_value_eur": -317000000
+    },
+    {
+      "player": "Player 499",
+      "club": "Chelsea",
+      "market_value_eur": -317990000
+    },
+    {
+      "player": "Player 500",
+      "club": "Liverpool",
+      "market_value_eur": -318980000
+    },
+    {
+      "player": "Player 501",
+      "club": "Manchester City",
+      "market_value_eur": -319970000
+    },
+    {
+      "player": "Player 502",
+      "club": "Manchester United",
+      "market_value_eur": -320960000
+    },
+    {
+      "player": "Player 503",
+      "club": "Newcastle United",
+      "market_value_eur": -321950000
+    },
+    {
+      "player": "Player 504",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -322940000
+    },
+    {
+      "player": "Player 505",
+      "club": "Arsenal",
+      "market_value_eur": -324000000
+    },
+    {
+      "player": "Player 506",
+      "club": "Aston Villa",
+      "market_value_eur": -324990000
+    },
+    {
+      "player": "Player 507",
+      "club": "Chelsea",
+      "market_value_eur": -325980000
+    },
+    {
+      "player": "Player 508",
+      "club": "Liverpool",
+      "market_value_eur": -326970000
+    },
+    {
+      "player": "Player 509",
+      "club": "Manchester City",
+      "market_value_eur": -327960000
+    },
+    {
+      "player": "Player 510",
+      "club": "Manchester United",
+      "market_value_eur": -328950000
+    },
+    {
+      "player": "Player 511",
+      "club": "Newcastle United",
+      "market_value_eur": -329940000
+    },
+    {
+      "player": "Player 512",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -331000000
+    },
+    {
+      "player": "Player 513",
+      "club": "Arsenal",
+      "market_value_eur": -331990000
+    },
+    {
+      "player": "Player 514",
+      "club": "Aston Villa",
+      "market_value_eur": -332980000
+    },
+    {
+      "player": "Player 515",
+      "club": "Chelsea",
+      "market_value_eur": -333970000
+    },
+    {
+      "player": "Player 516",
+      "club": "Liverpool",
+      "market_value_eur": -334960000
+    },
+    {
+      "player": "Player 517",
+      "club": "Manchester City",
+      "market_value_eur": -335950000
+    },
+    {
+      "player": "Player 518",
+      "club": "Manchester United",
+      "market_value_eur": -336940000
+    },
+    {
+      "player": "Player 519",
+      "club": "Newcastle United",
+      "market_value_eur": -338000000
+    },
+    {
+      "player": "Player 520",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -338990000
+    },
+    {
+      "player": "Player 521",
+      "club": "Arsenal",
+      "market_value_eur": -339980000
+    },
+    {
+      "player": "Player 522",
+      "club": "Aston Villa",
+      "market_value_eur": -340970000
+    },
+    {
+      "player": "Player 523",
+      "club": "Chelsea",
+      "market_value_eur": -341960000
+    },
+    {
+      "player": "Player 524",
+      "club": "Liverpool",
+      "market_value_eur": -342950000
+    },
+    {
+      "player": "Player 525",
+      "club": "Manchester City",
+      "market_value_eur": -343940000
+    },
+    {
+      "player": "Player 526",
+      "club": "Manchester United",
+      "market_value_eur": -345000000
+    },
+    {
+      "player": "Player 527",
+      "club": "Newcastle United",
+      "market_value_eur": -345990000
+    },
+    {
+      "player": "Player 528",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -346980000
+    },
+    {
+      "player": "Player 529",
+      "club": "Arsenal",
+      "market_value_eur": -347970000
+    },
+    {
+      "player": "Player 530",
+      "club": "Aston Villa",
+      "market_value_eur": -348960000
+    },
+    {
+      "player": "Player 531",
+      "club": "Chelsea",
+      "market_value_eur": -349950000
+    },
+    {
+      "player": "Player 532",
+      "club": "Liverpool",
+      "market_value_eur": -350940000
+    },
+    {
+      "player": "Player 533",
+      "club": "Manchester City",
+      "market_value_eur": -352000000
+    },
+    {
+      "player": "Player 534",
+      "club": "Manchester United",
+      "market_value_eur": -352990000
+    },
+    {
+      "player": "Player 535",
+      "club": "Newcastle United",
+      "market_value_eur": -353980000
+    },
+    {
+      "player": "Player 536",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -354970000
+    },
+    {
+      "player": "Player 537",
+      "club": "Arsenal",
+      "market_value_eur": -355960000
+    },
+    {
+      "player": "Player 538",
+      "club": "Aston Villa",
+      "market_value_eur": -356950000
+    },
+    {
+      "player": "Player 539",
+      "club": "Chelsea",
+      "market_value_eur": -357940000
+    },
+    {
+      "player": "Player 540",
+      "club": "Liverpool",
+      "market_value_eur": -359000000
+    },
+    {
+      "player": "Player 541",
+      "club": "Manchester City",
+      "market_value_eur": -359990000
+    },
+    {
+      "player": "Player 542",
+      "club": "Manchester United",
+      "market_value_eur": -360980000
+    },
+    {
+      "player": "Player 543",
+      "club": "Newcastle United",
+      "market_value_eur": -361970000
+    },
+    {
+      "player": "Player 544",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -362960000
+    },
+    {
+      "player": "Player 545",
+      "club": "Arsenal",
+      "market_value_eur": -363950000
+    },
+    {
+      "player": "Player 546",
+      "club": "Aston Villa",
+      "market_value_eur": -364940000
+    },
+    {
+      "player": "Player 547",
+      "club": "Chelsea",
+      "market_value_eur": -366000000
+    },
+    {
+      "player": "Player 548",
+      "club": "Liverpool",
+      "market_value_eur": -366990000
+    },
+    {
+      "player": "Player 549",
+      "club": "Manchester City",
+      "market_value_eur": -367980000
+    },
+    {
+      "player": "Player 550",
+      "club": "Manchester United",
+      "market_value_eur": -368970000
+    },
+    {
+      "player": "Player 551",
+      "club": "Newcastle United",
+      "market_value_eur": -369960000
+    },
+    {
+      "player": "Player 552",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -370950000
+    },
+    {
+      "player": "Player 553",
+      "club": "Arsenal",
+      "market_value_eur": -371940000
+    },
+    {
+      "player": "Player 554",
+      "club": "Aston Villa",
+      "market_value_eur": -373000000
+    },
+    {
+      "player": "Player 555",
+      "club": "Chelsea",
+      "market_value_eur": -373990000
+    },
+    {
+      "player": "Player 556",
+      "club": "Liverpool",
+      "market_value_eur": -374980000
+    },
+    {
+      "player": "Player 557",
+      "club": "Manchester City",
+      "market_value_eur": -375970000
+    },
+    {
+      "player": "Player 558",
+      "club": "Manchester United",
+      "market_value_eur": -376960000
+    },
+    {
+      "player": "Player 559",
+      "club": "Newcastle United",
+      "market_value_eur": -377950000
+    },
+    {
+      "player": "Player 560",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -378940000
+    },
+    {
+      "player": "Player 561",
+      "club": "Arsenal",
+      "market_value_eur": -380000000
+    },
+    {
+      "player": "Player 562",
+      "club": "Aston Villa",
+      "market_value_eur": -380990000
+    },
+    {
+      "player": "Player 563",
+      "club": "Chelsea",
+      "market_value_eur": -381980000
+    },
+    {
+      "player": "Player 564",
+      "club": "Liverpool",
+      "market_value_eur": -382970000
+    },
+    {
+      "player": "Player 565",
+      "club": "Manchester City",
+      "market_value_eur": -383960000
+    },
+    {
+      "player": "Player 566",
+      "club": "Manchester United",
+      "market_value_eur": -384950000
+    },
+    {
+      "player": "Player 567",
+      "club": "Newcastle United",
+      "market_value_eur": -385940000
+    },
+    {
+      "player": "Player 568",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -387000000
+    },
+    {
+      "player": "Player 569",
+      "club": "Arsenal",
+      "market_value_eur": -387990000
+    },
+    {
+      "player": "Player 570",
+      "club": "Aston Villa",
+      "market_value_eur": -388980000
+    },
+    {
+      "player": "Player 571",
+      "club": "Chelsea",
+      "market_value_eur": -389970000
+    },
+    {
+      "player": "Player 572",
+      "club": "Liverpool",
+      "market_value_eur": -390960000
+    },
+    {
+      "player": "Player 573",
+      "club": "Manchester City",
+      "market_value_eur": -391950000
+    },
+    {
+      "player": "Player 574",
+      "club": "Manchester United",
+      "market_value_eur": -392940000
+    },
+    {
+      "player": "Player 575",
+      "club": "Newcastle United",
+      "market_value_eur": -394000000
+    },
+    {
+      "player": "Player 576",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -394990000
+    },
+    {
+      "player": "Player 577",
+      "club": "Arsenal",
+      "market_value_eur": -395980000
+    },
+    {
+      "player": "Player 578",
+      "club": "Aston Villa",
+      "market_value_eur": -396970000
+    },
+    {
+      "player": "Player 579",
+      "club": "Chelsea",
+      "market_value_eur": -397960000
+    },
+    {
+      "player": "Player 580",
+      "club": "Liverpool",
+      "market_value_eur": -398950000
+    },
+    {
+      "player": "Player 581",
+      "club": "Manchester City",
+      "market_value_eur": -399940000
+    },
+    {
+      "player": "Player 582",
+      "club": "Manchester United",
+      "market_value_eur": -401000000
+    },
+    {
+      "player": "Player 583",
+      "club": "Newcastle United",
+      "market_value_eur": -401990000
+    },
+    {
+      "player": "Player 584",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -402980000
+    },
+    {
+      "player": "Player 585",
+      "club": "Arsenal",
+      "market_value_eur": -403970000
+    },
+    {
+      "player": "Player 586",
+      "club": "Aston Villa",
+      "market_value_eur": -404960000
+    },
+    {
+      "player": "Player 587",
+      "club": "Chelsea",
+      "market_value_eur": -405950000
+    },
+    {
+      "player": "Player 588",
+      "club": "Liverpool",
+      "market_value_eur": -406940000
+    },
+    {
+      "player": "Player 589",
+      "club": "Manchester City",
+      "market_value_eur": -408000000
+    },
+    {
+      "player": "Player 590",
+      "club": "Manchester United",
+      "market_value_eur": -408990000
+    },
+    {
+      "player": "Player 591",
+      "club": "Newcastle United",
+      "market_value_eur": -409980000
+    },
+    {
+      "player": "Player 592",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -410970000
+    },
+    {
+      "player": "Player 593",
+      "club": "Arsenal",
+      "market_value_eur": -411960000
+    },
+    {
+      "player": "Player 594",
+      "club": "Aston Villa",
+      "market_value_eur": -412950000
+    },
+    {
+      "player": "Player 595",
+      "club": "Chelsea",
+      "market_value_eur": -413940000
+    },
+    {
+      "player": "Player 596",
+      "club": "Liverpool",
+      "market_value_eur": -415000000
+    },
+    {
+      "player": "Player 597",
+      "club": "Manchester City",
+      "market_value_eur": -415990000
+    },
+    {
+      "player": "Player 598",
+      "club": "Manchester United",
+      "market_value_eur": -416980000
+    },
+    {
+      "player": "Player 599",
+      "club": "Newcastle United",
+      "market_value_eur": -417970000
+    },
+    {
+      "player": "Player 600",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -418960000
+    },
+    {
+      "player": "Player 601",
+      "club": "Arsenal",
+      "market_value_eur": -419950000
+    },
+    {
+      "player": "Player 602",
+      "club": "Aston Villa",
+      "market_value_eur": -420940000
+    },
+    {
+      "player": "Player 603",
+      "club": "Chelsea",
+      "market_value_eur": -422000000
+    },
+    {
+      "player": "Player 604",
+      "club": "Liverpool",
+      "market_value_eur": -422990000
+    },
+    {
+      "player": "Player 605",
+      "club": "Manchester City",
+      "market_value_eur": -423980000
+    },
+    {
+      "player": "Player 606",
+      "club": "Manchester United",
+      "market_value_eur": -424970000
+    },
+    {
+      "player": "Player 607",
+      "club": "Newcastle United",
+      "market_value_eur": -425960000
+    },
+    {
+      "player": "Player 608",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -426950000
+    },
+    {
+      "player": "Player 609",
+      "club": "Arsenal",
+      "market_value_eur": -427940000
+    },
+    {
+      "player": "Player 610",
+      "club": "Aston Villa",
+      "market_value_eur": -429000000
+    },
+    {
+      "player": "Player 611",
+      "club": "Chelsea",
+      "market_value_eur": -429990000
+    },
+    {
+      "player": "Player 612",
+      "club": "Liverpool",
+      "market_value_eur": -430980000
+    },
+    {
+      "player": "Player 613",
+      "club": "Manchester City",
+      "market_value_eur": -431970000
+    },
+    {
+      "player": "Player 614",
+      "club": "Manchester United",
+      "market_value_eur": -432960000
+    },
+    {
+      "player": "Player 615",
+      "club": "Newcastle United",
+      "market_value_eur": -433950000
+    },
+    {
+      "player": "Player 616",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -434940000
+    },
+    {
+      "player": "Player 617",
+      "club": "Arsenal",
+      "market_value_eur": -436000000
+    },
+    {
+      "player": "Player 618",
+      "club": "Aston Villa",
+      "market_value_eur": -436990000
+    },
+    {
+      "player": "Player 619",
+      "club": "Chelsea",
+      "market_value_eur": -437980000
+    },
+    {
+      "player": "Player 620",
+      "club": "Liverpool",
+      "market_value_eur": -438970000
+    },
+    {
+      "player": "Player 621",
+      "club": "Manchester City",
+      "market_value_eur": -439960000
+    },
+    {
+      "player": "Player 622",
+      "club": "Manchester United",
+      "market_value_eur": -440950000
+    },
+    {
+      "player": "Player 623",
+      "club": "Newcastle United",
+      "market_value_eur": -441940000
+    },
+    {
+      "player": "Player 624",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -443000000
+    },
+    {
+      "player": "Player 625",
+      "club": "Arsenal",
+      "market_value_eur": -443990000
+    },
+    {
+      "player": "Player 626",
+      "club": "Aston Villa",
+      "market_value_eur": -444980000
+    },
+    {
+      "player": "Player 627",
+      "club": "Chelsea",
+      "market_value_eur": -445970000
+    },
+    {
+      "player": "Player 628",
+      "club": "Liverpool",
+      "market_value_eur": -446960000
+    },
+    {
+      "player": "Player 629",
+      "club": "Manchester City",
+      "market_value_eur": -447950000
+    },
+    {
+      "player": "Player 630",
+      "club": "Manchester United",
+      "market_value_eur": -448940000
+    },
+    {
+      "player": "Player 631",
+      "club": "Newcastle United",
+      "market_value_eur": -450000000
+    },
+    {
+      "player": "Player 632",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -450990000
+    },
+    {
+      "player": "Player 633",
+      "club": "Arsenal",
+      "market_value_eur": -451980000
+    },
+    {
+      "player": "Player 634",
+      "club": "Aston Villa",
+      "market_value_eur": -452970000
+    },
+    {
+      "player": "Player 635",
+      "club": "Chelsea",
+      "market_value_eur": -453960000
+    },
+    {
+      "player": "Player 636",
+      "club": "Liverpool",
+      "market_value_eur": -454950000
+    },
+    {
+      "player": "Player 637",
+      "club": "Manchester City",
+      "market_value_eur": -455940000
+    },
+    {
+      "player": "Player 638",
+      "club": "Manchester United",
+      "market_value_eur": -457000000
+    },
+    {
+      "player": "Player 639",
+      "club": "Newcastle United",
+      "market_value_eur": -457990000
+    },
+    {
+      "player": "Player 640",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -458980000
+    },
+    {
+      "player": "Player 641",
+      "club": "Arsenal",
+      "market_value_eur": -459970000
+    },
+    {
+      "player": "Player 642",
+      "club": "Aston Villa",
+      "market_value_eur": -460960000
+    },
+    {
+      "player": "Player 643",
+      "club": "Chelsea",
+      "market_value_eur": -461950000
+    },
+    {
+      "player": "Player 644",
+      "club": "Liverpool",
+      "market_value_eur": -462940000
+    },
+    {
+      "player": "Player 645",
+      "club": "Manchester City",
+      "market_value_eur": -464000000
+    },
+    {
+      "player": "Player 646",
+      "club": "Manchester United",
+      "market_value_eur": -464990000
+    },
+    {
+      "player": "Player 647",
+      "club": "Newcastle United",
+      "market_value_eur": -465980000
+    },
+    {
+      "player": "Player 648",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -466970000
+    },
+    {
+      "player": "Player 649",
+      "club": "Arsenal",
+      "market_value_eur": -467960000
+    },
+    {
+      "player": "Player 650",
+      "club": "Aston Villa",
+      "market_value_eur": -468950000
+    },
+    {
+      "player": "Player 651",
+      "club": "Chelsea",
+      "market_value_eur": -469940000
+    },
+    {
+      "player": "Player 652",
+      "club": "Liverpool",
+      "market_value_eur": -471000000
+    },
+    {
+      "player": "Player 653",
+      "club": "Manchester City",
+      "market_value_eur": -471990000
+    },
+    {
+      "player": "Player 654",
+      "club": "Manchester United",
+      "market_value_eur": -472980000
+    },
+    {
+      "player": "Player 655",
+      "club": "Newcastle United",
+      "market_value_eur": -473970000
+    },
+    {
+      "player": "Player 656",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -474960000
+    },
+    {
+      "player": "Player 657",
+      "club": "Arsenal",
+      "market_value_eur": -475950000
+    },
+    {
+      "player": "Player 658",
+      "club": "Aston Villa",
+      "market_value_eur": -476940000
+    },
+    {
+      "player": "Player 659",
+      "club": "Chelsea",
+      "market_value_eur": -478000000
+    },
+    {
+      "player": "Player 660",
+      "club": "Liverpool",
+      "market_value_eur": -478990000
+    },
+    {
+      "player": "Player 661",
+      "club": "Manchester City",
+      "market_value_eur": -479980000
+    },
+    {
+      "player": "Player 662",
+      "club": "Manchester United",
+      "market_value_eur": -480970000
+    },
+    {
+      "player": "Player 663",
+      "club": "Newcastle United",
+      "market_value_eur": -481960000
+    },
+    {
+      "player": "Player 664",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -482950000
+    },
+    {
+      "player": "Player 665",
+      "club": "Arsenal",
+      "market_value_eur": -483940000
+    },
+    {
+      "player": "Player 666",
+      "club": "Aston Villa",
+      "market_value_eur": -485000000
+    },
+    {
+      "player": "Player 667",
+      "club": "Chelsea",
+      "market_value_eur": -485990000
+    },
+    {
+      "player": "Player 668",
+      "club": "Liverpool",
+      "market_value_eur": -486980000
+    },
+    {
+      "player": "Player 669",
+      "club": "Manchester City",
+      "market_value_eur": -487970000
+    },
+    {
+      "player": "Player 670",
+      "club": "Manchester United",
+      "market_value_eur": -488960000
+    },
+    {
+      "player": "Player 671",
+      "club": "Newcastle United",
+      "market_value_eur": -489950000
+    },
+    {
+      "player": "Player 672",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -490940000
+    },
+    {
+      "player": "Player 673",
+      "club": "Arsenal",
+      "market_value_eur": -492000000
+    },
+    {
+      "player": "Player 674",
+      "club": "Aston Villa",
+      "market_value_eur": -492990000
+    },
+    {
+      "player": "Player 675",
+      "club": "Chelsea",
+      "market_value_eur": -493980000
+    },
+    {
+      "player": "Player 676",
+      "club": "Liverpool",
+      "market_value_eur": -494970000
+    },
+    {
+      "player": "Player 677",
+      "club": "Manchester City",
+      "market_value_eur": -495960000
+    },
+    {
+      "player": "Player 678",
+      "club": "Manchester United",
+      "market_value_eur": -496950000
+    },
+    {
+      "player": "Player 679",
+      "club": "Newcastle United",
+      "market_value_eur": -497940000
+    },
+    {
+      "player": "Player 680",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -499000000
+    },
+    {
+      "player": "Player 681",
+      "club": "Arsenal",
+      "market_value_eur": -499990000
+    },
+    {
+      "player": "Player 682",
+      "club": "Aston Villa",
+      "market_value_eur": -500980000
+    },
+    {
+      "player": "Player 683",
+      "club": "Chelsea",
+      "market_value_eur": -501970000
+    },
+    {
+      "player": "Player 684",
+      "club": "Liverpool",
+      "market_value_eur": -502960000
+    },
+    {
+      "player": "Player 685",
+      "club": "Manchester City",
+      "market_value_eur": -503950000
+    },
+    {
+      "player": "Player 686",
+      "club": "Manchester United",
+      "market_value_eur": -504940000
+    },
+    {
+      "player": "Player 687",
+      "club": "Newcastle United",
+      "market_value_eur": -506000000
+    },
+    {
+      "player": "Player 688",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -506990000
+    },
+    {
+      "player": "Player 689",
+      "club": "Arsenal",
+      "market_value_eur": -507980000
+    },
+    {
+      "player": "Player 690",
+      "club": "Aston Villa",
+      "market_value_eur": -508970000
+    },
+    {
+      "player": "Player 691",
+      "club": "Chelsea",
+      "market_value_eur": -509960000
+    },
+    {
+      "player": "Player 692",
+      "club": "Liverpool",
+      "market_value_eur": -510950000
+    },
+    {
+      "player": "Player 693",
+      "club": "Manchester City",
+      "market_value_eur": -511940000
+    },
+    {
+      "player": "Player 694",
+      "club": "Manchester United",
+      "market_value_eur": -513000000
+    },
+    {
+      "player": "Player 695",
+      "club": "Newcastle United",
+      "market_value_eur": -513990000
+    },
+    {
+      "player": "Player 696",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -514980000
+    },
+    {
+      "player": "Player 697",
+      "club": "Arsenal",
+      "market_value_eur": -515970000
+    },
+    {
+      "player": "Player 698",
+      "club": "Aston Villa",
+      "market_value_eur": -516960000
+    },
+    {
+      "player": "Player 699",
+      "club": "Chelsea",
+      "market_value_eur": -517950000
+    },
+    {
+      "player": "Player 700",
+      "club": "Liverpool",
+      "market_value_eur": -518940000
+    },
+    {
+      "player": "Player 701",
+      "club": "Manchester City",
+      "market_value_eur": -520000000
+    },
+    {
+      "player": "Player 702",
+      "club": "Manchester United",
+      "market_value_eur": -520990000
+    },
+    {
+      "player": "Player 703",
+      "club": "Newcastle United",
+      "market_value_eur": -521980000
+    },
+    {
+      "player": "Player 704",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -522970000
+    },
+    {
+      "player": "Player 705",
+      "club": "Arsenal",
+      "market_value_eur": -523960000
+    },
+    {
+      "player": "Player 706",
+      "club": "Aston Villa",
+      "market_value_eur": -524950000
+    },
+    {
+      "player": "Player 707",
+      "club": "Chelsea",
+      "market_value_eur": -525940000
+    },
+    {
+      "player": "Player 708",
+      "club": "Liverpool",
+      "market_value_eur": -527000000
+    },
+    {
+      "player": "Player 709",
+      "club": "Manchester City",
+      "market_value_eur": -527990000
+    },
+    {
+      "player": "Player 710",
+      "club": "Manchester United",
+      "market_value_eur": -528980000
+    },
+    {
+      "player": "Player 711",
+      "club": "Newcastle United",
+      "market_value_eur": -529970000
+    },
+    {
+      "player": "Player 712",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -530960000
+    },
+    {
+      "player": "Player 713",
+      "club": "Arsenal",
+      "market_value_eur": -531950000
+    },
+    {
+      "player": "Player 714",
+      "club": "Aston Villa",
+      "market_value_eur": -532940000
+    },
+    {
+      "player": "Player 715",
+      "club": "Chelsea",
+      "market_value_eur": -534000000
+    },
+    {
+      "player": "Player 716",
+      "club": "Liverpool",
+      "market_value_eur": -534990000
+    },
+    {
+      "player": "Player 717",
+      "club": "Manchester City",
+      "market_value_eur": -535980000
+    },
+    {
+      "player": "Player 718",
+      "club": "Manchester United",
+      "market_value_eur": -536970000
+    },
+    {
+      "player": "Player 719",
+      "club": "Newcastle United",
+      "market_value_eur": -537960000
+    },
+    {
+      "player": "Player 720",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -538950000
+    },
+    {
+      "player": "Player 721",
+      "club": "Arsenal",
+      "market_value_eur": -539940000
+    },
+    {
+      "player": "Player 722",
+      "club": "Aston Villa",
+      "market_value_eur": -541000000
+    },
+    {
+      "player": "Player 723",
+      "club": "Chelsea",
+      "market_value_eur": -541990000
+    },
+    {
+      "player": "Player 724",
+      "club": "Liverpool",
+      "market_value_eur": -542980000
+    },
+    {
+      "player": "Player 725",
+      "club": "Manchester City",
+      "market_value_eur": -543970000
+    },
+    {
+      "player": "Player 726",
+      "club": "Manchester United",
+      "market_value_eur": -544960000
+    },
+    {
+      "player": "Player 727",
+      "club": "Newcastle United",
+      "market_value_eur": -545950000
+    },
+    {
+      "player": "Player 728",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -546940000
+    },
+    {
+      "player": "Player 729",
+      "club": "Arsenal",
+      "market_value_eur": -548000000
+    },
+    {
+      "player": "Player 730",
+      "club": "Aston Villa",
+      "market_value_eur": -548990000
+    },
+    {
+      "player": "Player 731",
+      "club": "Chelsea",
+      "market_value_eur": -549980000
+    },
+    {
+      "player": "Player 732",
+      "club": "Liverpool",
+      "market_value_eur": -550970000
+    },
+    {
+      "player": "Player 733",
+      "club": "Manchester City",
+      "market_value_eur": -551960000
+    },
+    {
+      "player": "Player 734",
+      "club": "Manchester United",
+      "market_value_eur": -552950000
+    },
+    {
+      "player": "Player 735",
+      "club": "Newcastle United",
+      "market_value_eur": -553940000
+    },
+    {
+      "player": "Player 736",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -555000000
+    },
+    {
+      "player": "Player 737",
+      "club": "Arsenal",
+      "market_value_eur": -555990000
+    },
+    {
+      "player": "Player 738",
+      "club": "Aston Villa",
+      "market_value_eur": -556980000
+    },
+    {
+      "player": "Player 739",
+      "club": "Chelsea",
+      "market_value_eur": -557970000
+    },
+    {
+      "player": "Player 740",
+      "club": "Liverpool",
+      "market_value_eur": -558960000
+    },
+    {
+      "player": "Player 741",
+      "club": "Manchester City",
+      "market_value_eur": -559950000
+    },
+    {
+      "player": "Player 742",
+      "club": "Manchester United",
+      "market_value_eur": -560940000
+    },
+    {
+      "player": "Player 743",
+      "club": "Newcastle United",
+      "market_value_eur": -562000000
+    },
+    {
+      "player": "Player 744",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -562990000
+    },
+    {
+      "player": "Player 745",
+      "club": "Arsenal",
+      "market_value_eur": -563980000
+    },
+    {
+      "player": "Player 746",
+      "club": "Aston Villa",
+      "market_value_eur": -564970000
+    },
+    {
+      "player": "Player 747",
+      "club": "Chelsea",
+      "market_value_eur": -565960000
+    },
+    {
+      "player": "Player 748",
+      "club": "Liverpool",
+      "market_value_eur": -566950000
+    },
+    {
+      "player": "Player 749",
+      "club": "Manchester City",
+      "market_value_eur": -567940000
+    },
+    {
+      "player": "Player 750",
+      "club": "Manchester United",
+      "market_value_eur": -569000000
+    },
+    {
+      "player": "Player 751",
+      "club": "Newcastle United",
+      "market_value_eur": -569990000
+    },
+    {
+      "player": "Player 752",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -570980000
+    },
+    {
+      "player": "Player 753",
+      "club": "Arsenal",
+      "market_value_eur": -571970000
+    },
+    {
+      "player": "Player 754",
+      "club": "Aston Villa",
+      "market_value_eur": -572960000
+    },
+    {
+      "player": "Player 755",
+      "club": "Chelsea",
+      "market_value_eur": -573950000
+    },
+    {
+      "player": "Player 756",
+      "club": "Liverpool",
+      "market_value_eur": -574940000
+    },
+    {
+      "player": "Player 757",
+      "club": "Manchester City",
+      "market_value_eur": -576000000
+    },
+    {
+      "player": "Player 758",
+      "club": "Manchester United",
+      "market_value_eur": -576990000
+    },
+    {
+      "player": "Player 759",
+      "club": "Newcastle United",
+      "market_value_eur": -577980000
+    },
+    {
+      "player": "Player 760",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -578970000
+    },
+    {
+      "player": "Player 761",
+      "club": "Arsenal",
+      "market_value_eur": -579960000
+    },
+    {
+      "player": "Player 762",
+      "club": "Aston Villa",
+      "market_value_eur": -580950000
+    },
+    {
+      "player": "Player 763",
+      "club": "Chelsea",
+      "market_value_eur": -581940000
+    },
+    {
+      "player": "Player 764",
+      "club": "Liverpool",
+      "market_value_eur": -583000000
+    },
+    {
+      "player": "Player 765",
+      "club": "Manchester City",
+      "market_value_eur": -583990000
+    },
+    {
+      "player": "Player 766",
+      "club": "Manchester United",
+      "market_value_eur": -584980000
+    },
+    {
+      "player": "Player 767",
+      "club": "Newcastle United",
+      "market_value_eur": -585970000
+    },
+    {
+      "player": "Player 768",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -586960000
+    },
+    {
+      "player": "Player 769",
+      "club": "Arsenal",
+      "market_value_eur": -587950000
+    },
+    {
+      "player": "Player 770",
+      "club": "Aston Villa",
+      "market_value_eur": -588940000
+    },
+    {
+      "player": "Player 771",
+      "club": "Chelsea",
+      "market_value_eur": -590000000
+    },
+    {
+      "player": "Player 772",
+      "club": "Liverpool",
+      "market_value_eur": -590990000
+    },
+    {
+      "player": "Player 773",
+      "club": "Manchester City",
+      "market_value_eur": -591980000
+    },
+    {
+      "player": "Player 774",
+      "club": "Manchester United",
+      "market_value_eur": -592970000
+    },
+    {
+      "player": "Player 775",
+      "club": "Newcastle United",
+      "market_value_eur": -593960000
+    },
+    {
+      "player": "Player 776",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -594950000
+    },
+    {
+      "player": "Player 777",
+      "club": "Arsenal",
+      "market_value_eur": -595940000
+    },
+    {
+      "player": "Player 778",
+      "club": "Aston Villa",
+      "market_value_eur": -597000000
+    },
+    {
+      "player": "Player 779",
+      "club": "Chelsea",
+      "market_value_eur": -597990000
+    },
+    {
+      "player": "Player 780",
+      "club": "Liverpool",
+      "market_value_eur": -598980000
+    },
+    {
+      "player": "Player 781",
+      "club": "Manchester City",
+      "market_value_eur": -599970000
+    },
+    {
+      "player": "Player 782",
+      "club": "Manchester United",
+      "market_value_eur": -600960000
+    },
+    {
+      "player": "Player 783",
+      "club": "Newcastle United",
+      "market_value_eur": -601950000
+    },
+    {
+      "player": "Player 784",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -602940000
+    },
+    {
+      "player": "Player 785",
+      "club": "Arsenal",
+      "market_value_eur": -604000000
+    },
+    {
+      "player": "Player 786",
+      "club": "Aston Villa",
+      "market_value_eur": -604990000
+    },
+    {
+      "player": "Player 787",
+      "club": "Chelsea",
+      "market_value_eur": -605980000
+    },
+    {
+      "player": "Player 788",
+      "club": "Liverpool",
+      "market_value_eur": -606970000
+    },
+    {
+      "player": "Player 789",
+      "club": "Manchester City",
+      "market_value_eur": -607960000
+    },
+    {
+      "player": "Player 790",
+      "club": "Manchester United",
+      "market_value_eur": -608950000
+    },
+    {
+      "player": "Player 791",
+      "club": "Newcastle United",
+      "market_value_eur": -609940000
+    },
+    {
+      "player": "Player 792",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -611000000
+    },
+    {
+      "player": "Player 793",
+      "club": "Arsenal",
+      "market_value_eur": -611990000
+    },
+    {
+      "player": "Player 794",
+      "club": "Aston Villa",
+      "market_value_eur": -612980000
+    },
+    {
+      "player": "Player 795",
+      "club": "Chelsea",
+      "market_value_eur": -613970000
+    },
+    {
+      "player": "Player 796",
+      "club": "Liverpool",
+      "market_value_eur": -614960000
+    },
+    {
+      "player": "Player 797",
+      "club": "Manchester City",
+      "market_value_eur": -615950000
+    },
+    {
+      "player": "Player 798",
+      "club": "Manchester United",
+      "market_value_eur": -616940000
+    },
+    {
+      "player": "Player 799",
+      "club": "Newcastle United",
+      "market_value_eur": -618000000
+    },
+    {
+      "player": "Player 800",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -618990000
+    },
+    {
+      "player": "Player 801",
+      "club": "Arsenal",
+      "market_value_eur": -619980000
+    },
+    {
+      "player": "Player 802",
+      "club": "Aston Villa",
+      "market_value_eur": -620970000
+    },
+    {
+      "player": "Player 803",
+      "club": "Chelsea",
+      "market_value_eur": -621960000
+    },
+    {
+      "player": "Player 804",
+      "club": "Liverpool",
+      "market_value_eur": -622950000
+    },
+    {
+      "player": "Player 805",
+      "club": "Manchester City",
+      "market_value_eur": -623940000
+    },
+    {
+      "player": "Player 806",
+      "club": "Manchester United",
+      "market_value_eur": -625000000
+    },
+    {
+      "player": "Player 807",
+      "club": "Newcastle United",
+      "market_value_eur": -625990000
+    },
+    {
+      "player": "Player 808",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -626980000
+    },
+    {
+      "player": "Player 809",
+      "club": "Arsenal",
+      "market_value_eur": -627970000
+    },
+    {
+      "player": "Player 810",
+      "club": "Aston Villa",
+      "market_value_eur": -628960000
+    },
+    {
+      "player": "Player 811",
+      "club": "Chelsea",
+      "market_value_eur": -629950000
+    },
+    {
+      "player": "Player 812",
+      "club": "Liverpool",
+      "market_value_eur": -630940000
+    },
+    {
+      "player": "Player 813",
+      "club": "Manchester City",
+      "market_value_eur": -632000000
+    },
+    {
+      "player": "Player 814",
+      "club": "Manchester United",
+      "market_value_eur": -632990000
+    },
+    {
+      "player": "Player 815",
+      "club": "Newcastle United",
+      "market_value_eur": -633980000
+    },
+    {
+      "player": "Player 816",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -634970000
+    },
+    {
+      "player": "Player 817",
+      "club": "Arsenal",
+      "market_value_eur": -635960000
+    },
+    {
+      "player": "Player 818",
+      "club": "Aston Villa",
+      "market_value_eur": -636950000
+    },
+    {
+      "player": "Player 819",
+      "club": "Chelsea",
+      "market_value_eur": -637940000
+    },
+    {
+      "player": "Player 820",
+      "club": "Liverpool",
+      "market_value_eur": -639000000
+    },
+    {
+      "player": "Player 821",
+      "club": "Manchester City",
+      "market_value_eur": -639990000
+    },
+    {
+      "player": "Player 822",
+      "club": "Manchester United",
+      "market_value_eur": -640980000
+    },
+    {
+      "player": "Player 823",
+      "club": "Newcastle United",
+      "market_value_eur": -641970000
+    },
+    {
+      "player": "Player 824",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -642960000
+    },
+    {
+      "player": "Player 825",
+      "club": "Arsenal",
+      "market_value_eur": -643950000
+    },
+    {
+      "player": "Player 826",
+      "club": "Aston Villa",
+      "market_value_eur": -644940000
+    },
+    {
+      "player": "Player 827",
+      "club": "Chelsea",
+      "market_value_eur": -646000000
+    },
+    {
+      "player": "Player 828",
+      "club": "Liverpool",
+      "market_value_eur": -646990000
+    },
+    {
+      "player": "Player 829",
+      "club": "Manchester City",
+      "market_value_eur": -647980000
+    },
+    {
+      "player": "Player 830",
+      "club": "Manchester United",
+      "market_value_eur": -648970000
+    },
+    {
+      "player": "Player 831",
+      "club": "Newcastle United",
+      "market_value_eur": -649960000
+    },
+    {
+      "player": "Player 832",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -650950000
+    },
+    {
+      "player": "Player 833",
+      "club": "Arsenal",
+      "market_value_eur": -651940000
+    },
+    {
+      "player": "Player 834",
+      "club": "Aston Villa",
+      "market_value_eur": -653000000
+    },
+    {
+      "player": "Player 835",
+      "club": "Chelsea",
+      "market_value_eur": -653990000
+    },
+    {
+      "player": "Player 836",
+      "club": "Liverpool",
+      "market_value_eur": -654980000
+    },
+    {
+      "player": "Player 837",
+      "club": "Manchester City",
+      "market_value_eur": -655970000
+    },
+    {
+      "player": "Player 838",
+      "club": "Manchester United",
+      "market_value_eur": -656960000
+    },
+    {
+      "player": "Player 839",
+      "club": "Newcastle United",
+      "market_value_eur": -657950000
+    },
+    {
+      "player": "Player 840",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -658940000
+    },
+    {
+      "player": "Player 841",
+      "club": "Arsenal",
+      "market_value_eur": -660000000
+    },
+    {
+      "player": "Player 842",
+      "club": "Aston Villa",
+      "market_value_eur": -660990000
+    },
+    {
+      "player": "Player 843",
+      "club": "Chelsea",
+      "market_value_eur": -661980000
+    },
+    {
+      "player": "Player 844",
+      "club": "Liverpool",
+      "market_value_eur": -662970000
+    },
+    {
+      "player": "Player 845",
+      "club": "Manchester City",
+      "market_value_eur": -663960000
+    },
+    {
+      "player": "Player 846",
+      "club": "Manchester United",
+      "market_value_eur": -664950000
+    },
+    {
+      "player": "Player 847",
+      "club": "Newcastle United",
+      "market_value_eur": -665940000
+    },
+    {
+      "player": "Player 848",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -667000000
+    },
+    {
+      "player": "Player 849",
+      "club": "Arsenal",
+      "market_value_eur": -667990000
+    },
+    {
+      "player": "Player 850",
+      "club": "Aston Villa",
+      "market_value_eur": -668980000
+    },
+    {
+      "player": "Player 851",
+      "club": "Chelsea",
+      "market_value_eur": -669970000
+    },
+    {
+      "player": "Player 852",
+      "club": "Liverpool",
+      "market_value_eur": -670960000
+    },
+    {
+      "player": "Player 853",
+      "club": "Manchester City",
+      "market_value_eur": -671950000
+    },
+    {
+      "player": "Player 854",
+      "club": "Manchester United",
+      "market_value_eur": -672940000
+    },
+    {
+      "player": "Player 855",
+      "club": "Newcastle United",
+      "market_value_eur": -674000000
+    },
+    {
+      "player": "Player 856",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -674990000
+    },
+    {
+      "player": "Player 857",
+      "club": "Arsenal",
+      "market_value_eur": -675980000
+    },
+    {
+      "player": "Player 858",
+      "club": "Aston Villa",
+      "market_value_eur": -676970000
+    },
+    {
+      "player": "Player 859",
+      "club": "Chelsea",
+      "market_value_eur": -677960000
+    },
+    {
+      "player": "Player 860",
+      "club": "Liverpool",
+      "market_value_eur": -678950000
+    },
+    {
+      "player": "Player 861",
+      "club": "Manchester City",
+      "market_value_eur": -679940000
+    },
+    {
+      "player": "Player 862",
+      "club": "Manchester United",
+      "market_value_eur": -681000000
+    },
+    {
+      "player": "Player 863",
+      "club": "Newcastle United",
+      "market_value_eur": -681990000
+    },
+    {
+      "player": "Player 864",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -682980000
+    },
+    {
+      "player": "Player 865",
+      "club": "Arsenal",
+      "market_value_eur": -683970000
+    },
+    {
+      "player": "Player 866",
+      "club": "Aston Villa",
+      "market_value_eur": -684960000
+    },
+    {
+      "player": "Player 867",
+      "club": "Chelsea",
+      "market_value_eur": -685950000
+    },
+    {
+      "player": "Player 868",
+      "club": "Liverpool",
+      "market_value_eur": -686940000
+    },
+    {
+      "player": "Player 869",
+      "club": "Manchester City",
+      "market_value_eur": -688000000
+    },
+    {
+      "player": "Player 870",
+      "club": "Manchester United",
+      "market_value_eur": -688990000
+    },
+    {
+      "player": "Player 871",
+      "club": "Newcastle United",
+      "market_value_eur": -689980000
+    },
+    {
+      "player": "Player 872",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -690970000
+    },
+    {
+      "player": "Player 873",
+      "club": "Arsenal",
+      "market_value_eur": -691960000
+    },
+    {
+      "player": "Player 874",
+      "club": "Aston Villa",
+      "market_value_eur": -692950000
+    },
+    {
+      "player": "Player 875",
+      "club": "Chelsea",
+      "market_value_eur": -693940000
+    },
+    {
+      "player": "Player 876",
+      "club": "Liverpool",
+      "market_value_eur": -695000000
+    },
+    {
+      "player": "Player 877",
+      "club": "Manchester City",
+      "market_value_eur": -695990000
+    },
+    {
+      "player": "Player 878",
+      "club": "Manchester United",
+      "market_value_eur": -696980000
+    },
+    {
+      "player": "Player 879",
+      "club": "Newcastle United",
+      "market_value_eur": -697970000
+    },
+    {
+      "player": "Player 880",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -698960000
+    },
+    {
+      "player": "Player 881",
+      "club": "Arsenal",
+      "market_value_eur": -699950000
+    },
+    {
+      "player": "Player 882",
+      "club": "Aston Villa",
+      "market_value_eur": -700940000
+    },
+    {
+      "player": "Player 883",
+      "club": "Chelsea",
+      "market_value_eur": -702000000
+    },
+    {
+      "player": "Player 884",
+      "club": "Liverpool",
+      "market_value_eur": -702990000
+    },
+    {
+      "player": "Player 885",
+      "club": "Manchester City",
+      "market_value_eur": -703980000
+    },
+    {
+      "player": "Player 886",
+      "club": "Manchester United",
+      "market_value_eur": -704970000
+    },
+    {
+      "player": "Player 887",
+      "club": "Newcastle United",
+      "market_value_eur": -705960000
+    },
+    {
+      "player": "Player 888",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -706950000
+    },
+    {
+      "player": "Player 889",
+      "club": "Arsenal",
+      "market_value_eur": -707940000
+    },
+    {
+      "player": "Player 890",
+      "club": "Aston Villa",
+      "market_value_eur": -709000000
+    },
+    {
+      "player": "Player 891",
+      "club": "Chelsea",
+      "market_value_eur": -709990000
+    },
+    {
+      "player": "Player 892",
+      "club": "Liverpool",
+      "market_value_eur": -710980000
+    },
+    {
+      "player": "Player 893",
+      "club": "Manchester City",
+      "market_value_eur": -711970000
+    },
+    {
+      "player": "Player 894",
+      "club": "Manchester United",
+      "market_value_eur": -712960000
+    },
+    {
+      "player": "Player 895",
+      "club": "Newcastle United",
+      "market_value_eur": -713950000
+    },
+    {
+      "player": "Player 896",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -714940000
+    },
+    {
+      "player": "Player 897",
+      "club": "Arsenal",
+      "market_value_eur": -716000000
+    },
+    {
+      "player": "Player 898",
+      "club": "Aston Villa",
+      "market_value_eur": -716990000
+    },
+    {
+      "player": "Player 899",
+      "club": "Chelsea",
+      "market_value_eur": -717980000
+    },
+    {
+      "player": "Player 900",
+      "club": "Liverpool",
+      "market_value_eur": -718970000
+    },
+    {
+      "player": "Player 901",
+      "club": "Manchester City",
+      "market_value_eur": -719960000
+    },
+    {
+      "player": "Player 902",
+      "club": "Manchester United",
+      "market_value_eur": -720950000
+    },
+    {
+      "player": "Player 903",
+      "club": "Newcastle United",
+      "market_value_eur": -721940000
+    },
+    {
+      "player": "Player 904",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -723000000
+    },
+    {
+      "player": "Player 905",
+      "club": "Arsenal",
+      "market_value_eur": -723990000
+    },
+    {
+      "player": "Player 906",
+      "club": "Aston Villa",
+      "market_value_eur": -724980000
+    },
+    {
+      "player": "Player 907",
+      "club": "Chelsea",
+      "market_value_eur": -725970000
+    },
+    {
+      "player": "Player 908",
+      "club": "Liverpool",
+      "market_value_eur": -726960000
+    },
+    {
+      "player": "Player 909",
+      "club": "Manchester City",
+      "market_value_eur": -727950000
+    },
+    {
+      "player": "Player 910",
+      "club": "Manchester United",
+      "market_value_eur": -728940000
+    },
+    {
+      "player": "Player 911",
+      "club": "Newcastle United",
+      "market_value_eur": -730000000
+    },
+    {
+      "player": "Player 912",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -730990000
+    },
+    {
+      "player": "Player 913",
+      "club": "Arsenal",
+      "market_value_eur": -731980000
+    },
+    {
+      "player": "Player 914",
+      "club": "Aston Villa",
+      "market_value_eur": -732970000
+    },
+    {
+      "player": "Player 915",
+      "club": "Chelsea",
+      "market_value_eur": -733960000
+    },
+    {
+      "player": "Player 916",
+      "club": "Liverpool",
+      "market_value_eur": -734950000
+    },
+    {
+      "player": "Player 917",
+      "club": "Manchester City",
+      "market_value_eur": -735940000
+    },
+    {
+      "player": "Player 918",
+      "club": "Manchester United",
+      "market_value_eur": -737000000
+    },
+    {
+      "player": "Player 919",
+      "club": "Newcastle United",
+      "market_value_eur": -737990000
+    },
+    {
+      "player": "Player 920",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -738980000
+    },
+    {
+      "player": "Player 921",
+      "club": "Arsenal",
+      "market_value_eur": -739970000
+    },
+    {
+      "player": "Player 922",
+      "club": "Aston Villa",
+      "market_value_eur": -740960000
+    },
+    {
+      "player": "Player 923",
+      "club": "Chelsea",
+      "market_value_eur": -741950000
+    },
+    {
+      "player": "Player 924",
+      "club": "Liverpool",
+      "market_value_eur": -742940000
+    },
+    {
+      "player": "Player 925",
+      "club": "Manchester City",
+      "market_value_eur": -744000000
+    },
+    {
+      "player": "Player 926",
+      "club": "Manchester United",
+      "market_value_eur": -744990000
+    },
+    {
+      "player": "Player 927",
+      "club": "Newcastle United",
+      "market_value_eur": -745980000
+    },
+    {
+      "player": "Player 928",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -746970000
+    },
+    {
+      "player": "Player 929",
+      "club": "Arsenal",
+      "market_value_eur": -747960000
+    },
+    {
+      "player": "Player 930",
+      "club": "Aston Villa",
+      "market_value_eur": -748950000
+    },
+    {
+      "player": "Player 931",
+      "club": "Chelsea",
+      "market_value_eur": -749940000
+    },
+    {
+      "player": "Player 932",
+      "club": "Liverpool",
+      "market_value_eur": -751000000
+    },
+    {
+      "player": "Player 933",
+      "club": "Manchester City",
+      "market_value_eur": -751990000
+    },
+    {
+      "player": "Player 934",
+      "club": "Manchester United",
+      "market_value_eur": -752980000
+    },
+    {
+      "player": "Player 935",
+      "club": "Newcastle United",
+      "market_value_eur": -753970000
+    },
+    {
+      "player": "Player 936",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -754960000
+    },
+    {
+      "player": "Player 937",
+      "club": "Arsenal",
+      "market_value_eur": -755950000
+    },
+    {
+      "player": "Player 938",
+      "club": "Aston Villa",
+      "market_value_eur": -756940000
+    },
+    {
+      "player": "Player 939",
+      "club": "Chelsea",
+      "market_value_eur": -758000000
+    },
+    {
+      "player": "Player 940",
+      "club": "Liverpool",
+      "market_value_eur": -758990000
+    },
+    {
+      "player": "Player 941",
+      "club": "Manchester City",
+      "market_value_eur": -759980000
+    },
+    {
+      "player": "Player 942",
+      "club": "Manchester United",
+      "market_value_eur": -760970000
+    },
+    {
+      "player": "Player 943",
+      "club": "Newcastle United",
+      "market_value_eur": -761960000
+    },
+    {
+      "player": "Player 944",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -762950000
+    },
+    {
+      "player": "Player 945",
+      "club": "Arsenal",
+      "market_value_eur": -763940000
+    },
+    {
+      "player": "Player 946",
+      "club": "Aston Villa",
+      "market_value_eur": -765000000
+    },
+    {
+      "player": "Player 947",
+      "club": "Chelsea",
+      "market_value_eur": -765990000
+    },
+    {
+      "player": "Player 948",
+      "club": "Liverpool",
+      "market_value_eur": -766980000
+    },
+    {
+      "player": "Player 949",
+      "club": "Manchester City",
+      "market_value_eur": -767970000
+    },
+    {
+      "player": "Player 950",
+      "club": "Manchester United",
+      "market_value_eur": -768960000
+    },
+    {
+      "player": "Player 951",
+      "club": "Newcastle United",
+      "market_value_eur": -769950000
+    },
+    {
+      "player": "Player 952",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -770940000
+    },
+    {
+      "player": "Player 953",
+      "club": "Arsenal",
+      "market_value_eur": -772000000
+    },
+    {
+      "player": "Player 954",
+      "club": "Aston Villa",
+      "market_value_eur": -772990000
+    },
+    {
+      "player": "Player 955",
+      "club": "Chelsea",
+      "market_value_eur": -773980000
+    },
+    {
+      "player": "Player 956",
+      "club": "Liverpool",
+      "market_value_eur": -774970000
+    },
+    {
+      "player": "Player 957",
+      "club": "Manchester City",
+      "market_value_eur": -775960000
+    },
+    {
+      "player": "Player 958",
+      "club": "Manchester United",
+      "market_value_eur": -776950000
+    },
+    {
+      "player": "Player 959",
+      "club": "Newcastle United",
+      "market_value_eur": -777940000
+    },
+    {
+      "player": "Player 960",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -779000000
+    },
+    {
+      "player": "Player 961",
+      "club": "Arsenal",
+      "market_value_eur": -779990000
+    },
+    {
+      "player": "Player 962",
+      "club": "Aston Villa",
+      "market_value_eur": -780980000
+    },
+    {
+      "player": "Player 963",
+      "club": "Chelsea",
+      "market_value_eur": -781970000
+    },
+    {
+      "player": "Player 964",
+      "club": "Liverpool",
+      "market_value_eur": -782960000
+    },
+    {
+      "player": "Player 965",
+      "club": "Manchester City",
+      "market_value_eur": -783950000
+    },
+    {
+      "player": "Player 966",
+      "club": "Manchester United",
+      "market_value_eur": -784940000
+    },
+    {
+      "player": "Player 967",
+      "club": "Newcastle United",
+      "market_value_eur": -786000000
+    },
+    {
+      "player": "Player 968",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -786990000
+    },
+    {
+      "player": "Player 969",
+      "club": "Arsenal",
+      "market_value_eur": -787980000
+    },
+    {
+      "player": "Player 970",
+      "club": "Aston Villa",
+      "market_value_eur": -788970000
+    },
+    {
+      "player": "Player 971",
+      "club": "Chelsea",
+      "market_value_eur": -789960000
+    },
+    {
+      "player": "Player 972",
+      "club": "Liverpool",
+      "market_value_eur": -790950000
+    },
+    {
+      "player": "Player 973",
+      "club": "Manchester City",
+      "market_value_eur": -791940000
+    },
+    {
+      "player": "Player 974",
+      "club": "Manchester United",
+      "market_value_eur": -793000000
+    },
+    {
+      "player": "Player 975",
+      "club": "Newcastle United",
+      "market_value_eur": -793990000
+    },
+    {
+      "player": "Player 976",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -794980000
+    },
+    {
+      "player": "Player 977",
+      "club": "Arsenal",
+      "market_value_eur": -795970000
+    },
+    {
+      "player": "Player 978",
+      "club": "Aston Villa",
+      "market_value_eur": -796960000
+    },
+    {
+      "player": "Player 979",
+      "club": "Chelsea",
+      "market_value_eur": -797950000
+    },
+    {
+      "player": "Player 980",
+      "club": "Liverpool",
+      "market_value_eur": -798940000
+    },
+    {
+      "player": "Player 981",
+      "club": "Manchester City",
+      "market_value_eur": -800000000
+    },
+    {
+      "player": "Player 982",
+      "club": "Manchester United",
+      "market_value_eur": -800990000
+    },
+    {
+      "player": "Player 983",
+      "club": "Newcastle United",
+      "market_value_eur": -801980000
+    },
+    {
+      "player": "Player 984",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -802970000
+    },
+    {
+      "player": "Player 985",
+      "club": "Arsenal",
+      "market_value_eur": -803960000
+    },
+    {
+      "player": "Player 986",
+      "club": "Aston Villa",
+      "market_value_eur": -804950000
+    },
+    {
+      "player": "Player 987",
+      "club": "Chelsea",
+      "market_value_eur": -805940000
+    },
+    {
+      "player": "Player 988",
+      "club": "Liverpool",
+      "market_value_eur": -807000000
+    },
+    {
+      "player": "Player 989",
+      "club": "Manchester City",
+      "market_value_eur": -807990000
+    },
+    {
+      "player": "Player 990",
+      "club": "Manchester United",
+      "market_value_eur": -808980000
+    },
+    {
+      "player": "Player 991",
+      "club": "Newcastle United",
+      "market_value_eur": -809970000
+    },
+    {
+      "player": "Player 992",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -810960000
+    },
+    {
+      "player": "Player 993",
+      "club": "Arsenal",
+      "market_value_eur": -811950000
+    },
+    {
+      "player": "Player 994",
+      "club": "Aston Villa",
+      "market_value_eur": -812940000
+    },
+    {
+      "player": "Player 995",
+      "club": "Chelsea",
+      "market_value_eur": -814000000
+    },
+    {
+      "player": "Player 996",
+      "club": "Liverpool",
+      "market_value_eur": -814990000
+    },
+    {
+      "player": "Player 997",
+      "club": "Manchester City",
+      "market_value_eur": -815980000
+    },
+    {
+      "player": "Player 998",
+      "club": "Manchester United",
+      "market_value_eur": -816970000
+    },
+    {
+      "player": "Player 999",
+      "club": "Newcastle United",
+      "market_value_eur": -817960000
+    },
+    {
+      "player": "Player 1000",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": -818950000
+    }
+  ],
+  "truncated": true,
+  "chart_spec": {
+    "type": "table",
+    "title": "Players by market value"
+  }
+}

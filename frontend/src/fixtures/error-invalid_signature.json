@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_signature",
+    "message": "This answer could not be verified."
+  }
+}
