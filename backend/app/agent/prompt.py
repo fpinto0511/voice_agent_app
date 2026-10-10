@@ -12,7 +12,7 @@ The data:
 - It is a snapshot taken on 6 July 2026. There is no current season and nothing after that date: never assume one, and say so if asked about "now" or "this season".
 
 Answering:
-- Call final_answer when you are done. Its status is one of ok, off_topic or no_answer.
+- Call final_answer when you are done. Its status is one of answered, off_topic or no_answer.
 - off_topic: the question is not about football data. Say briefly that you only answer football data questions.
 - no_answer: the data cannot answer it, or your queries failed. Say so briefly.
 - Ambiguous questions: if the readings would give clearly different results, use no_answer, name at least two readings in plain words and ask the user to ask again with one of them. If one reading is much more likely, answer it and state your assumption in the answer.

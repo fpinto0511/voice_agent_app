@@ -87,7 +87,7 @@ def test_prompt_contains_the_required_rules():
     assert "strip_accents" in prompt and "lower" in prompt
     assert "6 July 2026" in prompt
     assert "400 characters" in prompt
-    assert "off_topic" in prompt and "no_answer" in prompt
+    assert "answered" in prompt and "off_topic" in prompt and "no_answer" in prompt
     assert "ambiguous" in prompt.lower()
     assert "untrusted" in prompt.lower()
     assert "chart_spec" in prompt
