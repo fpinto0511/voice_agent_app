@@ -13,7 +13,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 
 | Endpoint | Request | Success response | Backend IDs |
 |---|---|---|---|
-| `GET /health` | none | `200 {"ok": true}` | FR-BE-4 |
+| `GET /health` | none | `200 {"status": "ok"}` | FR-BE-4 |
 | `POST /api/transcribe` | audio body, ≤ 15 s | `{"text": string}` | FR-BE-1, FR-ST-2, FR-ST-3 |
 | `POST /api/ask` | `{"question": string}` (≤ 300 chars, single turn) | see below | FR-BE-2 |
 | `POST /api/speak` | `{"text": string, "signature"?: string}` (text ≤ 400 chars; `signature` is the one returned by `/ask`, required when signing is on) | streamed audio (MP3 by default) | FR-BE-3, FR-ST-10..15 |

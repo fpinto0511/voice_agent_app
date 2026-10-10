@@ -38,9 +38,9 @@ Terms: **answer** = the one-sentence text shown and spoken. **rows** = the SQL r
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-BE-20 | M | `schema_catalog.yaml` holds each table and column with a type, a one-line description and example values for coded columns. It is the only source for schema text in prompts and tools. | Test: every catalog table/column exists in DuckDB and vice versa. |
+| FR-BE-20 | M | `schema_catalog.yaml` holds each table and column with a type, a one-line description and example values for coded columns. It is the only source for schema text in prompts and tools. | Test: every catalog table/column exists in DuckDB and vice versa, except the `version` metadata table (FR-BE-40). |
 | FR-BE-21 | M | The prompt builder inlines the full catalog when it fits a token budget (default 3,000 tokens). Otherwise it emits only a table index (name + one line) and the agent must use `describe_table`. | Test with the real catalog (inlined) and a generated 200-table catalog (index only, under budget). |
-| FR-BE-22 | M | `list_tables` and `describe_table` are always available, even when the schema is inlined. | Test. |
+| FR-BE-22 | M | `list_tables` and `describe_table` are always available, even when the schema is inlined. They are built from the catalog, so `version` is never listed. | Test, including that `version` is absent. |
 | FR-BE-23 | M | Names are matched without regard to accents or case: the system prompt tells the agent to compare player, club and competition names with `strip_accents()` and `lower()` (or `ILIKE`), because speech-to-text may drop accents ("Mbappe" for "Mbappé"). The catalog notes which columns hold names. | Test: a plain SQL check on the real file that the unaccented name matches the accented row; the prompt builder includes the hint; two eval questions use unaccented names. |
 | FR-BE-24 | C | Embedding-based retrieval for catalogs too big for the index. Not in v1; documented as the next step. | n/a |
 ## SQL sandbox
@@ -56,7 +56,7 @@ Terms: **answer** = the one-sentence text shown and spoken. **rows** = the SQL r
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-BE-40 | M | The dataset is the Transfermarkt football data (dcaribou/transfermarkt-datasets), all 12 tables (including `countries` and `national_teams`), as one read-only DuckDB file. No subsetting. | Row-count smoke test on every table. |
+| FR-BE-40 | M | The dataset is the Transfermarkt football data (dcaribou/transfermarkt-datasets), all 12 data tables (including `countries` and `national_teams`), as one read-only DuckDB file. No subsetting. The file also holds a 13th table, `version` (one row, a commit hash). It is metadata: it is not in the catalog and the agent is not told about it. The DuckDB Python package must be 1.5 or newer, because the file was written by that version. | Row-count smoke test on every table. |
 | FR-BE-41 | M | The CI workflow downloads the DuckDB file from the private Cloud Storage bucket (as `github-deployer`); the Dockerfile copies it in and verifies its SHA-256 against the value stored in the repo (`sha256sum -c`), failing the build on mismatch. Locally, the file is fetched with `gcloud storage cp`. The running container never contacts the bucket. | Build test: a wrong checksum fails the build. |
 | FR-BE-42 | M | The data is read from our own private copy, never from the upstream URL at build time, and never committed to git. | Review of Dockerfile and workflow; `git ls-files` contains no `.duckdb`. |
 | FR-BE-43 | M | Snapshots are immutable and versioned by path (`transfermarkt/<snapshot-date>/…`). Adopting a new snapshot means a new path and checksum in one commit, then a rerun of the evals. | Review of the commit that changes the path. |

@@ -38,7 +38,7 @@ backend/
     sandbox.py         the SQL guard (security boundary)
     elevenlabs.py      speech-to-text and text-to-speech clients (only code that holds the key)
     schema_catalog.yaml
-  data/                build script that creates the DuckDB file from the pinned snapshot
+  data/                transfermarkt.sha256; the DuckDB file is downloaded from the bucket into here by CI and verified in the Docker build (FR-BE-41); never in git
   evals/               questions + reference SQL + runner
   tests/
   Dockerfile
@@ -67,7 +67,7 @@ docs/
 | Flash v2.5, British male voice, config values | Fastest and about half the cost per character; chosen by listening test | Multilingual v2 (reads numbers better) |
 | Runner builds the image, not Cloud Build | The data file is downloaded and checksum-verified before `docker build`; the registry repo is ours and images are tagged by commit | `gcloud run deploy --source` (own hidden repo, would need the 201 MiB file uploaded as source) |
 | Two Cloud Run services (prod, dev), one runtime account, Secret Manager only | Dev previews get a real backend without risking prod CORS; the same code path is exercised | One backend only (previews blocked by CORS); a staging copy (double the setup) |
-| Vercel Git integration, production branch `main`; protected `main` requires green checks | No Vercel token to store; `main` only changes after green checks | Deploying the frontend from Actions with a long-lived token |
+| Vercel Git integration, production branch `main`; `main` changes only through a PR with green checks (enforced by branch protection once the repo is public, by convention until then) | No Vercel token to store; `main` only changes after green checks | Deploying the frontend from Actions with a long-lived token |
 | Football data (Transfermarkt datasets), read-only DuckDB | Current-ish, 12 joinable tables, natural to speak about | NYC taxi (2 tables), hotel bookings (2015–17), synthetic rent-a-car |
 
 ## Known limits (go in the README)
