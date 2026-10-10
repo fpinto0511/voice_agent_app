@@ -1,4 +1,4 @@
-import datetime as dt
+﻿import datetime as dt
 
 import pytest
 
@@ -359,7 +359,7 @@ NULL_CASES = [
         "line-null-series",
         line(series="player"),
         SEASON_PLAYER_GOALS,
-        [(1, 1, "p"), (1, 2, None), (1, 3, "q")],
+        [(1, "p", 1), (1, None, 2), (1, "q", 3)],
         "null series",
     ),
 ]
