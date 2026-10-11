@@ -1,7 +1,10 @@
 import { useEffect, useReducer, useRef } from 'react'
-import { ask } from '../api/client'
+import { askStream } from '../api/askStream'
 import { ApiError, userMessage } from '../api/errors'
+import { STAGE_LABELS, STARTING_UP } from '../labels'
 import { entriesReducer, type Entry } from './entriesReducer'
+
+const STARTING_UP_AFTER_MS = 4000
 
 /** The list of asked questions, and the way to ask one more. One question runs at a time (FR-FE-5). */
 export function useAsk() {
@@ -16,14 +19,25 @@ export function useAsk() {
   async function run(id: number, question: string) {
     const controller = new AbortController()
     running.current = controller
+    // If nothing has arrived after 4 s the backend is probably waking up (FR-FE-12).
+    const startingUp = setTimeout(() => dispatch({ type: 'status', id, label: STARTING_UP }), STARTING_UP_AFTER_MS)
     try {
-      const result = await ask(question, controller.signal)
-      dispatch({ type: 'answered', id, result })
+      const { timings, ...result } = await askStream(
+        question,
+        (stage) => {
+          clearTimeout(startingUp)
+          // A stage this version does not know keeps the label it has.
+          if (Object.hasOwn(STAGE_LABELS, stage)) dispatch({ type: 'status', id, label: STAGE_LABELS[stage] })
+        },
+        controller.signal,
+      )
+      dispatch({ type: 'answered', id, result, totalMs: timings.total_ms })
     } catch (error) {
       if (controller.signal.aborted) return
       const apiError = error instanceof ApiError ? error : new ApiError('unknown', '')
       dispatch({ type: 'failed', id, errorMessage: userMessage(apiError) })
     } finally {
+      clearTimeout(startingUp)
       if (running.current === controller) running.current = null
     }
   }

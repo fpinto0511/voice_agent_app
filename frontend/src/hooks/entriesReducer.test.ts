@@ -60,6 +60,26 @@ describe('entriesReducer', () => {
     expect(state[0].errorMessage).toBeUndefined()
   })
 
+  it('status sets the label shown while the entry is pending', () => {
+    const state = entriesReducer(startMany(1), { type: 'status', id: 1, label: 'Running a query...' })
+    expect(state[0]).toMatchObject({ status: 'pending', statusLabel: 'Running a query...' })
+  })
+
+  it('answered stores the total time and clears the label', () => {
+    const labelled = entriesReducer(startMany(1), { type: 'status', id: 1, label: 'Thinking...' })
+    const state = entriesReducer(labelled, { type: 'answered', id: 1, result: fixtures.bar, totalMs: 1200 })
+    expect(state[0].totalMs).toBe(1200)
+    expect(state[0].statusLabel).toBeUndefined()
+  })
+
+  it('failed and retry clear the label', () => {
+    const labelled = entriesReducer(startMany(1), { type: 'status', id: 1, label: 'Thinking...' })
+    const failed = entriesReducer(labelled, { type: 'failed', id: 1, errorMessage: 'x' })
+    expect(failed[0].statusLabel).toBeUndefined()
+    const retried = entriesReducer(entriesReducer(failed, { type: 'status', id: 1, label: 'Thinking...' }), { type: 'retry', id: 1 })
+    expect(retried[0].statusLabel).toBeUndefined()
+  })
+
   it('actions for an id that is no longer in the list change nothing', () => {
     const state = startMany(2)
     expect(entriesReducer(state, { type: 'failed', id: 99, errorMessage: 'x' })).toEqual(state)

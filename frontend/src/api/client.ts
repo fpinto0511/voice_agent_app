@@ -1,7 +1,6 @@
 // The only module that calls fetch (NFR-FE-14). Endpoints: docs/api-contract.md, contract A.
 import { API_URL } from '../config'
 import { ApiError } from './errors'
-import type { AskResponse } from './types'
 
 /** The `dur` of the first metric in a Server-Timing header, in ms. */
 export function parseServerTiming(header: string | null): number | undefined {
@@ -21,7 +20,7 @@ async function readJson(response: Response) {
 }
 
 /** fetch with the project's rules: no cookies, network failure -> connection_lost, error body -> ApiError. */
-async function call(path: string, init: RequestInit): Promise<Response> {
+export async function call(path: string, init: RequestInit): Promise<Response> {
   let response: Response
   try {
     response = await fetch(`${API_URL}${path}`, { ...init, credentials: 'omit' })
@@ -47,16 +46,6 @@ export async function getHealth(): Promise<void> {
   } catch {
     // Only warms the backend; a failure here is not worth showing.
   }
-}
-
-export async function ask(question: string, signal?: AbortSignal): Promise<AskResponse> {
-  const response = await call('/api/ask', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
-    signal,
-  })
-  return readJson(response)
 }
 
 export async function transcribe(

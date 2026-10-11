@@ -1,12 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors'
-import { ask } from '../api/client'
+import { askStream } from '../api/askStream'
 import { fixtures } from '../fixtures'
 import { useAsk } from './useAsk'
 
-vi.mock('../api/client', () => ({ ask: vi.fn() }))
-const askMock = vi.mocked(ask)
+vi.mock('../api/askStream', () => ({ askStream: vi.fn() }))
+const askMock = vi.mocked(askStream)
+const streamed = { ...fixtures.bar, timings: { llm_ms: 900, sql_ms: 40, total_ms: 1200 } }
 
 // Braces matter: a function returned from beforeEach is run by vitest as a cleanup, and mockReset returns the mock.
 beforeEach(() => {
@@ -28,11 +29,11 @@ function deferred<T>() {
 
 describe('useAsk', () => {
   it('submit calls ask with the question and ends with an answered entry', async () => {
-    askMock.mockResolvedValue(fixtures.bar)
+    askMock.mockResolvedValue(streamed)
     const { result } = renderHook(() => useAsk())
 
     act(() => result.current.submit('Who scored most?', 'text'))
-    expect(askMock).toHaveBeenCalledWith('Who scored most?', expect.any(AbortSignal))
+    expect(askMock).toHaveBeenCalledWith('Who scored most?', expect.any(Function), expect.any(AbortSignal))
     expect(result.current.entries[0]).toMatchObject({ question: 'Who scored most?', source: 'text', status: 'pending', open: true })
 
     await waitFor(() => expect(result.current.entries[0].status).toBe('answered'))
@@ -58,7 +59,7 @@ describe('useAsk', () => {
   })
 
   it('a second submit while the first is pending makes no second call', async () => {
-    const first = deferred<typeof fixtures.bar>()
+    const first = deferred<typeof streamed>()
     askMock.mockReturnValue(first.promise)
     const { result } = renderHook(() => useAsk())
 
@@ -70,11 +71,11 @@ describe('useAsk', () => {
     expect(result.current.busy).toBe(true)
     expect(result.current.entries).toHaveLength(1)
 
-    await act(async () => first.resolve(fixtures.bar))
+    await act(async () => first.resolve(streamed))
   })
 
   it('busy is false after an answer and after a failure', async () => {
-    askMock.mockResolvedValueOnce(fixtures.bar).mockImplementationOnce(rejectWith(new ApiError('connection_lost', '')))
+    askMock.mockResolvedValueOnce(streamed).mockImplementationOnce(rejectWith(new ApiError('connection_lost', '')))
     const { result } = renderHook(() => useAsk())
 
     act(() => result.current.submit('one', 'text'))
@@ -87,7 +88,7 @@ describe('useAsk', () => {
   })
 
   it('retry asks the same question again and the same entry ends answered', async () => {
-    askMock.mockImplementationOnce(rejectWith(new ApiError('llm_unavailable', ''))).mockResolvedValueOnce(fixtures.bar)
+    askMock.mockImplementationOnce(rejectWith(new ApiError('llm_unavailable', ''))).mockResolvedValueOnce(streamed)
     const { result } = renderHook(() => useAsk())
 
     act(() => result.current.submit('Who scored most?', 'text'))
@@ -110,14 +111,14 @@ describe('useAsk', () => {
     act(() => result.current.submit('one', 'text'))
     await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
 
-    const pending = deferred<typeof fixtures.bar>()
+    const pending = deferred<typeof streamed>()
     askMock.mockReturnValue(pending.promise)
     act(() => result.current.submit('two', 'text'))
     act(() => result.current.retry(result.current.entries[0].id))
 
     expect(askMock).toHaveBeenCalledTimes(2)
     expect(result.current.entries[0].status).toBe('failed')
-    await act(async () => pending.resolve(fixtures.bar))
+    await act(async () => pending.resolve(streamed))
   })
 
   it('unmounting while pending aborts the request', () => {
@@ -125,14 +126,14 @@ describe('useAsk', () => {
     const { result, unmount } = renderHook(() => useAsk())
 
     act(() => result.current.submit('q', 'text'))
-    const signal = askMock.mock.calls[0][1] as AbortSignal
+    const signal = askMock.mock.calls[0][2] as AbortSignal
     expect(signal.aborted).toBe(false)
     unmount()
     expect(signal.aborted).toBe(true)
   })
 
   it('retry ignores an entry that is not failed', async () => {
-    askMock.mockResolvedValue(fixtures.bar)
+    askMock.mockResolvedValue(streamed)
     const { result } = renderHook(() => useAsk())
     act(() => result.current.submit('q', 'text'))
     await waitFor(() => expect(result.current.entries[0].status).toBe('answered'))

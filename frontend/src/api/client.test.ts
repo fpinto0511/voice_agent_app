@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fixtures } from '../fixtures'
 import { ApiError, userMessage } from './errors'
-import { ask, getHealth, parseServerTiming, speak, transcribe } from './client'
+import { call, getHealth, parseServerTiming, speak, transcribe } from './client'
 
 vi.mock('../config', () => ({ API_URL: 'http://api.test' }))
 
@@ -16,18 +16,16 @@ const json = (body: unknown, init: ResponseInit = {}) =>
   new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' }, ...init })
 const errorBody = (code: string, message = 'server message') => ({ error: { code, message } })
 
-describe('ask', () => {
-  it('posts the question as JSON and returns the parsed body', async () => {
+const post = () => call('/api/ask', { method: 'POST' })
+
+describe('call', () => {
+  it('sends the request to the API URL without cookies', async () => {
     fetchMock.mockResolvedValue(json(fixtures.bar))
     const signal = new AbortController().signal
-    const result = await ask('Who scored most?', signal)
+    await call('/api/ask', { method: 'POST', signal })
 
-    expect(result).toEqual(fixtures.bar)
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('http://api.test/api/ask')
-    expect(init.method).toBe('POST')
-    expect(init.headers['Content-Type']).toBe('application/json')
-    expect(init.body).toBe(JSON.stringify({ question: 'Who scored most?' }))
     expect(init.credentials).toBe('omit')
     expect(init.signal).toBe(signal)
   })
@@ -43,20 +41,20 @@ describe('ask', () => {
     ['invalid_signature', 403],
   ])('an error body with code %s becomes an ApiError with that code', async (code, status) => {
     fetchMock.mockResolvedValue(json(errorBody(code), { status }))
-    const error = await ask('q').catch((e) => e)
+    const error = await post().catch((e) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(error.code).toBe(code)
   })
 
   it('keeps the server message for daily_cap_reached', async () => {
     fetchMock.mockResolvedValue(json(errorBody('daily_cap_reached', 'Back tomorrow!'), { status: 503 }))
-    const error = await ask('q').catch((e) => e)
+    const error = await post().catch((e) => e)
     expect(userMessage(error)).toBe('Back tomorrow!')
   })
 
   it('an unknown code shows the generic message only', async () => {
     fetchMock.mockResolvedValue(json(errorBody('wat', 'boom at line 3'), { status: 500 }))
-    const text = userMessage(await ask('q').catch((e) => e))
+    const text = userMessage(await post().catch((e) => e))
     expect(text).toBe('Something went wrong. Try again.')
     expect(text).not.toContain('wat')
     expect(text).not.toContain('boom')
@@ -64,21 +62,21 @@ describe('ask', () => {
 
   it('a network failure becomes connection_lost', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
-    const error = await ask('q').catch((e) => e)
+    const error = await post().catch((e) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(error.code).toBe('connection_lost')
   })
 
   it('an HTML 502 body gets the generic message', async () => {
     fetchMock.mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 }))
-    const error = await ask('q').catch((e) => e)
+    const error = await post().catch((e) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(userMessage(error)).toBe('Something went wrong. Try again.')
   })
 
   it('an aborted request rejects with AbortError and is not mapped', async () => {
     fetchMock.mockRejectedValue(new DOMException('aborted', 'AbortError'))
-    const error = await ask('q').catch((e) => e)
+    const error = await post().catch((e) => e)
     expect(error).not.toBeInstanceOf(ApiError)
     expect(error.name).toBe('AbortError')
   })
@@ -94,21 +92,21 @@ describe('reading the response body', () => {
 
   it('rethrows AbortError when the abort happens while reading an error body', async () => {
     fetchMock.mockResolvedValue(bodyFails(502, abort()))
-    const error = await ask('q').catch((e) => e)
+    const error = await post().catch((e) => e)
     expect(error).not.toBeInstanceOf(ApiError)
     expect(error.name).toBe('AbortError')
   })
 
   it('maps a 200 with a non-JSON body to the generic message', async () => {
     fetchMock.mockResolvedValue(new Response('<html>hi</html>', { status: 200 }))
-    const error = await ask('q').catch((e) => e)
+    const error = await transcribe(new Blob(['a'], { type: 'audio/webm' })).catch((e) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(userMessage(error)).toBe('Something went wrong. Try again.')
   })
 
   it('maps a network drop while reading the body to connection_lost', async () => {
     fetchMock.mockResolvedValue(bodyFails(200, new TypeError('terminated')))
-    const error = await ask('q').catch((e) => e)
+    const error = await transcribe(new Blob(['a'], { type: 'audio/webm' })).catch((e) => e)
     expect(error.code).toBe('connection_lost')
   })
 
