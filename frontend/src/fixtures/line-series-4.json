@@ -1,7 +1,7 @@
 {
   "status": "answered",
   "answer": "Salah has out-scored the other three in every season shown.",
-  "sql": "SELECT season, player, goals FROM season_goals WHERE player IN (...)",
+  "sql": "SELECT season, player, goals FROM season_goals WHERE player IN ('Erling Haaland', 'Kylian Mbappé', 'Harry Kane')",
   "rows": [
     {
       "season": "2020/21",

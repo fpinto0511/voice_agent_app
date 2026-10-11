@@ -27,7 +27,7 @@ out('bar', answered(
 const goals = { 'Erling Haaland': [0, 29, 36, 27, 22], 'Kylian Mbappé': [27, 28, 29, 44, 31], 'Harry Kane': [23, 17, 32, 36, 26] }
 out('bar-series', answered(
   'Haaland peaked with 36 goals in 2022/23, and Mbappé scored 44 in 2023/24.',
-  'SELECT season, player, goals FROM season_goals WHERE player IN (...)',
+  'SELECT season, player, goals FROM season_goals WHERE player IN (\'Erling Haaland\', \'Kylian Mbappé\', \'Harry Kane\')',
   Object.entries(goals).flatMap(([player, g]) => seasons.slice(1, 4).map((season, i) => ({ season, player, goals: g[i + 1] }))),
   { type: 'bar', x: 'season', y: ['goals'], series: 'player', title: 'Goals per season' },
 ))
@@ -35,7 +35,7 @@ out('bar-series', answered(
 const four = { 'Mohamed Salah': [23, 31, 19, 25, 29], 'Bukayo Saka': [11, 14, 16, 20, 12], 'Son Heung-min': [17, 23, 10, 17, 11], 'Phil Foden': [9, 9, 11, 19, 8] }
 out('line-series-4', answered(
   'Salah has out-scored the other three in every season shown.',
-  'SELECT season, player, goals FROM season_goals WHERE player IN (...)',
+  'SELECT season, player, goals FROM season_goals WHERE player IN (\'Erling Haaland\', \'Kylian Mbappé\', \'Harry Kane\')',
   Object.entries(four).flatMap(([player, g]) => seasons.map((season, i) => ({ season, player, goals: g[i] }))),
   { type: 'line', x: 'season', y: ['goals'], series: 'player', title: 'Goals per season' },
 ))
@@ -43,7 +43,7 @@ out('line-series-4', answered(
 const clubs = ['Arsenal', 'Aston Villa', 'Chelsea', 'Liverpool', 'Manchester City', 'Manchester United', 'Newcastle United', 'Tottenham Hotspur']
 out('line-series-8', answered(
   'These are the league points of eight clubs over five seasons.',
-  'SELECT season, club, points FROM league_table WHERE club IN (...)',
+  'SELECT season, club, points FROM league_table WHERE club IN (\'Arsenal\', \'Aston Villa\', \'Chelsea\', \'Liverpool\', \'Manchester City\', \'Manchester United\', \'Newcastle United\', \'Tottenham Hotspur\')',
   clubs.flatMap((club, c) => seasons.map((season, i) => ({ season, club, points: 40 + ((c * 7 + i * 11) % 50) }))),
   { type: 'line', x: 'season', y: ['points'], series: 'club', title: 'League points per season' },
 ))
@@ -51,7 +51,7 @@ out('line-series-8', answered(
 const salah = [[23, 13], [31, 16], [19, 12], [25, 14], [29, 18]]
 out('line-two-y', answered(
   'Salah scored 29 goals and gave 18 assists in the latest season.',
-  'SELECT season, goals, assists FROM season_goals WHERE player = ...',
+  'SELECT season, goals, assists FROM season_goals WHERE player = \'Mohamed Salah\'',
   seasons.map((season, i) => ({ season, goals: salah[i][0], assists: salah[i][1] })),
   { type: 'line', x: 'season', y: ['goals', 'assists'], title: 'Salah: goals and assists per season' },
 ))

@@ -1,7 +1,7 @@
 {
   "status": "answered",
   "answer": "These are the league points of eight clubs over five seasons.",
-  "sql": "SELECT season, club, points FROM league_table WHERE club IN (...)",
+  "sql": "SELECT season, club, points FROM league_table WHERE club IN ('Arsenal', 'Aston Villa', 'Chelsea', 'Liverpool', 'Manchester City', 'Manchester United', 'Newcastle United', 'Tottenham Hotspur')",
   "rows": [
     {
       "season": "2020/21",
