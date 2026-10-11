@@ -21,3 +21,31 @@ def test_data_path_default_resolves_from_backend(monkeypatch):
 def test_data_path_can_be_overridden(monkeypatch):
     monkeypatch.setenv("DATA_PATH", "/tmp/other.duckdb")
     assert get_settings().DATA_PATH == "/tmp/other.duckdb"
+
+
+def test_llm_defaults(monkeypatch):
+    for name in ("LLM_PROVIDER", "GEMINI_MODEL", "GEMINI_API_KEY", "LLM_TEMPERATURE", "LLM_TIMEOUT_SECONDS"):
+        monkeypatch.delenv(name, raising=False)
+    settings = get_settings()
+    assert settings.LLM_PROVIDER == "gemini"
+    assert settings.GEMINI_MODEL == "gemini-3.8-flash"
+    assert settings.GEMINI_API_KEY == ""
+    assert settings.LLM_TEMPERATURE == 0
+    assert settings.LLM_TIMEOUT_SECONDS == 20
+
+
+def test_llm_settings_can_be_overridden(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GEMINI_MODEL", "other-model")
+    monkeypatch.setenv("LLM_TEMPERATURE", "0.5")
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "7.5")
+    settings = get_settings()
+    assert (settings.LLM_PROVIDER, settings.GEMINI_MODEL) == ("groq", "other-model")
+    assert (settings.LLM_TEMPERATURE, settings.LLM_TIMEOUT_SECONDS) == (0.5, 7.5)
+
+
+def test_the_api_key_is_read_from_the_environment_but_not_shown_in_repr(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "secret-value")
+    settings = get_settings()
+    assert settings.GEMINI_API_KEY == "secret-value"
+    assert "secret-value" not in repr(settings)

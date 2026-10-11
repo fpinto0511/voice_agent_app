@@ -7,6 +7,7 @@ dependencies = [
     "pyyaml>=6.0.3",
     "fastapi",
     "uvicorn",
+    "httpx>=0.28.1",
 ]
 
 [dependency-groups]
@@ -20,4 +21,7 @@ dev = [
 testpaths = ["tests"]
 addopts = "-p pytester"
 pythonpath = ["."]
-markers = ["data: needs the DuckDB file (skipped when missing; an error when REQUIRE_DATA=1)"]
+markers = [
+    "data: needs the DuckDB file (skipped when missing; an error when REQUIRE_DATA=1)",
+    "live: calls a real service; skipped unless --run-live is passed (and the service's key is set)",
+]
