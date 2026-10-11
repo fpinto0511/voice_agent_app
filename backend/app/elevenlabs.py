@@ -47,8 +47,7 @@ class SpeechClient:
             if first is None:
                 raise TtsError("ElevenLabs sent no audio")
             yield first
-            for chunk in chunks:
-                yield chunk
+            yield from chunks
         except httpx.HTTPError as error:
             raise TtsError(f"The audio stream broke: {type(error).__name__}") from None
         finally:

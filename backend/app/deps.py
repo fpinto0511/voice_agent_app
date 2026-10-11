@@ -12,6 +12,7 @@ from app.agent.provider import LLMProvider
 from app.catalog import get_catalog
 from app.db import new_cursor
 from app.limits import Limiter
+from app.speaker import Speaker
 
 
 def get_db(request: Request) -> duckdb.DuckDBPyConnection:
@@ -32,6 +33,10 @@ def get_llm(request: Request) -> LLMProvider:
 
 def get_limiter(request: Request) -> Limiter:
     return request.app.state.limiter  # one per app, built in create_app
+
+
+def get_speaker(request: Request) -> Speaker:
+    return request.app.state.speaker  # one per app: it holds the audio cache and the budget
 
 
 @cache

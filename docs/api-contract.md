@@ -97,4 +97,5 @@ data: {"stage": "running_query", "step": 2}
 ## Other additions from the streaming interview
 
 - `POST /api/speak` also returns `invalid_input` (422) for text over 400 characters, and `tts_unavailable` when the daily character budget is exhausted (FR-ST-12, FR-ST-13). The audio is MP3 by default (config value).
+- `/speak` answers `200 audio/mpeg` once the first audio chunk has arrived, with `Server-Timing: ttfb;dur=<ms>` (time to the first byte, including any cache lookup). Any failure before that is a normal JSON error. If the stream breaks later, the audio just ends. Config: `ELEVENLABS_API_KEY`, `TTS_VOICE_ID` (placeholder default until the listening test), `TTS_MODEL`, `TTS_OUTPUT_FORMAT`, `TTS_CACHE_MAX_ENTRIES` (50), `TTS_DAILY_CHAR_BUDGET` (1500, a first guess). The budget is charged when the first byte arrives and allows a request when `used + len(text) <= budget`; the day is a UTC day. Cache and budget are per instance.
 - New error code `no_speech` (422): `/api/transcribe` found no speech, or the clip is under 100 ms (FR-ST-3).
