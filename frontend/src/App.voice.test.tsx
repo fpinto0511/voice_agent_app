@@ -221,6 +221,15 @@ describe('blocked microphone', () => {
     expect(textBox()).toHaveFocus()
   })
 
+  it('a temporary failure shows a message and leaves the mic usable', async () => {
+    micControls.getUserMedia.mockRejectedValueOnce(new DOMException('busy', 'NotReadableError'))
+    render(<App />)
+    await click(mic())
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't start the microphone, try again")
+    expect(mic()).toBeEnabled()
+    expect(screen.queryByText(REASON)).not.toBeInTheDocument()
+  })
+
   it('does the same from the start when MediaRecorder is undefined', () => {
     vi.stubGlobal('MediaRecorder', undefined)
     render(<App />)

@@ -15,9 +15,10 @@ const advance = (ms: number) => act(async () => void (await vi.advanceTimersByTi
 function setup() {
   const mic = installFakeMic()
   const onRecorded = vi.fn()
-  const hook = renderHook(() => useRecorder(onRecorded))
+  const onStartFailed = vi.fn()
+  const hook = renderHook(() => useRecorder(onRecorded, onStartFailed))
   const start = () => act(async () => void (await hook.result.current.start()))
-  return { ...mic, onRecorded, hook, start }
+  return { ...mic, onRecorded, onStartFailed, hook, start }
 }
 
 describe('useRecorder states', () => {
@@ -107,13 +108,35 @@ describe('useRecorder 15 s limit', () => {
 })
 
 describe('useRecorder blocked microphone', () => {
-  it.each(['NotAllowedError', 'NotFoundError'])('%s makes the mic blocked and returns to idle', async (name) => {
+  it.each(['NotAllowedError', 'SecurityError', 'NotFoundError'])('%s makes the mic blocked and returns to idle', async (name) => {
     const { hook, start, getUserMedia, onRecorded } = setup()
     getUserMedia.mockRejectedValue(new DOMException('no', name))
     await start()
     expect(hook.result.current.blocked).toBe(true)
     expect(hook.result.current.state).toBe('idle')
     expect(onRecorded).not.toHaveBeenCalled()
+  })
+
+  it.each(['NotReadableError', 'AbortError', 'OverconstrainedError'])(
+    '%s is a temporary failure: not blocked, reported, and the next click retries',
+    async (name) => {
+      const { hook, start, getUserMedia, onStartFailed } = setup()
+      getUserMedia.mockRejectedValueOnce(new DOMException('busy', name))
+      await start()
+      expect(hook.result.current.blocked).toBe(false)
+      expect(hook.result.current.state).toBe('idle')
+      expect(onStartFailed).toHaveBeenCalledTimes(1)
+
+      await start()
+      expect(hook.result.current.state).toBe('recording')
+    },
+  )
+
+  it('does not report a denied microphone as a temporary failure', async () => {
+    const { start, getUserMedia, onStartFailed } = setup()
+    getUserMedia.mockRejectedValue(new DOMException('no', 'NotAllowedError'))
+    await start()
+    expect(onStartFailed).not.toHaveBeenCalled()
   })
 
   it('is blocked from the start when MediaRecorder is undefined', () => {
