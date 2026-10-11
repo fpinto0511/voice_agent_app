@@ -144,6 +144,12 @@ describe('EntryCard failed and pending', () => {
     expect(status).toHaveTextContent('Thinking...')
     expect(status).toHaveAttribute('aria-live', 'polite')
   })
+
+  it('pending shows the stage label from the stream instead of "Thinking..."', () => {
+    setup({ id: 4, question: 'Q?', source: 'text', status: 'pending', open: true, statusLabel: 'Running the query...' })
+    expect(screen.getByRole('status')).toHaveTextContent('Running the query...')
+    expect(screen.queryByText('Thinking...')).not.toBeInTheDocument()
+  })
 })
 
 describe('EntryCard accessibility', () => {

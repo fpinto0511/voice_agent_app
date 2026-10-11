@@ -17,7 +17,7 @@ interface Props {
 export function EntryCard({ entry, onToggle, onRetry }: Props) {
   const bodyId = useId()
   const preview =
-    entry.status === 'answered' ? entry.result?.answer : entry.status === 'failed' ? entry.errorMessage : 'Thinking...'
+    entry.status === 'answered' ? entry.result?.answer : entry.status === 'failed' ? entry.errorMessage : entry.statusLabel ?? 'Thinking...'
 
   return (
     <section className={`card ${styles.entry}`}>
@@ -36,7 +36,7 @@ export function EntryCard({ entry, onToggle, onRetry }: Props) {
         <div id={bodyId} className={styles.body}>
           {entry.status === 'pending' && (
             <p className="muted" role="status" aria-live="polite">
-              Thinking...
+              {entry.statusLabel ?? 'Thinking...'}
             </p>
           )}
           {entry.status === 'failed' && (

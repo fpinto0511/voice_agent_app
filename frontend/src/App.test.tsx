@@ -3,14 +3,19 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { askStream } from './api/askStream'
 import * as api from './api/client'
-import type { AskResponse } from './api/types'
+import type { ResultEvent } from './api/types'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { fixtures } from './fixtures'
 
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
+vi.mock('./api/askStream')
 const mocked = vi.mocked(api)
+const mockedAsk = vi.mocked(askStream)
+
+const answered = (): ResultEvent => ({ ...fixtures.value, timings: { llm_ms: 1, sql_ms: 1, total_ms: 2 } })
 
 const PLACEHOLDER = 'Ask a new question about football data'
 const scrollIntoView = vi.fn()
@@ -18,9 +23,9 @@ let reducedMotion = false
 
 // A question the test answers by hand, so "busy" can be observed in between.
 function holdAsk() {
-  let answer!: (response: AskResponse) => void
-  mocked.ask.mockReturnValue(new Promise((resolve) => (answer = resolve)))
-  return (response: AskResponse) => act(async () => answer(response))
+  let answer!: (response: ResultEvent) => void
+  mockedAsk.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  return (response: ResultEvent) => act(async () => answer(response))
 }
 
 const textBox = () => screen.getByPlaceholderText(PLACEHOLDER)
@@ -30,7 +35,7 @@ const chips = () => EXAMPLE_QUESTIONS.map((q) => screen.getByRole('button', { na
 beforeEach(() => {
   vi.resetAllMocks()
   mocked.getHealth.mockResolvedValue()
-  mocked.ask.mockResolvedValue(fixtures.value)
+  mockedAsk.mockResolvedValue(answered())
   reducedMotion = false
   Element.prototype.scrollIntoView = scrollIntoView
   scrollIntoView.mockClear()
@@ -66,8 +71,8 @@ describe('chips', () => {
   it('ask that chip text exactly', async () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[2] }))
-    expect(mocked.ask).toHaveBeenCalledTimes(1)
-    expect(mocked.ask).toHaveBeenCalledWith(EXAMPLE_QUESTIONS[2], expect.anything())
+    expect(mockedAsk).toHaveBeenCalledTimes(1)
+    expect(mockedAsk).toHaveBeenCalledWith(EXAMPLE_QUESTIONS[2], expect.any(Function), expect.anything())
     expect(mocked.transcribe).not.toHaveBeenCalled()
   })
 })
@@ -102,11 +107,11 @@ describe('text box', () => {
   it('submits on Enter and on the Ask button, then clears', async () => {
     render(<App />)
     await userEvent.type(textBox(), 'Top scorers{Enter}')
-    expect(mocked.ask).toHaveBeenCalledWith('Top scorers', expect.anything())
+    expect(mockedAsk).toHaveBeenCalledWith('Top scorers', expect.any(Function), expect.anything())
     expect(textBox()).toHaveValue('')
     await userEvent.type(textBox(), 'Second')
     await userEvent.click(askButton())
-    expect(mocked.ask).toHaveBeenCalledWith('Second', expect.anything())
+    expect(mockedAsk).toHaveBeenCalledWith('Second', expect.any(Function), expect.anything())
   })
 
   it('does not submit empty or whitespace-only text', async () => {
@@ -115,7 +120,7 @@ describe('text box', () => {
     await userEvent.type(textBox(), '{Enter}')
     await userEvent.type(textBox(), '   {Enter}')
     expect(askButton()).toBeDisabled()
-    expect(mocked.ask).not.toHaveBeenCalled()
+    expect(mockedAsk).not.toHaveBeenCalled()
   })
 })
 
@@ -127,10 +132,31 @@ describe('while a question is running', () => {
     expect(textBox()).toBeDisabled()
     expect(askButton()).toBeDisabled()
 
-    await answer(fixtures.value)
+    await answer(answered())
     expect(textBox()).toBeEnabled()
     await userEvent.type(textBox(), 'next')
     expect(askButton()).toBeEnabled()
+  })
+})
+
+describe('entries', () => {
+  it('render as entry cards: a pending one shows its stage label, an answered one its answer', async () => {
+    let progress!: Parameters<typeof askStream>[1]
+    let finish!: (response: ResultEvent) => void
+    mockedAsk.mockImplementation((_question, onProgress) => {
+      progress = onProgress
+      return new Promise((resolve) => (finish = resolve))
+    })
+    render(<App />)
+    await userEvent.type(textBox(), 'Question{Enter}')
+    expect(screen.getByRole('status')).toHaveTextContent('Thinking...')
+
+    await act(async () => progress('running_query', 2))
+    expect(screen.getByRole('status')).toHaveTextContent('Running a query...')
+
+    await act(async () => finish(answered()))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getAllByText(fixtures.value.answer).length).toBeGreaterThan(0)
   })
 })
 
@@ -155,7 +181,7 @@ describe('scrolling to a new entry', () => {
     render(<App />)
     await userEvent.type(textBox(), 'Question{Enter}')
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    await answer(fixtures.value)
+    await answer(answered())
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
   })
 

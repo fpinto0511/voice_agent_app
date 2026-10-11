@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import styles from './App.module.css'
 import { getHealth } from './api/client'
-import { EntryPlaceholder } from './components/EntryPlaceholder'
+import { EntryCard } from './components/EntryCard'
 import { ExampleChips } from './components/ExampleChips'
 import { InputBar } from './components/InputBar'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { useAsk } from './hooks/useAsk'
 
 export default function App() {
-  const { entries, busy, submit } = useAsk()
+  const { entries, busy, submit, toggle, retry } = useAsk()
   const newest = useRef<HTMLLIElement>(null)
   const newestId = entries.at(-1)?.id
 
@@ -43,7 +43,7 @@ export default function App() {
           <ol className={styles.entries}>
             {entries.map((entry) => (
               <li key={entry.id} ref={entry.id === newestId ? newest : undefined}>
-                <EntryPlaceholder entry={entry} />
+                <EntryCard entry={entry} onToggle={toggle} onRetry={retry} />
               </li>
             ))}
           </ol>
