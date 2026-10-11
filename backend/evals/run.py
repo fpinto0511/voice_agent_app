@@ -64,7 +64,7 @@ def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDB
         trace = agent.trace
     except LLMUnavailable as failure:
         agent, error = None, str(failure)  # the adapters report the HTTP status or exception type, never the key
-        trace = failure.trace
+        trace = getattr(failure, "trace", [])  # set by the loop; absent if the error came from elsewhere
     waited_ms = (provider.waited_s - waited_before) * 1000
     steps = [asdict(step) for step in trace]
     for step, waited_s in zip(steps, provider.call_waits[calls_before:]):  # the wait is not the model's time

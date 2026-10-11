@@ -189,3 +189,25 @@ def test_a_provider_error_after_two_steps_keeps_both_steps(cursor, prompt, quest
     assert result["status"] == "error" and result["failure_reason"] == "provider_error"
     assert [s["tool"] for s in result["trace"]] == ["list_tables", "run_sql"]
     assert result["tools_used"] == ["list_tables", "run_sql"]
+
+
+@pytest.mark.data
+def test_each_steps_wait_is_taken_out_of_that_step_only(cursor, prompt, questions):
+    class Waits:
+        """Reports a 5 s wait on the second call only, as if it had been retried."""
+
+        def __init__(self, script):
+            self.llm = FakeLLM(script)
+            self.waited_s = 0.0
+            self.call_waits = []
+
+        def generate(self, messages, tools):
+            wait = 5.0 if self.llm.calls == 1 else 0.0
+            time.sleep(0.05)
+            self.waited_s += wait
+            self.call_waits.append(wait)
+            return self.llm.generate(messages, tools)
+
+    provider = Waits([sql(MERTENS), answer("Dries Mertens is 169 centimetres tall.")])
+    first, second = run_question(questions["simple-01"], provider, cursor, prompt)["trace"]
+    assert first["llm_ms"] > 20 and second["llm_ms"] == 0.0  # clamped at zero: the "wait" exceeded the real time
