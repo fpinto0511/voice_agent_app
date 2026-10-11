@@ -1,5 +1,6 @@
 """POST /api/ask as server-sent events, contract B (FR-ST-20..25, FR-ST-28, NFR-ST-2)."""
 
+import asyncio
 import json
 import threading
 import time
@@ -14,6 +15,7 @@ from fastapi.testclient import TestClient
 from app.agent.provider import LLMUnavailable
 from app.deps import get_db, get_llm
 from app.main import create_app
+from app.routes.ask import event_stream
 from tests.fakes import FakeLLM, tool_reply
 
 SQL = "SELECT name, founded FROM clubs ORDER BY founded"
@@ -78,13 +80,16 @@ def live_server(app):
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning", lifespan="off"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
+    deadline = time.monotonic() + 5
     while not server.started:
+        assert time.monotonic() < deadline, "the test server did not start"
         time.sleep(0.01)
     port = server.servers[0].sockets[0].getsockname()[1]
     try:
         yield f"http://127.0.0.1:{port}"
     finally:
         server.should_exit = True
+        server.force_exit = True  # do not wait for open connections: no thread or port may outlive the test
         thread.join(timeout=5)
 
 
@@ -112,12 +117,14 @@ def test_the_stream_is_not_buffered_by_caches_or_proxies(db):
 
 def test_the_first_event_arrives_before_the_llm_replies(db):
     llm = BlockingLLM(answered())  # blocked: the first reply cannot exist yet
-    with live_server(make_app(db, llm)) as base, open_stream(base) as response:
-        lines = response.iter_lines()
-        assert next(lines) == "event: progress"
-        assert json.loads(next(lines).removeprefix("data: ")) == {"stage": "thinking", "step": 1}
-        assert llm.calls == 0
-        llm.release.set()
+    try:
+        with live_server(make_app(db, llm)) as base, open_stream(base) as response:
+            lines = response.iter_lines()
+            assert next(lines) == "event: progress"
+            assert json.loads(next(lines).removeprefix("data: ")) == {"stage": "thinking", "step": 1}
+            assert llm.calls == 0
+    finally:
+        llm.release.set()  # never leave the worker thread waiting
 
 
 @pytest.mark.parametrize("question", ["x" * 301, "   "])
@@ -224,12 +231,23 @@ def test_one_stream_counts_as_one_ask_for_the_limits(db):
     assert sum(app.state.limiter.today.values()) == 1
 
 
-def test_after_the_client_disconnects_the_llm_is_not_called_again(db):
+def test_after_the_stream_is_closed_the_llm_is_not_called_again_and_the_ask_is_logged_as_disconnected(db, caplog):
+    """Closing the generator is what Starlette does when the client disconnects."""
     llm = BlockingLLM([tool_reply("list_tables")] * 6)
-    with live_server(make_app(db, llm)) as base:
-        with open_stream(base) as response:
-            next(response.iter_lines())  # the first progress event: the loop is now waiting for the LLM
-        time.sleep(0.3)  # the server notices the closed connection
+
+    async def disconnect_midway():
+        stream = event_stream("Q", llm, db, "", time.monotonic())
+        assert "thinking" in await anext(stream)  # the loop is now waiting inside the first LLM call
+        await stream.aclose()
         llm.release.set()  # the one in-flight call finishes; the loop must not start another
-        time.sleep(1)
-        assert llm.calls == 1
+        deadline = time.monotonic() + 5
+        while not ask_lines() and time.monotonic() < deadline:
+            await asyncio.sleep(0.01)  # the worker thread logs when it stops
+
+    def ask_lines():
+        return [json.loads(r.getMessage()) for r in caplog.records if r.name == "app.routes.ask"]
+
+    with caplog.at_level("INFO", logger="app.routes.ask"):
+        asyncio.run(disconnect_midway())
+    assert llm.calls == 1
+    assert [line["status"] for line in ask_lines()] == ["client_disconnected"]

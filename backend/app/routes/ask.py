@@ -58,6 +58,10 @@ def ask(
     return response
 
 
+class ClientDisconnected(Exception):
+    """The stream was closed before the agent finished; there is nobody to send a result to."""
+
+
 def answer_question(
     question: str,
     llm: LLMProvider,
@@ -73,6 +77,10 @@ def answer_question(
     except LLMUnavailable:
         log_ask(question, status="llm_unavailable", total_ms=round(ms_since(started)))
         raise ApiError("llm_unavailable", "The assistant is unavailable right now. Please try again.") from None
+
+    if should_stop():  # the client left: the result is a half-finished run, not a real no_answer
+        log_ask(question, status="client_disconnected", steps=result.steps, total_ms=round(ms_since(started)))
+        raise ClientDisconnected
 
     response, chart_fallback = build_response(result)
     log_ask(
@@ -128,6 +136,8 @@ async def event_stream(
                 should_stop=stop.is_set,
             )
             emit("result", {**response, "timings": timings})
+        except ClientDisconnected:
+            pass
         except ApiError as error:
             emit("error", {"code": error.code, "message": error.message})
         except Exception:

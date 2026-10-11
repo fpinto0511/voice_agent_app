@@ -48,7 +48,7 @@ Terms: **stream** = the open HTTP response of `/api/ask` that carries progress e
 | FR-ST-22 | M | `progress` events carry `{stage, step}`. Stages: `thinking`, `reading_schema`, `running_query`, `retrying_query`, `writing_answer`. The server sends stage names only, never display text. | Test with a scripted `FakeLLM`. |
 | FR-ST-23 | M | A stream ends with exactly one terminal event: `result` (the contract A payload plus `timings`) or `error` `{code, message}`. | Test. |
 | FR-ST-24 | M | Failures after the stream has opened (for example `llm_unavailable`) are sent as `error` events using the codes in `docs/api-contract.md`. | Test. |
-| FR-ST-25 | M | If the client disconnects, the loop stops: checked between steps, and an in-flight LLM call is cancelled where possible. No further LLM calls are made. | `FakeLLM` test counting calls after a disconnect. |
+| FR-ST-25 | M | If the client disconnects, the loop stops: checked before each LLM call, so at most the one call already in flight finishes and its reply is dropped (it is not cancelled). No further LLM calls are made, and the ask is logged as `client_disconnected`. | `FakeLLM` test counting calls after a disconnect. |
 | FR-ST-26 | M | If the connection drops without a terminal event, the UI shows "connection lost" and a retry button. No automatic retry, no resume. | Frontend test. |
 | FR-ST-27 | M | The frontend calls `/speak` as soon as `result` arrives, in parallel with drawing text and chart. | Frontend test. |
 | FR-ST-28 | M | One stream counts as one ask for the rate limits. | Test. |
