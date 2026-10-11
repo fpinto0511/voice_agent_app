@@ -46,6 +46,12 @@ export default function App() {
     submit(question, 'text')
   }
 
+  // Retry sends a new request, so it unlocks audio in its click too.
+  function retryQuestion(id: number) {
+    speaker.unlock()
+    retry(id)
+  }
+
   return (
     <div className={styles.page}>
       <main className={styles.column}>
@@ -68,7 +74,7 @@ export default function App() {
                 <EntryCard
                   entry={entry}
                   onToggle={toggle}
-                  onRetry={retry}
+                  onRetry={retryQuestion}
                   audio={speaker.audio[entry.id]}
                   onReplay={speaker.replay}
                 />
