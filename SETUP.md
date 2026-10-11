@@ -207,7 +207,11 @@ gcloud run services update voice-agent-dev --region europe-west1 --update-env-va
 
 The `^@^` prefix changes the list separator, because the dev value contains a comma. Verified with a preflight request: an allowed origin gets `access-control-allow-origin`; any other origin gets a 400 with no such header.
 
-## 5. Status
+## 5. Release checklist
+
+Before the link is shared, run the deployment items in FR-DP-52 (`docs/deployment/functional.md`) and the frontend manual pass in [docs/frontend/release-checklist.md](docs/frontend/release-checklist.md): keyboard, NVDA and VoiceOver, 360 and 1280 px, reduced motion, real microphone and audio on each browser, colour-blind check, fonts. Write the date, browsers and devices in the release PR.
+
+## 6. Status
 
 - Done: APIs enabled, billing, spend cap, Artifact Registry repo, WIF and deployer roles, GitHub variables.
 - Cloud Run min/max instances (0 / 3) are passed at deploy time, since the service doesn't exist yet.

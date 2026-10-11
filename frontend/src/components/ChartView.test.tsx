@@ -3,25 +3,10 @@ import { axe } from 'jest-axe'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { AskResponse } from '../api/types'
 import { fixtures } from '../fixtures'
+import { installFakeResizeObserver } from '../test-utils/resizeObserver'
 import { ChartView } from './ChartView'
 
-// Recharts draws nothing until its container reports a size through ResizeObserver, which jsdom lacks.
-// This stand-in reports 600 x 280 as soon as it is asked to observe.
-beforeAll(() => {
-  window.ResizeObserver = class {
-    callback: ResizeObserverCallback
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback
-    }
-    observe(target: Element) {
-      const size = { inlineSize: 600, blockSize: 280 }
-      const entry = { target, contentRect: { width: 600, height: 280 }, borderBoxSize: [size], contentBoxSize: [size] }
-      this.callback([entry as unknown as ResizeObserverEntry], this)
-    }
-    unobserve() {}
-    disconnect() {}
-  }
-})
+beforeAll(installFakeResizeObserver)
 
 const renderChart = (result: AskResponse) => render(<ChartView result={result} />)
 const withRows = (result: AskResponse, rows: AskResponse['rows']): AskResponse => ({ ...result, rows })

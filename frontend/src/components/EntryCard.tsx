@@ -38,18 +38,16 @@ export function EntryCard({ entry, onToggle, onRetry, audio, onReplay }: Props) 
       </button>
       {entry.open && (
         <div id={bodyId} className={styles.body}>
-          {entry.status === 'pending' && (
-            <p className="muted" role="status" aria-live="polite">
-              {entry.statusLabel ?? 'Thinking...'}
-            </p>
-          )}
+          {/* One live region from pending to answered or failed, so a screen reader announces the change (NFR-FE-11). */}
+          <div role="status" aria-live="polite">
+            {entry.status === 'pending' && <p className="muted">{entry.statusLabel ?? 'Thinking...'}</p>}
+            {entry.status === 'failed' && <p>{entry.errorMessage}</p>}
+            {entry.status === 'answered' && entry.result && <p className={`serif ${styles.answer}`}>{entry.result.answer}</p>}
+          </div>
           {entry.status === 'failed' && (
-            <>
-              <p>{entry.errorMessage}</p>
-              <button type="button" className="btn" onClick={() => onRetry(entry.id)}>
-                Retry
-              </button>
-            </>
+            <button type="button" className="btn" onClick={() => onRetry(entry.id)}>
+              Retry
+            </button>
           )}
           {entry.status === 'answered' && entry.result && (
             <AnsweredBody
@@ -89,7 +87,6 @@ function AnsweredBody({ result, audio, onReplay, timings }: BodyProps) {
 
   return (
     <>
-      <p className={`serif ${styles.answer}`}>{result.answer}</p>
       {onReplay && (
         <div className={styles.voice}>
           <button type="button" className="btn btn-secondary" disabled={audio?.state === 'loading'} onClick={onReplay}>

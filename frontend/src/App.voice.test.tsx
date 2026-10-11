@@ -1,5 +1,5 @@
 // The voice path of the page: mic button states, auto-ask after transcription, inline errors.
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -22,6 +22,8 @@ const mockedAsk = vi.mocked(askStream)
 const QUESTION = 'Who scored the most goals in 2023?'
 const textBox = () => screen.getByPlaceholderText('Ask a new question about football data')
 const mic = () => screen.getByRole('button', { name: /Start recording|Stop recording|Transcribing/ })
+// The line above the bar; answered entries have their own status region.
+const barStatus = () => within(textBox().closest('form')!).getByRole('status')
 const askButton = () => screen.getByRole('button', { name: 'Ask' })
 
 /** A transcription the test answers by hand, so "Transcribing" can be observed. */
@@ -65,21 +67,21 @@ describe('mic button and status line', () => {
     const transcription = holdTranscribe()
     render(<App />)
     expect(mic()).toHaveAccessibleName('Start recording')
-    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(barStatus()).toBeEmptyDOMElement()
 
     await click(mic())
     expect(mic()).toHaveAccessibleName('Stop recording')
     expect(mic()).toHaveTextContent('15')
-    expect(screen.getByRole('status')).toHaveTextContent('Listening...')
+    expect(barStatus()).toHaveTextContent('Listening...')
 
     await click(mic())
     expect(mic()).toHaveAccessibleName('Transcribing')
     expect(mic()).toBeDisabled()
-    expect(screen.getByRole('status')).toHaveTextContent('Transcribing...')
+    expect(barStatus()).toHaveTextContent('Transcribing...')
 
     await transcription.finish(QUESTION)
     expect(mic()).toHaveAccessibleName('Start recording')
-    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(barStatus()).toBeEmptyDOMElement()
   })
 
   it('uploads the recorded clip to transcribe', async () => {
