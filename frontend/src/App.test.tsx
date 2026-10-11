@@ -132,17 +132,30 @@ describe('text box', () => {
 })
 
 describe('while a question is running', () => {
-  it('disables the text box, Ask and every chip, then enables them again', async () => {
+  it('makes the text box read-only, disables Ask, then frees them again', async () => {
     const answer = holdAsk()
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }))
-    expect(textBox()).toBeDisabled()
+    expect(textBox()).toHaveAttribute('readonly')
     expect(askButton()).toBeDisabled()
 
     await answer(answered())
-    expect(textBox()).toBeEnabled()
+    expect(textBox()).not.toHaveAttribute('readonly')
     await userEvent.type(textBox(), 'next')
     expect(askButton()).toBeEnabled()
+  })
+})
+
+describe('focus while a question is running', () => {
+  it('keeps focus in the text box after Enter, and the locked box cannot be typed into or submitted', async () => {
+    mockedAsk.mockReturnValue(new Promise(() => {})) // never answers
+    render(<App />)
+    await userEvent.type(textBox(), 'First{Enter}')
+    expect(textBox()).toHaveFocus()
+
+    await userEvent.type(textBox(), 'Second{Enter}')
+    expect(textBox()).toHaveValue('')
+    expect(mockedAsk).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -43,6 +43,7 @@ export default function App() {
   // Audio must be unlocked inside the user's click or key press, before anything is awaited (FR-FE-40).
   function ask(question: string) {
     speaker.unlock()
+    voiceInput.clearError()
     submit(question, 'text')
   }
 

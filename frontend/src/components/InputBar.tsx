@@ -18,9 +18,11 @@ export function InputBar({ busy, voice, onSubmit }: Props) {
   const [text, setText] = useState('')
   const field = useRef<HTMLInputElement>(null)
   const question = text.trim()
-  // Typing is off while a question runs and while the mic is in use.
+  // Typing is off while a question runs and while the mic is in use. The box is read-only, not
+  // disabled: a disabled box drops keyboard focus to <body>.
   const locked = busy || voice.state !== 'idle'
-  const micDisabled = busy || voice.blocked || voice.state === 'requesting' || voice.state === 'transcribing'
+  // The mic keeps focus while it is only busy (aria-disabled); only a blocked mic is truly disabled.
+  const micBusy = busy || voice.state === 'requesting' || voice.state === 'transcribing'
 
   // The one allowed focus move (NFR-FE-11): a blocked mic sends the user to the text box.
   useEffect(() => {
@@ -53,7 +55,8 @@ export function InputBar({ busy, voice, onSubmit }: Props) {
         <MicButton
           state={voice.state}
           secondsLeft={voice.secondsLeft}
-          disabled={micDisabled}
+          disabled={voice.blocked}
+          busy={micBusy}
           describedBy={voice.blocked ? 'mic-blocked' : undefined}
           onClick={voice.toggle}
         />
@@ -65,8 +68,12 @@ export function InputBar({ busy, voice, onSubmit }: Props) {
           placeholder="Ask a new question about football data"
           maxLength={MAX_QUESTION_LENGTH}
           value={text}
-          disabled={locked}
-          onChange={(event) => setText(event.target.value)}
+          readOnly={locked}
+          aria-disabled={locked || undefined}
+          onChange={(event) => {
+            voice.clearError()
+            setText(event.target.value)
+          }}
         />
         <button type="submit" className="btn" disabled={!question || locked}>
           Ask
