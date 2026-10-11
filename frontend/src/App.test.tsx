@@ -89,8 +89,11 @@ describe('text box', () => {
 
   it('accepts 300 characters and not the 301st', async () => {
     render(<App />)
-    await userEvent.type(textBox(), 'a'.repeat(301))
-    expect(textBox()).toHaveValue('a'.repeat(300))
+    // Pasting the first 299 keeps this fast; the last two are typed, and the second is the 301st.
+    await userEvent.click(textBox())
+    await userEvent.paste('a'.repeat(299))
+    await userEvent.keyboard('bc')
+    expect(textBox()).toHaveValue('a'.repeat(299) + 'b')
   })
 
   it('keeps 300 characters of a 400-character paste', async () => {
