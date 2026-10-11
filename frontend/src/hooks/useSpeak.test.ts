@@ -150,7 +150,8 @@ describe('useSpeak whole-clip fallback', () => {
     const { result } = setup()
     await act(() => result.current.speak(1, 'Hi', undefined))
     expect(FakeAudio.last.src).toMatch(/^blob:fake-/)
-    expect(createObjectURL.mock.calls.some(([arg]) => arg instanceof Blob)).toBe(true)
+    // Not `instanceof Blob`: the response's Blob and jsdom's Blob are different classes on Node 22.
+    expect(createObjectURL.mock.calls.some(([arg]) => String(arg) === '[object Blob]')).toBe(true)
     expect(FakeAudio.last.play).toHaveBeenCalled()
     expect(result.current.audio[1].state).not.toBe('unavailable')
   }
