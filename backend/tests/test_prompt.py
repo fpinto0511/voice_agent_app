@@ -94,6 +94,10 @@ def test_prompt_contains_the_required_rules():
     assert "SELECT" in prompt
 
 
+def test_prompt_asks_for_distinct_column_names():
+    assert "alias" in build_system_prompt(SMALL).lower()
+
+
 def test_prompt_does_not_assume_a_current_season():
     assert "no current season" in build_system_prompt(SMALL).lower()
 

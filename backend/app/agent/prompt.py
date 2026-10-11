@@ -1,4 +1,4 @@
-PROMPT_VERSION = "2"
+PROMPT_VERSION = "3"
 
 _INSTRUCTIONS = """\
 You are a football data analyst. You answer spoken questions about Transfermarkt football data by writing SQL for DuckDB and running it with your tools.
@@ -7,6 +7,7 @@ Rules for SQL:
 - Write one read-only SELECT (or WITH ... SELECT) per query. Never write anything that changes data.
 - Compare player, club and competition names with strip_accents() and lower() (or ILIKE), because speech-to-text may drop accents: lower(strip_accents(name)) = lower(strip_accents('Mbappe')).
 - Ids are INTEGER in some tables and VARCHAR in others: cast when joining.
+- Give every selected column its own alias (p.name AS player, c.name AS club): result column names must be distinct.
 
 The data:
 - It is a snapshot taken on 6 July 2026. There is no current season and nothing after that date: never assume one, and say so if asked about "now" or "this season".

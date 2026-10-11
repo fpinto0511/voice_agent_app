@@ -5,6 +5,7 @@ access off, config locked; see db.open_database). Either one alone would stop a 
 """
 
 import json
+import math
 import threading
 import time
 from collections.abc import Container
@@ -70,6 +71,25 @@ def _base_tables(node) -> list[str]:
     return []
 
 
+def distinct_names(names: list[str]) -> list[str]:
+    """Number repeated column names (name, name_2, name_3) so a row can be keyed by column without losing a value."""
+    taken: set[str] = set()
+    result = []
+    for name in names:
+        candidate, number = name, 1
+        while candidate in taken:  # also skips a name_2 the query already chose itself
+            number += 1
+            candidate = f"{name}_{number}"
+        taken.add(candidate)
+        result.append(candidate)
+    return result
+
+
+def _finite(value):
+    """NaN and infinity have no JSON form, so they become null for the model, the chart check and the API alike."""
+    return None if isinstance(value, float) and not math.isfinite(value) else value
+
+
 def run_query(
     cursor: duckdb.DuckDBPyConnection,
     sql: str,
@@ -82,7 +102,7 @@ def run_query(
     try:
         _check_single_select(cursor, sql)
         cursor.execute(sql)
-        columns = [column[0] for column in cursor.description]
+        columns = distinct_names([column[0] for column in cursor.description])
         column_types = [str(column[1]) for column in cursor.description]
         rows = cursor.fetchmany(max_rows + 1)  # one extra row tells us whether we cut anything
     except duckdb.InterruptException:
@@ -94,7 +114,7 @@ def run_query(
     return QueryResult(
         columns=columns,
         column_types=column_types,
-        rows=rows[:max_rows],
+        rows=[tuple(map(_finite, row)) for row in rows[:max_rows]],
         truncated=len(rows) > max_rows,
         elapsed_ms=int((time.monotonic() - started) * 1000),
     )

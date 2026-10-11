@@ -257,3 +257,26 @@ def test_a_query_over_a_data_table_reads_a_table(cursor, sql):
 def test_a_query_that_reads_no_data_table_is_recognised(cursor, sql):
     assert not reads_a_table(cursor, sql, TABLES)
 
+
+@pytest.mark.parametrize(
+    ("sql", "columns"),
+    [
+        ("SELECT 1 AS name, 2 AS name", ["name", "name_2"]),
+        ("SELECT 1 AS name, 2 AS name, 3 AS name", ["name", "name_2", "name_3"]),
+        ("SELECT 1 AS name, 2 AS name_2, 3 AS name", ["name", "name_2", "name_3"]),  # name_2 is already taken
+        ("SELECT 1 AS a, 2 AS b", ["a", "b"]),
+    ],
+)
+def test_duplicate_column_names_are_numbered_so_every_column_has_its_own_name(cursor, sql, columns):
+    assert run_query(cursor, sql).columns == columns
+
+
+def test_a_join_that_selects_two_name_columns_keeps_both_values(cursor):
+    result = run_query(cursor, "SELECT a.name, b.name FROM clubs a JOIN clubs b ON a.founded < b.founded")
+    assert (result.columns, result.rows) == (["name", "name_2"], [("Ajax", "Benfica")])
+
+
+def test_non_finite_floats_become_none_and_other_values_are_untouched(cursor):
+    sql = "SELECT 'nan'::DOUBLE AS a, 'inf'::DOUBLE AS b, '-inf'::DOUBLE AS c, 1.5::DOUBLE AS d, 7 AS e, 'x' AS f"
+    assert run_query(cursor, sql).rows == [(None, None, None, 1.5, 7, "x")]
+
