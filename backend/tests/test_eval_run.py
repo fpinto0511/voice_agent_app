@@ -125,7 +125,8 @@ def test_a_provider_error_is_recorded_not_raised(cursor, prompt, questions):
 
     result = run_question(questions["simple-01"], Down(), cursor, prompt)
     assert result["status"] == "error" and result["failure_reason"] == "provider_error"
-    assert result["error"] == "Gemini returned HTTP 400"  # the adapter's message carries the status, never the key
+    assert result["error"] == "Gemini returned HTTP 400"
+    assert result["tools_used"] == []  # nothing was recorded before the provider failed  # the adapter's message carries the status, never the key
 
 
 @pytest.mark.data
