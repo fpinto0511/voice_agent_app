@@ -6,14 +6,15 @@ import time
 from typing import Annotated
 
 import duckdb
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
 from app.agent.loop import AgentResult, ms_since, run_agent
 from app.agent.provider import LLMProvider, LLMUnavailable
 from app.charts import TABLE, validate_chart_spec
-from app.deps import get_cursor, get_llm, get_system_prompt
+from app.deps import get_cursor, get_limiter, get_llm, get_system_prompt
 from app.errors import ApiError
+from app.limits import Limiter, client_ip
 from app.settings import get_settings
 
 MAX_QUESTION_CHARS = 300  # FR-BE-52
@@ -29,13 +30,16 @@ class AskRequest(BaseModel):
 @router.post("/ask")
 def ask(
     body: AskRequest,
+    request: Request,
     cursor: Annotated[duckdb.DuckDBPyConnection, Depends(get_cursor)],
     llm: Annotated[LLMProvider, Depends(get_llm)],
     system_prompt: Annotated[str, Depends(get_system_prompt)],
+    limiter: Annotated[Limiter, Depends(get_limiter)],
 ) -> dict:
     question = body.question.strip()
     if not 1 <= len(question) <= MAX_QUESTION_CHARS:  # before any upstream call
         raise ApiError("invalid_input", f"The question must be 1 to {MAX_QUESTION_CHARS} characters.")
+    limiter.hit("ask", client_ip(request))  # after validation, so a typo burns no quota (FR-ST-21)
 
     started = time.monotonic()
     try:

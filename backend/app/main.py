@@ -7,6 +7,7 @@ from app.agent.providers.factory import get_provider
 from app.db import open_database
 from app.deps import get_system_prompt
 from app.errors import add_error_handlers
+from app.limits import build_limiter
 from app.logs import stdout_logging
 from app.routes.ask import router as ask_router
 from app.settings import get_settings
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan)
+    app.state.limiter = build_limiter(get_settings())  # just counters in memory, so no startup hook is needed
     add_error_handlers(app)
     app.add_middleware(
         CORSMiddleware,

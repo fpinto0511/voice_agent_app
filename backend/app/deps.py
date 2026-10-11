@@ -11,6 +11,7 @@ from app.agent.prompt import build_system_prompt
 from app.agent.provider import LLMProvider
 from app.catalog import get_catalog
 from app.db import new_cursor
+from app.limits import Limiter
 
 
 def get_db(request: Request) -> duckdb.DuckDBPyConnection:
@@ -27,6 +28,10 @@ def get_cursor(db: Annotated[duckdb.DuckDBPyConnection, Depends(get_db)]) -> Ite
 
 def get_llm(request: Request) -> LLMProvider:
     return request.app.state.llm  # built once at startup by the provider factory
+
+
+def get_limiter(request: Request) -> Limiter:
+    return request.app.state.limiter  # one per app, built in create_app
 
 
 @cache

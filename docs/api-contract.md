@@ -49,7 +49,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 | Code | HTTP | Meaning |
 |---|---|---|
 | `invalid_input` | 422 / 413 | Empty or over-long question, audio too long |
-| `rate_limited` | 429 | Per-IP limit hit |
+| `rate_limited` | 429 | Per-IP limit hit (per minute or per day) |
 | `daily_cap_reached` | 503 | Global daily cap hit; message is user-friendly |
 | `llm_unavailable` | 502 | LLM call failed or timed out |
 | `no_speech` | 422 | No speech found in the audio, or clip under 100 ms |
@@ -58,6 +58,8 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 | `invalid_signature` | 403 | `/speak` text and signature do not match, or the signature is missing while signing is on (FR-ST-16) |
 
 HTTP statuses are confirmed and implemented in `backend/app/errors.py`. Oversize audio is `invalid_input` with 413; every other `invalid_input` is 422. A request body that fails validation also returns `invalid_input` 422.
+
+**Limits** (FR-BE-50, FR-BE-51, FR-BE-54; `backend/app/limits.py`). `rate_limited` and `daily_cap_reached` both carry a `Retry-After` header in whole seconds: until the oldest request leaves the minute window, or until 00:00 UTC for a day limit or the global cap. The day is a UTC calendar day. The order of checks is request validation (422), then the per-IP minute and day limits (429), then the global cap (503), and a refused request uses up no quota. The caller is the last entry of `X-Forwarded-For` (Google's front end appends the address it saw; earlier entries can be forged), or the socket address when the header is absent. `/health` and CORS preflight requests are not counted. Counters are in memory, so each instance counts on its own. Browsers can't read `Retry-After` across origins unless CORS exposes it; the frontend uses its own message for `rate_limited` (FR-FE-50).
 
 ## Contract B: `/api/ask` as a stream (after A works)
 

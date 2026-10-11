@@ -15,6 +15,16 @@ class Settings:
     LLM_TEMPERATURE: float
     LLM_TIMEOUT_SECONDS: float
     LOG_QUESTIONS: bool  # off by default: questions are user text, logged only while debugging (NFR-BE-11)
+    # Rate limits (FR-BE-50, FR-BE-51, FR-BE-54), in memory and so per instance. The defaults are production's;
+    # dev sets lower values (FR-DP-33). /speak has no global cap: the TTS character budget guards it.
+    ASK_PER_MINUTE: int
+    ASK_PER_DAY: int
+    ASK_GLOBAL_PER_DAY: int
+    TRANSCRIBE_PER_MINUTE: int
+    TRANSCRIBE_PER_DAY: int
+    TRANSCRIBE_GLOBAL_PER_DAY: int
+    SPEAK_PER_MINUTE: int
+    SPEAK_PER_DAY: int
     GEMINI_API_KEY: str = field(repr=False)  # repr=False: a logged Settings must not show the key
 
 
@@ -33,5 +43,13 @@ def get_settings() -> Settings:
         LLM_TEMPERATURE=float(os.environ.get("LLM_TEMPERATURE", "0")),
         LLM_TIMEOUT_SECONDS=float(os.environ.get("LLM_TIMEOUT_SECONDS", "8")),
         LOG_QUESTIONS=os.environ.get("LOG_QUESTIONS") == "1",
+        ASK_PER_MINUTE=int(os.environ.get("ASK_PER_MINUTE", "10")),
+        ASK_PER_DAY=int(os.environ.get("ASK_PER_DAY", "60")),
+        ASK_GLOBAL_PER_DAY=int(os.environ.get("ASK_GLOBAL_PER_DAY", "500")),
+        TRANSCRIBE_PER_MINUTE=int(os.environ.get("TRANSCRIBE_PER_MINUTE", "10")),
+        TRANSCRIBE_PER_DAY=int(os.environ.get("TRANSCRIBE_PER_DAY", "60")),
+        TRANSCRIBE_GLOBAL_PER_DAY=int(os.environ.get("TRANSCRIBE_GLOBAL_PER_DAY", "500")),
+        SPEAK_PER_MINUTE=int(os.environ.get("SPEAK_PER_MINUTE", "20")),
+        SPEAK_PER_DAY=int(os.environ.get("SPEAK_PER_DAY", "120")),
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
     )
