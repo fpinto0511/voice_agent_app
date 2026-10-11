@@ -60,7 +60,7 @@ def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDB
     waited_before, calls_before = provider.waited_s, len(provider.call_waits)
     error = None
     try:
-        agent = run_agent(entry["question"], provider, cursor, system_prompt)
+        agent = run_agent(entry["question"], provider, cursor, system_prompt, max_seconds=None)  # throttle waits are not latency
         trace = agent.trace
     except LLMUnavailable as failure:
         agent, error = None, str(failure)  # the adapters report the HTTP status or exception type, never the key

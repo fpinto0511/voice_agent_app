@@ -1,5 +1,6 @@
 from datetime import date
 
+from app.agent.loop import MAX_STEPS
 from evals.scorer import (
     Record,
     answer_text_check,
@@ -237,7 +238,7 @@ def test_failure_reason_sql_error_loop():
 
 
 def test_failure_reason_step_limit():
-    assert failure_reason(record(status="no_answer", failed_sql=1, steps=6)) == "step_limit"
+    assert failure_reason(record(status="no_answer", failed_sql=1, steps=MAX_STEPS)) == "step_limit"
 
 
 def test_failure_reason_number_check_blocked():

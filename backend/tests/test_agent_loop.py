@@ -4,7 +4,13 @@ import duckdb
 import pytest
 
 from app.agent import loop
-from app.agent.loop import MAX_FAILED_SQL, MAX_STEPS, NO_ANSWER_MESSAGE, run_agent
+from app.agent.loop import (
+    MAX_FAILED_SQL,
+    MAX_SECONDS,
+    MAX_STEPS,
+    NO_ANSWER_MESSAGE,
+    run_agent,
+)
 from app.agent.provider import LLMReply, ToolCall
 from app.db import new_cursor, open_database
 from tests.fakes import FakeLLM, text_reply, tool_reply
@@ -49,7 +55,7 @@ def tool_messages(llm, call_index):
 
 
 def test_defaults_are_the_documented_limits():
-    assert (MAX_STEPS, MAX_FAILED_SQL) == (6, 3)
+    assert (MAX_STEPS, MAX_FAILED_SQL, MAX_SECONDS) == (10, 3, 30)
 
 
 def test_happy_path_uses_all_tools_and_returns_sql_and_rows_of_the_query(cursor):
@@ -103,20 +109,33 @@ def test_tool_results_reach_the_llm_on_the_next_call(cursor):
     assert "clubs" in message["content"] or "players" in message["content"]
 
 
-def test_never_finishing_returns_no_answer_after_exactly_six_steps(cursor):
-    llm = FakeLLM([tool_reply("list_tables")] * 10)
+def test_never_finishing_returns_no_answer_after_exactly_ten_steps(cursor):
+    llm = FakeLLM([tool_reply("list_tables")] * 15)
     result = run_agent("q", llm, cursor)
     assert result.status == "no_answer"
     assert result.answer == NO_ANSWER_MESSAGE
     assert result.sql is None and result.rows == []
-    assert llm.calls == 6 and result.steps == 6
+    assert llm.calls == 10 and result.steps == 10
 
 
-def test_finishing_on_step_six_still_works(cursor):
-    llm = FakeLLM([good_query()] + [tool_reply("list_tables")] * 4 + [finish()])
+def test_finishing_on_step_ten_still_works(cursor):
+    llm = FakeLLM([good_query()] + [tool_reply("list_tables")] * 8 + [finish()])
     result = run_agent("q", llm, cursor)
     assert result.status == "answered"
-    assert result.steps == 6
+    assert result.steps == 10
+
+
+def test_a_run_past_the_time_limit_starts_no_new_step(cursor):
+    llm = SlowLLM([tool_reply("list_tables")] * 10)
+    result = run_agent("q", llm, cursor, max_seconds=0.12)
+    assert result.status == "no_answer" and result.answer == NO_ANSWER_MESSAGE
+    assert result.sql is None and result.rows == []
+    assert 1 <= llm.calls <= 3 and result.steps == llm.calls  # a slow machine may stretch a sleep: fewer calls, never more
+
+
+def test_no_time_limit_lets_the_step_limit_decide(cursor):
+    llm = SlowLLM([tool_reply("list_tables")] * 3 + [good_query(), finish()])
+    assert run_agent("q", llm, cursor, max_seconds=None).status == "answered"
 
 
 def test_a_lower_step_limit_shifts_the_boundary(cursor):
@@ -414,7 +433,7 @@ def test_no_literal_refusal_counts_zero(cursor):
 
 
 def test_a_model_that_keeps_answering_from_a_literal_ends_with_no_answer(cursor):
-    llm = FakeLLM([tool_reply("run_sql", query=LITERAL_SQL)] + [answer_with(DRAW_ANSWER)] * 5)
+    llm = FakeLLM([tool_reply("run_sql", query=LITERAL_SQL)] + [answer_with(DRAW_ANSWER)] * 9)
     result = run_agent("What percentage of games ended in a draw?", llm, cursor)
     assert result.status == "no_answer"
     assert result.answer == NO_ANSWER_MESSAGE

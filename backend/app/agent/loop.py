@@ -17,7 +17,8 @@ from app.sandbox import MAX_ROWS, QueryResult, SandboxError, reads_a_table, run_
 
 logger = logging.getLogger(__name__)
 
-MAX_STEPS = 6  # LLM calls per question
+MAX_STEPS = 10  # LLM calls per question
+MAX_SECONDS = 30  # no new step after this; a step already running may finish (browser gives up at 60 s)
 MAX_FAILED_SQL = 3
 TRACE_RESULT_CHARS = 2000  # a longer tool result is clipped in the trace; `result_chars` keeps the original length
 NO_ANSWER_MESSAGE = "Sorry, I could not work out an answer to that. Try asking it in a different way."
@@ -119,19 +120,22 @@ def run_agent(
     cursor: duckdb.DuckDBPyConnection,
     system_prompt: str = "",
     max_steps: int = MAX_STEPS,
+    max_seconds: float | None = MAX_SECONDS,
     max_failed_sql: int = MAX_FAILED_SQL,
     max_rows: int = MAX_ROWS,
     on_progress: Callable[[str, int], None] = lambda stage, step: None,
     should_stop: Callable[[], bool] = lambda: False,
 ) -> AgentResult:
     """`on_progress(stage, step)` tells a streaming caller what the loop is doing (FR-ST-22);
-    `should_stop()` is checked before each LLM call, so a closed connection ends the loop (FR-ST-24)."""
+    `should_stop()` is checked before each LLM call, so a closed connection ends the loop (FR-ST-24).
+    After `max_seconds` no new step starts; `None` means no time limit (eval runs, where throttle waits are not latency)."""
     messages = [{"role": "system", "content": system_prompt}] if system_prompt else []
     messages.append({"role": "user", "content": question})
     result = AgentResult(status="no_answer", answer=NO_ANSWER_MESSAGE)
     last_success: tuple[str, QueryResult] | None = None  # FR-BE-18: sql and rows come only from here
+    run_started = time.monotonic()
 
-    while result.steps < max_steps and not should_stop():
+    while result.steps < max_steps and not should_stop() and (max_seconds is None or time.monotonic() - run_started < max_seconds):
         on_progress("thinking", result.steps + 1)
         started = time.monotonic()
         try:
