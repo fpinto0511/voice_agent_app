@@ -11,12 +11,13 @@ const NAMES: Record<VoiceState, string> = {
 interface Props {
   state: VoiceState
   secondsLeft: number
-  disabled: boolean
+  disabled: boolean // truly unusable (blocked microphone)
+  busy: boolean // temporarily unavailable, but keeps keyboard focus
   describedBy?: string
   onClick: () => void
 }
 
-export function MicButton({ state, secondsLeft, disabled, describedBy, onClick }: Props) {
+export function MicButton({ state, secondsLeft, disabled, busy, describedBy, onClick }: Props) {
   const recording = state === 'recording'
   return (
     <button
@@ -25,7 +26,8 @@ export function MicButton({ state, secondsLeft, disabled, describedBy, onClick }
       aria-label={NAMES[state]}
       aria-describedby={describedBy}
       disabled={disabled}
-      onClick={onClick}
+      aria-disabled={busy || undefined}
+      onClick={busy ? undefined : onClick}
     >
       {recording ? (
         <span>{secondsLeft}</span>

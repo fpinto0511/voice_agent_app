@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtures } from '../fixtures'
+import { formatTimings } from '../timings'
 import { entriesReducer, type Entry } from './entriesReducer'
 
 const start = (id: number, question = `q${id}`) => ({ type: 'start' as const, id, question, source: 'text' as const })
@@ -80,12 +81,21 @@ describe('entriesReducer', () => {
     expect(retried[0].statusLabel).toBeUndefined()
   })
 
-  it('start keeps when the question began and how long hearing it took; retry restarts the clock', () => {
+  it('start keeps when the question began and how long hearing it took; retry restarts the clock and drops the old hearing time', () => {
     const started = entriesReducer([], { ...start(1), source: 'voice', startedAt: 100, heardMs: 900 })
     expect(started[0]).toMatchObject({ startedAt: 100, heardMs: 900 })
     const failed = entriesReducer(started, { type: 'failed', id: 1, errorMessage: 'x' })
     const retried = entriesReducer(failed, { type: 'retry', id: 1, startedAt: 5000 })
-    expect(retried[0]).toMatchObject({ startedAt: 5000, heardMs: 900 })
+    expect(retried[0].startedAt).toBe(5000)
+    expect(retried[0].heardMs).toBeUndefined()
+  })
+
+  it('the timings line of a retried voice entry has no Heard part (the retry did not transcribe)', () => {
+    const started = entriesReducer([], { ...start(1), source: 'voice', startedAt: 100, heardMs: 900 })
+    const failed = entriesReducer(started, { type: 'failed', id: 1, errorMessage: 'x' })
+    const retried = entriesReducer(failed, { type: 'retry', id: 1, startedAt: 5000 })
+    const answered = entriesReducer(retried, { type: 'answered', id: 1, result: fixtures.bar, totalMs: 1200 })
+    expect(formatTimings({ heardMs: answered[0].heardMs, answeredMs: answered[0].totalMs })).toBe('Answered in 1.2 s')
   })
 
   it('actions for an id that is no longer in the list change nothing', () => {

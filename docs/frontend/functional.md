@@ -28,8 +28,8 @@ Terms: **entry** = one question and its answer, shown as one item in the accordi
 | FR-FE-2 | M | Clicking an example chip asks that question on the text path. The chips come from one config file and are copied from the eval set, so each is known to work. | Test: click calls `/ask` with the chip text and never `/transcribe`. |
 | FR-FE-3 | M | The mic button is a toggle: click to start recording, click to stop. States: idle, asking for permission, recording (with the 15 s countdown, FR-ST-1), transcribing. | Test per state. |
 | FR-FE-4 | M | The text box submits on Enter or the Ask button, accepts at most 300 characters (a counter appears near the limit), and cannot submit empty text. | Test. |
-| FR-FE-5 | M | While a question is in progress (recording, transcribing or waiting for `/ask`), the mic, text box and chips are disabled. One question at a time. | Test. |
-| FR-FE-6 | M | If the mic is blocked, missing, or `MediaRecorder` is unsupported, the mic button is disabled with a short reason ("Microphone blocked: type your question instead") and the text box takes focus. | Test with the permission denied. |
+| FR-FE-5 | M | While a question is in progress (recording, transcribing or waiting for `/ask`), the mic, text box and chips are disabled. One question at a time. The text box, the mic and the Ask button are made read-only / `aria-disabled` rather than `disabled`, so keyboard focus stays where it was (the chips are removed from the screen once the first question starts, so they stay `disabled`). | Test. |
+| FR-FE-6 | M | If the mic is blocked, missing, or `MediaRecorder` is unsupported, the mic button is disabled with a short reason ("Microphone blocked: type your question instead") and the text box takes focus. Only `NotAllowedError`, `SecurityError` and `NotFoundError` block; other start failures show "Couldn't start the microphone, try again" and the next click retries. | Test with the permission denied. |
 | FR-FE-7 | M | After transcription the app shows "You asked: ..." with the text and calls `/ask` at once. It never calls `/ask` with empty text (FR-ST-3). | Test. |
 | FR-FE-8 | M | `no_speech` and `stt_unavailable` happen before any question exists, so they show as an inline message under the input ("I didn't catch that, try again" / "I couldn't process the audio, try typing"), not as an entry. | Test per code. |
 
@@ -70,6 +70,7 @@ Terms: **entry** = one question and its answer, shown as one item in the accordi
 | FR-FE-41 | M | `/speak` is called as soon as `result` arrives, in parallel with drawing the text and chart (FR-ST-27). It sends `{text, signature}`, using the `signature` from `result` when there is one; the entry keeps it for replays (FR-FE-42). Playback and fallback follow FR-ST-11. | Test: `/speak` is called before the chart finishes rendering. |
 | FR-FE-42 | M | Starting a new question stops any audio that is playing. The replay button in an entry calls `/speak` again (a cache hit when possible). | Test. |
 | FR-FE-43 | M | On `tts_unavailable`, `invalid_signature` or a playback error, the entry keeps its text and chart and shows "Voice unavailable" with a replay button (FR-ST-15). It is not treated as a failed question. | Test. |
+| FR-FE-44 | S | While an entry's audio is loading or playing, the Replay button turns into a Stop button (same element, so keyboard focus stays on it) and stops it. The text and chart stay, the audio returns to idle and the button reads Replay again. | Test: click stops audio and Replay still works. |
 
 ## Failures
 
@@ -77,7 +78,7 @@ A failure of a question that exists becomes an entry in the failed state: the qu
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-FE-50 | M | Messages by code: `rate_limited` "You're asking too fast. Wait a minute and try again."; `daily_cap_reached` the server's own message; `llm_unavailable` "The analyst is unavailable right now. Try again."; `invalid_input` "That question is too long or empty."; connection lost (stream ended without a terminal event, or a network error) "Connection lost." Unknown codes show a generic message. | One test per code. |
+| FR-FE-50 | M | Messages by code: `rate_limited` "You're asking too fast. Wait a minute and try again."; `daily_cap_reached` the server's own message; `llm_unavailable` "The analyst is unavailable right now. Try again."; `invalid_input` "That question is too long or empty."; connection lost (stream ended without a terminal event, a network error, a `result` or other event that is not valid JSON or lacks the minimum shape `status`, `answer`, `rows`, `chart_spec.type`, `timings`, `/ask` still running after 60 s, or `/transcribe` after 30 s) "Connection lost." Unknown codes show a generic message. | One test per code. |
 | FR-FE-51 | M | Errors that arrive as HTTP status (pre-checks) and errors that arrive as an `error` event in the stream show the same entry. | Test both. |
 | FR-FE-52 | M | The UI never shows raw error text, stack traces or codes. | Test: unknown code shows the generic message only. |
 

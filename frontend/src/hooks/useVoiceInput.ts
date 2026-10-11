@@ -3,6 +3,8 @@ import { ApiError, userMessage } from '../api/errors'
 import { transcribe } from '../api/client'
 import { useRecorder, type RecorderState } from './useRecorder'
 
+const MIC_FAILED = "Couldn't start the microphone, try again"
+
 export type VoiceState = RecorderState | 'transcribing'
 
 /** Record, transcribe, then hand the question over. Failures stay here as `error` text (FR-FE-8). */
@@ -12,7 +14,9 @@ export function useVoiceInput(
   const [transcribing, setTranscribing] = useState(false)
   const [error, setError] = useState<string>()
 
-  const recorder = useRecorder(async (clip) => {
+  const recorder = useRecorder(onRecorded, () => setError(MIC_FAILED))
+
+  async function onRecorded(clip: Blob) {
     const startedAt = performance.now() // recording just stopped: the clock for "Audio after" (FR-FE-27)
     setTranscribing(true)
     try {
@@ -26,7 +30,7 @@ export function useVoiceInput(
     } finally {
       setTranscribing(false)
     }
-  })
+  }
 
   function toggle() {
     if (recorder.state === 'recording') {
@@ -42,6 +46,7 @@ export function useVoiceInput(
     secondsLeft: recorder.secondsLeft,
     blocked: recorder.blocked,
     error,
+    clearError: () => setError(undefined),
     toggle,
   }
 }

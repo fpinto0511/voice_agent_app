@@ -66,13 +66,6 @@ export function useSpeak() {
     return element.current
   }, [set])
 
-  /** Call inside a click handler, before any await (FR-FE-40). */
-  const unlock = useCallback(() => {
-    const el = getElement()
-    el.src = SILENCE
-    void el.play().catch(() => {})
-  }, [getElement])
-
   const stop = useCallback(() => {
     const running = current.current
     current.current = null
@@ -82,6 +75,17 @@ export function useSpeak() {
     objectUrl.current = null
     if (running) set(running.id, (a) => (a?.state === 'unavailable' ? a : { state: 'idle' }))
   }, [set])
+
+  /**
+   * Call inside a click handler, before any await (FR-FE-40). It stops whatever is running first,
+   * so the silent clip's events find no current entry and change nothing.
+   */
+  const unlock = useCallback(() => {
+    stop()
+    const el = getElement()
+    el.src = SILENCE
+    void el.play().catch(() => {})
+  }, [getElement, stop])
 
   const setSource = useCallback(
     (el: HTMLAudioElement, url: string) => {
@@ -158,8 +162,21 @@ export function useSpeak() {
     [speak],
   )
 
+  /** Drops the audio state and replay text of entries that are no longer in the list. */
+  const keepOnly = useCallback(
+    (ids: number[]) => {
+      if (current.current && !ids.includes(current.current.id)) stop()
+      for (const id of spoken.current.keys()) if (!ids.includes(id)) spoken.current.delete(id)
+      setAudio((all) => {
+        const kept = Object.entries(all).filter(([id]) => ids.includes(Number(id)))
+        return kept.length === Object.keys(all).length ? all : Object.fromEntries(kept)
+      })
+    },
+    [stop],
+  )
+
   // Leaving the page stops the sound and the request.
   useEffect(() => stop, [stop])
 
-  return { audio, unlock, speak, stop, replay }
+  return { audio, unlock, speak, stop, replay, keepOnly }
 }
