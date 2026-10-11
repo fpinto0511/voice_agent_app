@@ -143,6 +143,13 @@ describe('chart names', () => {
 })
 
 describe('focus', () => {
+  it('stays in the text box while the question is pending', async () => {
+    mockedAsk.mockReturnValue(new Promise(() => {}))
+    render(<App />)
+    await userEvent.type(textBox(), 'A question{Enter}')
+    expect(textBox()).toHaveFocus()
+  })
+
   it('stays where the user put it after an answer', async () => {
     render(<App />)
     await userEvent.click(textBox())

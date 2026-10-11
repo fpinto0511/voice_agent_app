@@ -76,7 +76,7 @@ describe('mic button and status line', () => {
 
     await click(mic())
     expect(mic()).toHaveAccessibleName('Transcribing')
-    expect(mic()).toBeDisabled()
+    expect(mic()).toHaveAttribute('aria-disabled', 'true')
     expect(barStatus()).toHaveTextContent('Transcribing...')
 
     await transcription.finish(QUESTION)
@@ -147,8 +147,8 @@ describe('what is disabled while recording and transcribing', () => {
   it('disables the text box, Ask and every chip while recording, but not Stop', async () => {
     render(<App />)
     await click(mic())
-    expect(mic()).toBeEnabled()
-    expect(textBox()).toBeDisabled()
+    expect(mic()).not.toHaveAttribute('aria-disabled')
+    expect(textBox()).toHaveAttribute('readonly')
     expect(askButton()).toBeDisabled()
     for (const question of EXAMPLE_QUESTIONS) {
       expect(screen.getByRole('button', { name: question })).toBeDisabled()
@@ -159,16 +159,24 @@ describe('what is disabled while recording and transcribing', () => {
     const transcription = holdTranscribe()
     render(<App />)
     await speak()
-    expect(mic()).toBeDisabled()
-    expect(textBox()).toBeDisabled()
+    expect(mic()).toHaveAttribute('aria-disabled', 'true')
+    expect(textBox()).toHaveAttribute('readonly')
     for (const question of EXAMPLE_QUESTIONS) {
       expect(screen.getByRole('button', { name: question })).toBeDisabled()
     }
 
     await transcription.fail(new ApiError('no_speech', ''))
-    expect(mic()).toBeEnabled()
-    expect(textBox()).toBeEnabled()
+    expect(mic()).not.toHaveAttribute('aria-disabled')
+    expect(textBox()).not.toHaveAttribute('readonly')
     expect(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] })).toBeEnabled()
+  })
+
+  it('ignores clicks on the mic while transcribing', async () => {
+    holdTranscribe()
+    render(<App />)
+    await speak()
+    await click(mic())
+    expect(micControls.getUserMedia).toHaveBeenCalledTimes(1)
   })
 })
 
