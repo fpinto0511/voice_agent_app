@@ -6,10 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.agent.providers.factory import get_provider
 from app.db import open_database
 from app.deps import get_system_prompt
+from app.elevenlabs import ElevenLabsClient
 from app.errors import add_error_handlers
 from app.limits import build_limiter
 from app.logs import stdout_logging
 from app.routes.ask import router as ask_router
+from app.routes.transcribe import router as transcribe_router
 from app.settings import get_settings
 
 
@@ -27,6 +29,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan)
     app.state.limiter = build_limiter(get_settings())  # just counters in memory, so no startup hook is needed
+    app.state.elevenlabs = ElevenLabsClient(get_settings().ELEVENLABS_API_KEY, get_settings().ELEVENLABS_TIMEOUT_SECONDS)
     add_error_handlers(app)
     app.add_middleware(
         CORSMiddleware,
@@ -36,6 +39,7 @@ def create_app() -> FastAPI:
         expose_headers=["Server-Timing"],
     )
     app.include_router(ask_router)
+    app.include_router(transcribe_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
