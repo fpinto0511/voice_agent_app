@@ -111,11 +111,11 @@ describe('EntryCard answered body', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(fixtures[name].rows.length + 1)
   })
 
-  it('table fixture with 25 rows shows 10, then all 25', async () => {
+  it('table fixture with 25 rows has all 25 in a scroll region and no Show all button', () => {
     setup(entryFor('table'))
-    expect(screen.getAllByRole('row')).toHaveLength(11)
-    await userEvent.click(screen.getByRole('button', { name: 'Show all 25 rows' }))
     expect(screen.getAllByRole('row')).toHaveLength(26)
+    expect(screen.getByRole('region', { name: 'Data' })).toHaveAttribute('tabindex', '0')
+    expect(screen.queryByRole('button', { name: /Show all/ })).not.toBeInTheDocument()
   })
 
   it('truncated shows the note and not-truncated does not', () => {
