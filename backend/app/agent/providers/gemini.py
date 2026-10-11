@@ -5,7 +5,6 @@ comes back as an LLMReply. The API key travels only in a header and never reache
 """
 
 import logging
-import time
 import uuid
 from dataclasses import dataclass
 
@@ -14,9 +13,12 @@ import httpx
 from app.agent.provider import LLMReply, LLMUnavailable, ToolCall
 
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-RETRY_WAIT_SECONDS = 1.0  # one retry on 429/5xx (NFR-BE-12)
 
 logger = logging.getLogger(__name__)
+
+
+class ModelFailed(LLMUnavailable):
+    """This model timed out, was rate limited (429) or failed on its side (5xx): another model may still answer."""
 
 
 @dataclass(frozen=True)
@@ -31,11 +33,13 @@ class GeminiProvider:
         self,
         api_key: str,
         model: str,
+        fallback_model: str,
         temperature: float,
         timeout: float,
         transport: httpx.BaseTransport | None = None,
     ):
         self.model = model
+        self.fallback_model = fallback_model
         self.temperature = temperature
         self.client = httpx.Client(
             base_url=BASE_URL, headers={"x-goog-api-key": api_key}, timeout=timeout, transport=transport
@@ -52,25 +56,28 @@ class GeminiProvider:
         system = next((m["content"] for m in messages if m["role"] == "system"), None)
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
-        return to_reply(self.post(body))
+        try:
+            return to_reply(self.post(self.model, body))
+        except ModelFailed as failure:
+            if not self.fallback_model:
+                raise
+            # A hung or overloaded model is not retried: the fallback answers instead (NFR-BE-12).
+            logger.warning("%s failed (%s), using %s", self.model, failure, self.fallback_model)
+            return to_reply(self.post(self.fallback_model, body))
 
-    def post(self, body: dict) -> dict:
-        path = f"/models/{self.model}:generateContent"
-        for attempt in (1, 2):
-            try:
-                response = self.client.post(path, json=body)
-            except httpx.TransportError as error:
-                # Only the exception type is reported: its text could carry request details.
-                raise LLMUnavailable(f"Gemini request failed ({type(error).__name__})") from None
-            status = response.status_code
-            if status < 400:
-                return response.json()
-            retryable = status == 429 or status >= 500
-            if not retryable or attempt == 2:
-                # The response body is not reported: an upstream error may echo request details.
-                raise LLMUnavailable(f"Gemini returned HTTP {status}")
-            logger.warning("Gemini returned HTTP %s, retrying once", status)
-            time.sleep(RETRY_WAIT_SECONDS)
+    def post(self, model: str, body: dict) -> dict:
+        try:
+            response = self.client.post(f"/models/{model}:generateContent", json=body)
+        except httpx.TransportError as error:
+            # Only the exception type is reported: its text could carry request details.
+            raise ModelFailed(f"Gemini request failed ({type(error).__name__})") from None
+        status = response.status_code
+        if status < 400:
+            return response.json()
+        # The response body is not reported: an upstream error may echo request details.
+        if status == 429 or status >= 500:
+            raise ModelFailed(f"Gemini returned HTTP {status}")
+        raise LLMUnavailable(f"Gemini returned HTTP {status}")
 
 
 def to_declaration(tool: dict) -> dict:

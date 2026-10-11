@@ -7,7 +7,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.provider import LLMUnavailable
-from app.agent.providers import gemini
 from app.agent.providers.factory import get_provider
 from app.agent.providers.gemini import GeminiProvider
 from app.deps import get_db, get_llm
@@ -287,7 +286,6 @@ def test_the_question_is_logged_when_log_questions_is_1(db, caplog, monkeypatch)
 def test_a_fake_key_in_the_environment_reaches_neither_the_response_nor_any_log_record(db, caplog, monkeypatch):
     key = "fake-key-0123456789"
     monkeypatch.setenv("GEMINI_API_KEY", key)
-    monkeypatch.setattr(gemini, "RETRY_WAIT_SECONDS", 0)
     sent_with = []
 
     def upstream(request: httpx.Request) -> httpx.Response:
@@ -297,7 +295,7 @@ def test_a_fake_key_in_the_environment_reaches_neither_the_response_nor_any_log_
     provider = get_provider(get_settings(), transport=httpx.MockTransport(upstream))
     with caplog.at_level(logging.DEBUG):
         response = ask(make_client(db, provider))
-    assert sent_with == [key, key]  # the key was really in play: it went out on both attempts
+    assert sent_with == [key, key]  # the key was really in play: it went out to the primary and the fallback
     assert response.status_code == 502
     assert key not in response.text
     assert caplog.records  # the check below is not vacuous

@@ -18,32 +18,36 @@ def fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text())
 
 
-@pytest.fixture(autouse=True)
-def no_retry_wait(monkeypatch):
-    monkeypatch.setattr("app.agent.providers.gemini.RETRY_WAIT_SECONDS", 0)
-
-
 class Upstream:
-    """A fake Gemini: answers each request with the next scripted (status, json body) and records the requests."""
+    """A fake Gemini: answers each request with the next scripted (status, json body), or raises the scripted
+    exception, and records the requests."""
 
-    def __init__(self, *script: tuple[int, dict]):
+    def __init__(self, *script: tuple[int, dict] | Exception):
         self.script = list(script)
         self.requests: list[httpx.Request] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
-        status, body = self.script[len(self.requests) - 1]
+        step = self.script[len(self.requests) - 1]
+        if isinstance(step, Exception):
+            raise step
+        status, body = step
         return httpx.Response(status, json=body)
 
     @property
     def body(self) -> dict:
         return json.loads(self.requests[-1].content)
 
+    @property
+    def models(self) -> list[str]:
+        return [r.url.path.removesuffix(":generateContent").rsplit("/", 1)[1] for r in self.requests]
 
-def make_provider(upstream: Upstream, timeout: float = 20) -> GeminiProvider:
+
+def make_provider(upstream: Upstream, timeout: float = 8, fallback_model: str = "fallback-model") -> GeminiProvider:
     return GeminiProvider(
         api_key=FAKE_KEY,
         model="test-model",
+        fallback_model=fallback_model,
         temperature=0,
         timeout=timeout,
         transport=httpx.MockTransport(upstream),
@@ -151,41 +155,75 @@ def test_a_reply_with_no_candidates_is_empty_not_an_error():
 
 
 @pytest.mark.parametrize("failure", [429, 500, 503])
-def test_one_retry_then_success(failure):
+def test_a_failing_primary_hands_the_same_request_to_the_fallback_model(failure):
     upstream = Upstream((failure, {"error": {}}), (200, fixture("text.json")))
     reply = make_provider(upstream).generate(MESSAGES, TOOLS)
 
     assert reply.text == "Hello, how are you today?"
-    assert len(upstream.requests) == 2
+    assert upstream.models == ["test-model", "fallback-model"]
+    assert upstream.requests[0].content == upstream.requests[1].content
+
+
+def test_a_primary_timeout_goes_to_the_fallback_model():
+    upstream = Upstream(httpx.ReadTimeout("hung"), (200, fixture("text.json")))
+    reply = make_provider(upstream).generate(MESSAGES, TOOLS)
+
+    assert reply.text == "Hello, how are you today?"
+    assert upstream.models == ["test-model", "fallback-model"]
+
+
+def test_using_the_fallback_is_logged_without_the_key(caplog):
+    upstream = Upstream((429, {"error": {"message": FAKE_KEY}}), (200, fixture("text.json")))
+    with caplog.at_level(logging.WARNING):
+        make_provider(upstream).generate(MESSAGES, TOOLS)
+
+    assert "test-model" in caplog.text and "fallback-model" in caplog.text and "429" in caplog.text
+    assert FAKE_KEY not in caplog.text
 
 
 @pytest.mark.parametrize("failure", [429, 500])
-def test_two_failures_raise_llm_unavailable(failure):
+def test_primary_and_fallback_failing_raise_llm_unavailable(failure):
     upstream = Upstream((failure, {"error": {}}), (failure, {"error": {}}))
     with pytest.raises(LLMUnavailable):
         make_provider(upstream).generate(MESSAGES, TOOLS)
 
-    assert len(upstream.requests) == 2
+    assert upstream.models == ["test-model", "fallback-model"]
 
 
-def test_a_client_error_is_not_retried():
+def test_a_client_error_does_not_use_the_fallback():
     upstream = Upstream((400, {"error": {"message": "bad request"}}))
     with pytest.raises(LLMUnavailable):
         make_provider(upstream).generate(MESSAGES, TOOLS)
 
-    assert len(upstream.requests) == 1
+    assert upstream.models == ["test-model"]
+
+
+def test_a_failing_fallback_is_not_retried_either():
+    upstream = Upstream((429, {"error": {}}), (400, {"error": {}}))
+    with pytest.raises(LLMUnavailable):
+        make_provider(upstream).generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "fallback-model"]
+
+
+def test_without_a_fallback_model_a_failing_primary_raises_at_once():
+    upstream = Upstream((429, {"error": {}}))
+    with pytest.raises(LLMUnavailable):
+        make_provider(upstream, fallback_model="").generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model"]
 
 
 def test_a_network_failure_raises_llm_unavailable():
     def refuse(request):
         raise httpx.ConnectError("no route")
 
-    provider = GeminiProvider(FAKE_KEY, "m", 0, 20, transport=httpx.MockTransport(refuse))
+    provider = GeminiProvider(FAKE_KEY, "m", "fallback", 0, 8, transport=httpx.MockTransport(refuse))
     with pytest.raises(LLMUnavailable):
         provider.generate(MESSAGES, TOOLS)
 
 
-@pytest.mark.parametrize("timeout", [20, 7.5])
+@pytest.mark.parametrize("timeout", [8, 7.5])
 def test_the_client_timeout_is_the_configured_value(timeout):
     provider = make_provider(Upstream(), timeout=timeout)
 
