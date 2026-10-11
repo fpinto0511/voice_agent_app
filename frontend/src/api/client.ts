@@ -48,18 +48,37 @@ export async function getHealth(): Promise<void> {
   }
 }
 
+export const TRANSCRIBE_TIMEOUT_MS = 30_000
+
 export async function transcribe(
   audio: Blob,
   signal?: AbortSignal,
 ): Promise<{ text: string; serverTimingMs?: number }> {
-  const response = await call('/api/transcribe', {
-    method: 'POST',
-    headers: { 'Content-Type': audio.type },
-    body: audio,
-    signal,
-  })
-  const { text } = await readJson(response)
-  return { text, serverTimingMs: parseServerTiming(response.headers.get('Server-Timing')) }
+  // setTimeout + AbortController, not AbortSignal.timeout: older Safari and jsdom lack it.
+  const controller = new AbortController()
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, TRANSCRIBE_TIMEOUT_MS)
+  const forwardAbort = () => controller.abort()
+  signal?.addEventListener('abort', forwardAbort)
+  try {
+    const response = await call('/api/transcribe', {
+      method: 'POST',
+      headers: { 'Content-Type': audio.type },
+      body: audio,
+      signal: controller.signal,
+    })
+    const { text } = await readJson(response)
+    return { text, serverTimingMs: parseServerTiming(response.headers.get('Server-Timing')) }
+  } catch (error) {
+    if (timedOut) throw new ApiError('connection_lost', 'Timed out')
+    throw error
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', forwardAbort)
+  }
 }
 
 /** Returns the open response: the playback hook reads the audio stream itself. */

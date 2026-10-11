@@ -77,7 +77,7 @@ A failure of a question that exists becomes an entry in the failed state: the qu
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-FE-50 | M | Messages by code: `rate_limited` "You're asking too fast. Wait a minute and try again."; `daily_cap_reached` the server's own message; `llm_unavailable` "The analyst is unavailable right now. Try again."; `invalid_input` "That question is too long or empty."; connection lost (stream ended without a terminal event, or a network error) "Connection lost." Unknown codes show a generic message. | One test per code. |
+| FR-FE-50 | M | Messages by code: `rate_limited` "You're asking too fast. Wait a minute and try again."; `daily_cap_reached` the server's own message; `llm_unavailable` "The analyst is unavailable right now. Try again."; `invalid_input` "That question is too long or empty."; connection lost (stream ended without a terminal event, a network error, a `result` or other event that is not valid JSON or lacks the minimum shape `status`, `answer`, `rows`, `chart_spec.type`, `timings`, `/ask` still running after 60 s, or `/transcribe` after 30 s) "Connection lost." Unknown codes show a generic message. | One test per code. |
 | FR-FE-51 | M | Errors that arrive as HTTP status (pre-checks) and errors that arrive as an `error` event in the stream show the same entry. | Test both. |
 | FR-FE-52 | M | The UI never shows raw error text, stack traces or codes. | Test: unknown code shows the generic message only. |
 

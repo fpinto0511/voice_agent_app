@@ -143,6 +143,47 @@ describe('transcribe', () => {
     const error = await transcribe(new Blob(['a'], { type: 'audio/webm' })).catch((e) => e)
     expect(error.code).toBe('no_speech')
   })
+
+  describe('30 s timeout', () => {
+    const clip = () => new Blob(['a'], { type: 'audio/webm' })
+    /** A fetch that never answers but rejects like the real one when its signal aborts. */
+    const stalledFetch = () =>
+      fetchMock.mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) =>
+            init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))),
+          ),
+      )
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    it('rejects with connection_lost when the server never answers', async () => {
+      stalledFetch()
+      const pending = transcribe(clip()).catch((e) => e)
+      await vi.advanceTimersByTimeAsync(29_999)
+      expect(vi.getTimerCount()).toBe(1)
+      await vi.advanceTimersByTimeAsync(1)
+      const error = await pending
+      expect(error).toBeInstanceOf(ApiError)
+      expect(error.code).toBe('connection_lost')
+    })
+
+    it('leaves no timer running after a normal fast call', async () => {
+      fetchMock.mockResolvedValue(json({ text: 'hello' }))
+      await transcribe(clip())
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('still passes the caller\'s abort through as AbortError', async () => {
+      stalledFetch()
+      const caller = new AbortController()
+      const pending = transcribe(clip(), caller.signal).catch((e) => e)
+      caller.abort()
+      const error = await pending
+      expect(error.name).toBe('AbortError')
+      expect(vi.getTimerCount()).toBe(0)
+    })
+  })
 })
 
 describe('parseServerTiming', () => {

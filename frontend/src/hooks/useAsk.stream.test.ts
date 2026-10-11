@@ -113,6 +113,52 @@ describe('useAsk with an SSE stream', () => {
     expect(result.current.entries[0].result).toBeUndefined()
   })
 
+  describe('the 60 s limit', () => {
+    /** Like openStream, but the body errors when the request is aborted, as a real fetch does. */
+    function abortableStream() {
+      fetchMock.mockImplementationOnce(async (_url: string, init: RequestInit) => {
+        const body = new ReadableStream<Uint8Array>({
+          start: (c) =>
+            init.signal?.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError'))),
+        })
+        return new Response(body)
+      })
+    }
+
+    it('fails a stream that never produces a result with Connection lost, and Retry works', async () => {
+      abortableStream()
+      const { result } = startQuestion()
+      await advance(59_999)
+      expect(result.current.entries[0].status).toBe('pending')
+      await advance(1)
+      expect(result.current.entries[0]).toMatchObject({ status: 'failed', errorMessage: 'Connection lost.' })
+      expect(result.current.busy).toBe(false)
+
+      const stream = openStream()
+      act(() => result.current.retry(result.current.entries[0].id))
+      await stream.send(resultFrame)
+      expect(result.current.entries[0].status).toBe('answered')
+    })
+
+    it('does not fire after an answer arrived', async () => {
+      const stream = openStream()
+      const { result } = startQuestion()
+      await stream.send(resultFrame)
+      expect(vi.getTimerCount()).toBe(0)
+      await advance(120_000)
+      expect(result.current.entries[0].status).toBe('answered')
+    })
+
+    it('leaving the page is still ignored and clears the timer', async () => {
+      abortableStream()
+      const { result, unmount } = startQuestion()
+      unmount()
+      await advance(0)
+      expect(result.current.entries[0].status).toBe('pending')
+      expect(vi.getTimerCount()).toBe(0)
+    })
+  })
+
   describe('the 4 s "Starting up" text', () => {
     it('is not there at 3.9 s and appears at 4.0 s', async () => {
       openStream()
