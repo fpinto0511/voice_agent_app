@@ -55,7 +55,12 @@ Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
 - Style checks: `npm run check:colours` (no hex/rgb/font names outside `tokens.css`), `npm run check:contrast` (WCAG pairs computed from `tokens.css`)
 - Mock backend: `npm run mock` (port `MOCK_PORT`, default 8000; point `VITE_API_URL` at it). Ask `scenario:<fixture>` (e.g. `scenario:bar-series`), `scenario:error-<code>`, `scenario:slow`, `scenario:stream-drop` or `scenario:tts-fail`; `MOCK_TRANSCRIBE=no_speech|stt_unavailable` forces a `/transcribe` error
 
-_Eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
+Evals (from `backend/`; need `GEMINI_API_KEY`, call the real model, never in CI):
+- Run: `uv run --env-file ../.env python -m evals.run --model gemini-flash` (tuning set). `--runs 3` repeats and reports the spread. The holdout set needs `--split holdout --final` (or `--split all --final`): run it only for the published number.
+- Models and the throttle (requests per minute) are in `evals/models.yaml`, prices in `evals/prices.yaml`; results are written to `docs/evals/results/` (commit them).
+- Question set: `evals/questions.yaml`; its rules are tested by `tests/test_questions.py`.
+
+_Deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 
 ## Requirements and decisions
 

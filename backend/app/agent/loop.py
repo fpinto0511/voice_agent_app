@@ -54,6 +54,7 @@ class AgentResult:
     usage: Usage = field(default_factory=Usage)
     validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
     validation_rescued: int = 0  # answers that passed after a refusal
+    refused_answers: list[str] = field(default_factory=list)  # their text, for the eval's false-alarm count
     literal_refused: int = 0  # final answers refused because the last query read no data table
 
 
@@ -139,6 +140,7 @@ def run_agent(
                     result.validation_rescued = result.validation_blocked  # 1 if the retry worked
                     return result
                 result.validation_blocked += 1
+                result.refused_answers.append(call.args["answer"])
                 logger.warning("answer refused (%d): %s", result.validation_blocked, problem)
                 if result.validation_blocked > 1:  # one retry in total, shared by both checks
                     return result
