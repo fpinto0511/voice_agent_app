@@ -56,8 +56,10 @@ export function entriesReducer(state: Entry[], action: EntriesAction): Entry[] {
       return update(state, action.id, (e) => ({ ...e, open: !e.open }))
     case 'retry':
       // Same entry, same question: it goes back to pending instead of adding a new one.
+      // heardMs is dropped: a retry re-asks the text and does not transcribe again.
       return update(state, action.id, (e) => ({
         ...e,
+        heardMs: undefined,
         status: 'pending',
         errorMessage: undefined,
         statusLabel: undefined,
