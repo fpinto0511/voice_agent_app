@@ -204,7 +204,8 @@ describe('entries', () => {
     expect(entryStatus()).toHaveTextContent('Running a query...')
 
     await act(async () => finish(answered()))
-    expect(within(screen.getByRole('list')).queryByRole('status')).not.toBeInTheDocument()
+    expect(entryStatus()).not.toHaveTextContent('Running a query...')
+    expect(entryStatus()).toHaveTextContent(fixtures.value.answer)
     expect(screen.getAllByText(fixtures.value.answer).length).toBeGreaterThan(0)
   })
 })
