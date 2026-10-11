@@ -11,6 +11,7 @@ from app.agent.prompt import build_system_prompt
 from app.agent.provider import LLMProvider
 from app.catalog import get_catalog
 from app.db import new_cursor
+from app.elevenlabs import ElevenLabsClient
 from app.limits import Limiter
 
 
@@ -32,6 +33,10 @@ def get_llm(request: Request) -> LLMProvider:
 
 def get_limiter(request: Request) -> Limiter:
     return request.app.state.limiter  # one per app, built in create_app
+
+
+def get_elevenlabs(request: Request) -> ElevenLabsClient:
+    return request.app.state.elevenlabs  # one per app, built in create_app
 
 
 @cache

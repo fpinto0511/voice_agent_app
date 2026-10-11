@@ -116,7 +116,7 @@ jobs:
           docker push "$IMAGE_REPO/$SERVICE:$GITHUB_SHA"
 
       # Keys are injected from Secret Manager (FR-DP-31); each new key the app reads is added here.
-      # The secret GEMINI_API_KEY must exist, with secretAccessor for voice-agent-runtime, before this runs.
+      # The secrets GEMINI_API_KEY and ELEVENLABS_API_KEY must exist, with secretAccessor for voice-agent-runtime, before this runs.
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy "$SERVICE" \
@@ -126,7 +126,7 @@ jobs:
             --min-instances 0 \
             --max-instances "$MAX_INSTANCES" \
             --allow-unauthenticated \
-            --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest \
+            --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest,ELEVENLABS_API_KEY=ELEVENLABS_API_KEY:latest \
             --startup-probe httpGet.path=/health,periodSeconds=5,failureThreshold=12
 
       - name: Check /health on the new revision
