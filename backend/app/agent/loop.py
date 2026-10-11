@@ -53,6 +53,7 @@ class AgentResult:
     usage: Usage = field(default_factory=Usage)
     validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
     validation_rescued: int = 0  # answers that passed after a refusal
+    literal_refused: int = 0  # final answers refused because the last query read no data table
 
 
 def validation_problem(answer: str, rows: list[tuple], question: str) -> str | None:
@@ -110,6 +111,7 @@ def run_agent(
                 error = NEEDS_A_QUERY
             elif not reads_a_table(cursor, last_success[0], catalog.get_catalog()["tables"]):
                 error = READS_NO_TABLE
+                result.literal_refused += 1
             else:
                 sql, query = last_success
                 problem = validation_problem(call.args["answer"], query.rows, question)

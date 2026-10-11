@@ -57,6 +57,7 @@ def ask(
         output_tokens=result.usage.output_tokens,
         validation_blocked=result.validation_blocked,
         validation_rescued=result.validation_rescued,
+        literal_refused=result.literal_refused,
         chart_fallback=chart_fallback,
     )
     return response
