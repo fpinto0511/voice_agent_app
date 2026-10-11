@@ -27,5 +27,9 @@ class LLMReply:
     output_tokens: int = 0
 
 
+class LLMUnavailable(Exception):
+    """The provider failed after its retry. The API turns this into `llm_unavailable` (502)."""
+
+
 class LLMProvider(Protocol):
     def generate(self, messages: list[dict], tools: list[dict]) -> LLMReply: ...
