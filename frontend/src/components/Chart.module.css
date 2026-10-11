@@ -1,0 +1,19 @@
+.frame {
+  height: 280px;
+  margin-bottom: var(--space-3);
+}
+
+.tile {
+  margin-bottom: var(--space-3);
+}
+
+.number {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.label {
+  margin: var(--space-2) 0 0;
+}

@@ -1,13 +1,9 @@
 import { useState } from 'react'
 import type { AskResponse } from '../api/types'
 import styles from './DataTable.module.css'
+import { formatCell } from './formatCell'
 
 const PREVIEW_ROWS = 10
-
-type Cell = AskResponse['rows'][number][string]
-
-const format = (cell: Cell) =>
-  cell === null ? '—' : typeof cell === 'number' ? cell.toLocaleString('en-GB') : cell
 
 /** The rows as a table: the first 10, then all of them on request (FR-FE-21). */
 export function DataTable({ rows }: { rows: AskResponse['rows'] }) {
@@ -34,7 +30,7 @@ export function DataTable({ rows }: { rows: AskResponse['rows'] }) {
             {shown.map((row, i) => (
               <tr key={i}>
                 {columns.map((column) => (
-                  <td key={column}>{format(row[column])}</td>
+                  <td key={column}>{formatCell(row[column])}</td>
                 ))}
               </tr>
             ))}
