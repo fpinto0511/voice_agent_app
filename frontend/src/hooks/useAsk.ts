@@ -49,11 +49,12 @@ export function useAsk({ onStart, onAnswered }: Options = {}) {
     }
   }
 
-  function submit(question: string, source: Entry['source']) {
+  /** `timing` is for voice: when recording stopped and how long the transcription took (FR-FE-27). */
+  function submit(question: string, source: Entry['source'], timing: Pick<Entry, 'startedAt' | 'heardMs'> = {}) {
     if (running.current) return
     const id = nextId.current++
     onStart?.()
-    dispatch({ type: 'start', id, question, source })
+    dispatch({ type: 'start', id, question, source, ...timing, startedAt: timing.startedAt ?? performance.now() })
     void run(id, question)
   }
 
@@ -61,7 +62,7 @@ export function useAsk({ onStart, onAnswered }: Options = {}) {
     const entry = entries.find((e) => e.id === id)
     if (running.current || entry?.status !== 'failed') return
     onStart?.()
-    dispatch({ type: 'retry', id })
+    dispatch({ type: 'retry', id, startedAt: performance.now() })
     void run(id, entry.question)
   }
 

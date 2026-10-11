@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors'
 import { askStream } from '../api/askStream'
 import { fixtures } from '../fixtures'
@@ -12,6 +12,9 @@ const streamed = { ...fixtures.bar, timings: { llm_ms: 900, sql_ms: 40, total_ms
 // Braces matter: a function returned from beforeEach is run by vitest as a cleanup, and mockReset returns the mock.
 beforeEach(() => {
   askMock.mockReset()
+})
+afterEach(() => {
+  vi.restoreAllMocks() // the performance.now spies
 })
 
 const rejectWith = (error: unknown) => () => Promise.reject(error)
@@ -199,6 +202,38 @@ describe('useAsk speech hooks', () => {
 
     act(() => result.current.retry(1))
     expect(onStart).toHaveBeenCalledTimes(2)
+  })
+
+  it('records when a text question was sent, and no Heard time', () => {
+    askMock.mockReturnValue(new Promise(() => {}))
+    vi.spyOn(performance, 'now').mockReturnValue(1234)
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('Who scored most?', 'text'))
+    expect(result.current.entries[0]).toMatchObject({ startedAt: 1234 })
+    expect(result.current.entries[0].heardMs).toBeUndefined()
+  })
+
+  it('a voice question keeps the moment recording stopped and the transcription time it is given', () => {
+    askMock.mockReturnValue(new Promise(() => {}))
+    vi.spyOn(performance, 'now').mockReturnValue(9999)
+    const { result } = renderHook(() => useAsk())
+
+    act(() => result.current.submit('Who scored most?', 'voice', { startedAt: 500, heardMs: 900 }))
+    expect(result.current.entries[0]).toMatchObject({ startedAt: 500, heardMs: 900 })
+  })
+
+  it('retry starts the clock again', async () => {
+    askMock.mockImplementation(rejectWith(new ApiError('connection_lost', '')))
+    const now = vi.spyOn(performance, 'now').mockReturnValue(100)
+    const { result } = renderHook(() => useAsk())
+    act(() => result.current.submit('Q', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+
+    askMock.mockReturnValue(new Promise(() => {}))
+    now.mockReturnValue(7000)
+    act(() => result.current.retry(1))
+    expect(result.current.entries[0].startedAt).toBe(7000)
   })
 
   it('does not call onStart for a submit ignored because a question is already running', () => {

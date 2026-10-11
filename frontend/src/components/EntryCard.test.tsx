@@ -193,6 +193,55 @@ describe('EntryCard voice', () => {
   })
 })
 
+describe('EntryCard timings line', () => {
+  const timed = (overrides: Partial<Entry> = {}) =>
+    entryFor('bar', { startedAt: 1000, heardMs: 900, totalMs: 2400, ...overrides })
+  const FULL = 'Heard in 0.9 s · Answered in 2.4 s · Audio after 4.1 s'
+  const setupVoice = (entry: Entry, audio: EntryAudio) =>
+    render(<EntryCard entry={entry} onToggle={vi.fn()} onRetry={vi.fn()} audio={audio} onReplay={vi.fn()} />)
+
+  it('voice path: Heard, Answered and Audio after (first playing minus startedAt)', () => {
+    setupVoice(timed({ source: 'voice' }), { state: 'playing', playingAt: 5100 })
+    expect(screen.getByText(FULL)).toHaveClass('muted')
+  })
+
+  it('text path: no Heard', () => {
+    setupVoice(timed({ heardMs: undefined }), { state: 'playing', playingAt: 5100 })
+    expect(screen.getByText('Answered in 2.4 s · Audio after 4.1 s')).toBeInTheDocument()
+  })
+
+  it('no audio yet: no Audio after', () => {
+    setupVoice(timed(), { state: 'loading' })
+    expect(screen.getByText('Heard in 0.9 s · Answered in 2.4 s')).toBeInTheDocument()
+  })
+
+  it('a result without timings (contract A) leaves out Answered and keeps the rest', () => {
+    setupVoice(timed({ totalMs: undefined }), { state: 'playing', playingAt: 5100 })
+    expect(screen.getByText('Heard in 0.9 s · Audio after 4.1 s')).toBeInTheDocument()
+  })
+
+  it('no numbers at all: no line', () => {
+    setup(entryFor('bar'))
+    expect(screen.queryByText(/ in \d|Audio after/)).not.toBeInTheDocument()
+  })
+
+  it('a replay (audio loading again, same first playingAt) leaves the line unchanged', () => {
+    const { rerender } = render(
+      <EntryCard entry={timed()} onToggle={vi.fn()} onRetry={vi.fn()} audio={{ state: 'idle', playingAt: 5100 }} onReplay={vi.fn()} />,
+    )
+    expect(screen.getByText(FULL)).toBeInTheDocument()
+    rerender(
+      <EntryCard entry={timed()} onToggle={vi.fn()} onRetry={vi.fn()} audio={{ state: 'loading', playingAt: 5100 }} onReplay={vi.fn()} />,
+    )
+    expect(screen.getByText(FULL)).toBeInTheDocument()
+  })
+
+  it('failed and pending entries have no line', () => {
+    setup(failedEntry('Connection lost.', 8))
+    expect(screen.queryByText(/ in \d/)).not.toBeInTheDocument()
+  })
+})
+
 describe('EntryCard accessibility', () => {
   it('has no axe violations with the voice controls and "Voice unavailable"', async () => {
     const { container } = render(

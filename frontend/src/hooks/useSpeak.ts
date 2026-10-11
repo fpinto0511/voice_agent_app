@@ -39,7 +39,11 @@ export function useSpeak() {
   const spoken = useRef(new Map<number, { text: string; signature: string | undefined }>())
 
   const set = useCallback((id: number, change: (previous: EntryAudio | undefined) => EntryAudio) => {
-    setAudio((all) => ({ ...all, [id]: change(all[id]) }))
+    // playingAt is the first `playing` of this entry; no later state or replay changes it.
+    setAudio((all) => {
+      const next = change(all[id])
+      return { ...all, [id]: { ...next, playingAt: all[id]?.playingAt ?? next.playingAt } }
+    })
   }, [])
 
   const getElement = useCallback(() => {
