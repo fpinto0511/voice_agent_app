@@ -35,8 +35,8 @@ def test_llm_defaults(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     settings = get_settings()
     assert settings.LLM_PROVIDER == "gemini"
-    assert settings.GEMINI_MODEL == "gemini-3.8-flash"
-    assert settings.GEMINI_FALLBACK_MODEL == "gemini-3.5-flash-lite"
+    assert settings.GEMINI_MODEL == "gemini-3.5-flash-lite"
+    assert settings.GEMINI_FALLBACK_MODEL == "gemini-3.1-flash-lite"
     assert settings.GEMINI_API_KEY == ""
     assert settings.LLM_TEMPERATURE == 0
     assert settings.LLM_TIMEOUT_SECONDS == 8
