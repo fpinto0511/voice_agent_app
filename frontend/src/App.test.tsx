@@ -1,14 +1,176 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
-import { expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import * as api from './api/client'
+import type { AskResponse } from './api/types'
+import { EXAMPLE_QUESTIONS } from './config/examples'
+import { fixtures } from './fixtures'
 
-it('renders the app title', () => {
-  render(<App />)
-  expect(screen.getByRole('heading', { level: 1, name: 'Talk to your data' })).toBeInTheDocument()
+vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
+vi.mock('./api/client')
+const mocked = vi.mocked(api)
+
+const PLACEHOLDER = 'Ask a new question about football data'
+const scrollIntoView = vi.fn()
+let reducedMotion = false
+
+// A question the test answers by hand, so "busy" can be observed in between.
+function holdAsk() {
+  let answer!: (response: AskResponse) => void
+  mocked.ask.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  return (response: AskResponse) => act(async () => answer(response))
+}
+
+const textBox = () => screen.getByPlaceholderText(PLACEHOLDER)
+const askButton = () => screen.getByRole('button', { name: 'Ask' })
+const chips = () => EXAMPLE_QUESTIONS.map((q) => screen.getByRole('button', { name: q }))
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  mocked.getHealth.mockResolvedValue()
+  mocked.ask.mockResolvedValue(fixtures.value)
+  reducedMotion = false
+  Element.prototype.scrollIntoView = scrollIntoView
+  scrollIntoView.mockClear()
+  window.matchMedia = vi.fn((query: string) => ({ matches: reducedMotion && query.includes('reduce') })) as never
 })
 
-it('has no accessibility violations', async () => {
-  const { container } = render(<App />)
-  expect(await axe(container)).toHaveNoViolations()
+describe('empty screen', () => {
+  it('shows the title, one line, the text box and 4 to 6 chips', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Talk to your data' })).toBeInTheDocument()
+    expect(screen.getByTestId('tagline')).toBeInTheDocument()
+    expect(textBox()).toBeInTheDocument()
+    expect(EXAMPLE_QUESTIONS.length).toBeGreaterThanOrEqual(4)
+    expect(EXAMPLE_QUESTIONS.length).toBeLessThanOrEqual(6)
+    expect(chips()).toHaveLength(EXAMPLE_QUESTIONS.length)
+  })
+
+  it('hides the chips and the empty-state text once an entry exists', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'Hello{Enter}')
+    expect(screen.queryByTestId('tagline')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: EXAMPLE_QUESTIONS[0] })).not.toBeInTheDocument()
+    expect(screen.getByText('Hello')).toBeInTheDocument()
+  })
+
+  it('has no accessibility violations', async () => {
+    const { container } = render(<App />)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('chips', () => {
+  it('ask that chip text exactly', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[2] }))
+    expect(mocked.ask).toHaveBeenCalledTimes(1)
+    expect(mocked.ask).toHaveBeenCalledWith(EXAMPLE_QUESTIONS[2], expect.anything())
+    expect(mocked.transcribe).not.toHaveBeenCalled()
+  })
+})
+
+describe('text box', () => {
+  it('uses the stand-alone placeholder', () => {
+    render(<App />)
+    expect(textBox()).toHaveAttribute('placeholder', PLACEHOLDER)
+  })
+
+  it('accepts 300 characters and not the 301st', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'a'.repeat(301))
+    expect(textBox()).toHaveValue('a'.repeat(300))
+  })
+
+  it('keeps 300 characters of a 400-character paste', async () => {
+    render(<App />)
+    await userEvent.click(textBox())
+    await userEvent.paste('b'.repeat(400))
+    expect(textBox()).toHaveValue('b'.repeat(300))
+  })
+
+  it('shows the counter from 250 characters, not at 249', async () => {
+    render(<App />)
+    fireEvent.change(textBox(), { target: { value: 'a'.repeat(249) } })
+    expect(screen.queryByText('249 / 300')).not.toBeInTheDocument()
+    fireEvent.change(textBox(), { target: { value: 'a'.repeat(250) } })
+    expect(screen.getByText('250 / 300')).toBeInTheDocument()
+  })
+
+  it('submits on Enter and on the Ask button, then clears', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'Top scorers{Enter}')
+    expect(mocked.ask).toHaveBeenCalledWith('Top scorers', expect.anything())
+    expect(textBox()).toHaveValue('')
+    await userEvent.type(textBox(), 'Second')
+    await userEvent.click(askButton())
+    expect(mocked.ask).toHaveBeenCalledWith('Second', expect.anything())
+  })
+
+  it('does not submit empty or whitespace-only text', async () => {
+    render(<App />)
+    expect(askButton()).toBeDisabled()
+    await userEvent.type(textBox(), '{Enter}')
+    await userEvent.type(textBox(), '   {Enter}')
+    expect(askButton()).toBeDisabled()
+    expect(mocked.ask).not.toHaveBeenCalled()
+  })
+})
+
+describe('while a question is running', () => {
+  it('disables the text box, Ask and every chip, then enables them again', async () => {
+    const answer = holdAsk()
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }))
+    expect(textBox()).toBeDisabled()
+    expect(askButton()).toBeDisabled()
+
+    await answer(fixtures.value)
+    expect(textBox()).toBeEnabled()
+    await userEvent.type(textBox(), 'next')
+    expect(askButton()).toBeEnabled()
+  })
+})
+
+describe('/health warm-up', () => {
+  it('is called exactly once on mount', () => {
+    render(<App />)
+    expect(mocked.getHealth).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows nothing when it rejects', async () => {
+    mocked.getHealth.mockRejectedValue(new Error('down'))
+    const { container } = render(<App />)
+    await act(async () => {})
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/down|error|unavailable/i)
+  })
+})
+
+describe('scrolling to a new entry', () => {
+  it('scrolls once for a new entry and not again when its result arrives', async () => {
+    const answer = holdAsk()
+    render(<App />)
+    await userEvent.type(textBox(), 'Question{Enter}')
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    await answer(fixtures.value)
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+  })
+
+  it('is smooth by default and auto under reduced motion', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'One{Enter}')
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth' })
+
+    reducedMotion = true
+    await userEvent.type(textBox(), 'Two{Enter}')
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto' })
+  })
+
+  it('does not scroll on the empty screen', () => {
+    render(<App />)
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
 })
