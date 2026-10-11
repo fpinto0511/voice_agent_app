@@ -6,9 +6,11 @@ import { ExampleChips } from './components/ExampleChips'
 import { InputBar } from './components/InputBar'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { useAsk } from './hooks/useAsk'
+import { useVoiceInput } from './hooks/useVoiceInput'
 
 export default function App() {
   const { entries, busy, submit, toggle, retry } = useAsk()
+  const voice = useVoiceInput((question) => submit(question, 'voice'))
   const newest = useRef<HTMLLIElement>(null)
   const newestId = entries.at(-1)?.id
 
@@ -35,7 +37,7 @@ export default function App() {
             </p>
             <ExampleChips
               questions={EXAMPLE_QUESTIONS}
-              disabled={busy}
+              disabled={busy || voice.state !== 'idle'}
               onPick={(question) => submit(question, 'text')}
             />
           </section>
@@ -50,7 +52,7 @@ export default function App() {
         )}
       </main>
       <div className={styles.pinned}>
-        <InputBar busy={busy} onSubmit={(question) => submit(question, 'text')} />
+        <InputBar busy={busy} voice={voice} onSubmit={(question) => submit(question, 'text')} />
       </div>
     </div>
   )

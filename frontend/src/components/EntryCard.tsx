@@ -28,7 +28,7 @@ export function EntryCard({ entry, onToggle, onRetry }: Props) {
         aria-controls={bodyId}
         onClick={() => onToggle(entry.id)}
       >
-        <span className={styles.question}>{entry.question}</span>
+        <span className={styles.question}>{entry.source === 'voice' ? `You asked: ${entry.question}` : entry.question}</span>
         <span className={`muted ${styles.preview}`}>{preview}</span>
         <span className="eyebrow">{STATUS_LABEL[entry.status]}</span>
       </button>

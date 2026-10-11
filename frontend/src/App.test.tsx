@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,6 +28,8 @@ function holdAsk() {
   return (response: ResultEvent) => act(async () => answer(response))
 }
 
+// The input bar has its own status line, so look inside the entries.
+const entryStatus = () => within(screen.getByRole('list')).getByRole('status')
 const textBox = () => screen.getByPlaceholderText(PLACEHOLDER)
 const askButton = () => screen.getByRole('button', { name: 'Ask' })
 const chips = () => EXAMPLE_QUESTIONS.map((q) => screen.getByRole('button', { name: q }))
@@ -149,13 +151,13 @@ describe('entries', () => {
     })
     render(<App />)
     await userEvent.type(textBox(), 'Question{Enter}')
-    expect(screen.getByRole('status')).toHaveTextContent('Thinking...')
+    expect(entryStatus()).toHaveTextContent('Thinking...')
 
     await act(async () => progress('running_query', 2))
-    expect(screen.getByRole('status')).toHaveTextContent('Running a query...')
+    expect(entryStatus()).toHaveTextContent('Running a query...')
 
     await act(async () => finish(answered()))
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('list')).queryByRole('status')).not.toBeInTheDocument()
     expect(screen.getAllByText(fixtures.value.answer).length).toBeGreaterThan(0)
   })
 })

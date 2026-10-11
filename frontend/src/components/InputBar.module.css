@@ -4,6 +4,15 @@
   background: var(--color-bg);
 }
 
+/* Stays in the page when empty so screen readers announce what is put into it. */
+.status {
+  margin: 0 0 var(--space-2);
+}
+
+.status:empty {
+  margin: 0;
+}
+
 .row {
   display: flex;
   gap: var(--space-2);
