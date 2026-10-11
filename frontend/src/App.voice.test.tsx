@@ -177,7 +177,8 @@ describe('what is disabled while recording and transcribing', () => {
     await click(mic())
     expect(mic()).not.toHaveAttribute('aria-disabled')
     expect(textBox()).toHaveAttribute('readonly')
-    expect(askButton()).toBeDisabled()
+    expect(askButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(askButton()).not.toBeDisabled() // aria-disabled keeps keyboard focus on the button
     for (const question of EXAMPLE_QUESTIONS) {
       expect(screen.getByRole('button', { name: question })).toBeDisabled()
     }

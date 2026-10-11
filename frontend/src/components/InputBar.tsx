@@ -75,7 +75,8 @@ export function InputBar({ busy, voice, onSubmit }: Props) {
             setText(event.target.value)
           }}
         />
-        <button type="submit" className="btn" disabled={!question || locked}>
+        {/* aria-disabled, not disabled: the button keeps keyboard focus after Enter on it. handleSubmit does the guarding. */}
+        <button type="submit" className="btn" aria-disabled={!question || locked || undefined}>
           Ask
         </button>
       </div>

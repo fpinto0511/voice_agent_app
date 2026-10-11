@@ -48,7 +48,7 @@ Run against the deployed preview or `npm run dev` with the real backend, unless 
 - [ ] Speech starts and the answer is audible on Chrome, Firefox, Safari on desktop and iPhone Safari (first question after page load included).
 - [ ] The whole-clip fallback path plays (for example Firefox, or force it with `MediaSource` off in the console).
 - [ ] Replay works; asking a new question stops the previous audio.
-- [ ] Stop appears next to Replay while the audio loads or plays, stops it, and Replay still works afterwards (keyboard: Tab to Stop, Enter).
+- [ ] Replay turns into Stop while the audio loads or plays, stops it, and reads Replay again afterwards; focus stays on that button (keyboard: Tab to it, Enter twice).
 - [ ] With `scenario:tts-fail` on the mock server, the answer still shows and "Voice unavailable" appears.
 
 ## Look

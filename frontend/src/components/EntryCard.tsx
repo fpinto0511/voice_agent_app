@@ -88,19 +88,16 @@ function AnsweredBody({ result, audio, onReplay, onStop, timings }: BodyProps) {
   const refusal = result.status !== 'answered'
   // `table` entries already show their rows (FR-FE-25).
   const canShowData = ['bar', 'line', 'value'].includes(result.chart_spec.type)
+  const speaking = audio?.state === 'loading' || audio?.state === 'playing'
 
   return (
     <>
       {onReplay && (
         <div className={styles.voice}>
-          <button type="button" className="btn btn-secondary" disabled={audio?.state === 'loading'} onClick={onReplay}>
-            Replay
+          {/* One button that turns into Stop while the audio loads or plays, so keyboard focus stays on it. */}
+          <button type="button" className="btn btn-secondary" onClick={speaking && onStop ? onStop : onReplay}>
+            {speaking && onStop ? 'Stop audio' : 'Replay'}
           </button>
-          {onStop && (audio?.state === 'loading' || audio?.state === 'playing') && (
-            <button type="button" className="btn btn-secondary" aria-label="Stop audio" onClick={onStop}>
-              Stop
-            </button>
-          )}
           {audio?.state === 'unavailable' && <span className="muted">Voice unavailable</span>}
         </div>
       )}

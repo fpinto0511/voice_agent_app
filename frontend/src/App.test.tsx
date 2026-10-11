@@ -124,10 +124,11 @@ describe('text box', () => {
 
   it('does not submit empty or whitespace-only text', async () => {
     render(<App />)
-    expect(askButton()).toBeDisabled()
+    expect(askButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(askButton()).not.toBeDisabled() // aria-disabled keeps keyboard focus on the button
     await userEvent.type(textBox(), '{Enter}')
     await userEvent.type(textBox(), '   {Enter}')
-    expect(askButton()).toBeDisabled()
+    expect(askButton()).toHaveAttribute('aria-disabled', 'true')
     expect(mockedAsk).not.toHaveBeenCalled()
   })
 })
@@ -138,12 +139,13 @@ describe('while a question is running', () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }))
     expect(textBox()).toHaveAttribute('readonly')
-    expect(askButton()).toBeDisabled()
+    expect(askButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(askButton()).not.toBeDisabled() // aria-disabled keeps keyboard focus on the button
 
     await answer(answered())
     expect(textBox()).not.toHaveAttribute('readonly')
     await userEvent.type(textBox(), 'next')
-    expect(askButton()).toBeEnabled()
+    expect(askButton()).not.toHaveAttribute('aria-disabled')
   })
 })
 
