@@ -122,3 +122,23 @@ def test_adding_a_table_changes_the_prompt_without_code_changes():
 
 def test_prompt_version_is_a_non_empty_string():
     assert isinstance(PROMPT_VERSION, str) and PROMPT_VERSION
+
+
+def test_prompt_tells_the_model_to_answer_as_soon_as_a_query_answers_it():
+    prompt = build_system_prompt(SMALL).lower()
+    assert "as soon as" in prompt and "call final_answer" in prompt
+    assert "do not run extra" in prompt  # no verification, comparison or exploration queries
+
+
+def test_prompt_limits_the_answer_to_numbers_from_the_last_query():
+    prompt = build_system_prompt(SMALL).lower()
+    assert "only what was asked" in prompt
+    assert "do not add" in prompt and "rows of your last query" in prompt
+
+
+def test_prompt_tells_the_model_to_pick_the_plain_meaning_instead_of_hedging():
+    assert "plain meaning" in build_system_prompt(SMALL).lower()
+
+
+def test_prompt_version_is_4():
+    assert PROMPT_VERSION == "4"
