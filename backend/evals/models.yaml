@@ -1,11 +1,11 @@
 # Models the runner can test (FR-EV-21). Adding one is one adapter and one entry here.
-# requests_per_minute is the throttle (FR-EV-23). UNVERIFIED placeholder: Google's rate-limits page gives no
-# free-tier numbers and points to AI Studio, so read your key's real limits there and set them before a full run.
+# requests_per_minute is the throttle (FR-EV-23). 30 is a safe value for the paid tier (billing is on, capped at
+# 5 euros a month); the free tier is stricter, so lower it if billing is turned off. Retried 429s cover a wrong value.
 gemini-flash:
   provider: gemini
   model_id: gemini-3.8-flash
-  requests_per_minute: 10
+  requests_per_minute: 30
 gemini-flash-lite:
   provider: gemini
   model_id: gemini-3.5-flash-lite
-  requests_per_minute: 10
+  requests_per_minute: 30

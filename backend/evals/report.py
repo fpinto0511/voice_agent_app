@@ -27,6 +27,8 @@ def summarise_group(results: list[dict], price: dict) -> dict:
             "rescued": sum(r["validation_rescued"] for r in results),
             "false_alarms": sum(r["false_alarm"] for r in results),
         },
+        "tool_calls": dict(Counter(tool for r in results for tool in r.get("tools_used", []))),
+        "questions_using_find_entity": sum("find_entity" in r.get("tools_used", []) for r in results),
         "p50_ms": percentile([r["agent_ms"] for r in ran], 50),
         "p95_ms": percentile([r["agent_ms"] for r in ran], 95),
         "cost_per_question": (
@@ -83,6 +85,8 @@ def render_markdown(meta: dict, summaries: dict[str, dict]) -> str:
             "",
             "- result match for off-topic, unanswerable and ambiguous questions is the status or outcome check",
             f"- number check: {checks['blocked']} blocked, {checks['rescued']} rescued, {checks['false_alarms']} false alarms",
+            "- tool calls: " + (", ".join(f"{tool} {n}" for tool, n in sorted(total["tool_calls"].items())) or "not recorded")
+            + f"; find_entity used in {total['questions_using_find_entity']} of {total['n']} questions",
             f"- agent time: p50 {seconds(total['p50_ms'])}, p95 {seconds(total['p95_ms'])} (waiting excluded)",
             f"- cost per question (equivalent paid price): {money(total['cost_per_question'])}",
             "- failures by reason: " + (", ".join(f"{r} {n}" for r, n in sorted(total["failures"].items())) or "none"),

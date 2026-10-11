@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 import duckdb
 
 from app import catalog
+from app.agent.lookup import find_entities
 from app.agent.provider import LLMProvider, ToolCall
 from app.agent.tools import TOOLS, check_arguments, query_result_for_llm
 from app.agent.validate import MAX_ANSWER_CHARS, check_length, unmatched_numbers
@@ -54,6 +55,7 @@ class AgentResult:
     usage: Usage = field(default_factory=Usage)
     validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
     validation_rescued: int = 0  # answers that passed after a refusal
+    tools_used: list[str] = field(default_factory=list)  # the tool of every call, in order, for the eval report
     refused_answers: list[str] = field(default_factory=list)  # their text, for the eval's false-alarm count
     literal_refused: int = 0  # final answers refused because the last query read no data table
 
@@ -77,7 +79,7 @@ def stage_for(call: ToolCall, failed_sql: int) -> str:
         return "retrying_query" if failed_sql else "running_query"
     if call.name == "final_answer":
         return "writing_answer"
-    return "reading_schema"  # list_tables, describe_table
+    return "reading_schema"  # list_tables, describe_table, find_entity
 
 
 def ms_since(started: float) -> float:
@@ -116,6 +118,7 @@ def run_agent(
         if call is None:
             messages.append({"role": "user", "content": USE_A_TOOL})
             continue
+        result.tools_used.append(call.name)
 
         error = check_arguments(call.name, call.args)
         if error is None:
@@ -162,6 +165,8 @@ def run_agent(
                 content = query_result_for_llm(query)
             finally:
                 result.sql_ms += ms_since(started)
+        elif call.name == "find_entity":
+            content = json.dumps({"matches": find_entities(cursor, call.args["text"], call.args.get("kind"))})
         elif call.name == "list_tables":
             content = json.dumps(catalog.list_tables())
         else:  # describe_table

@@ -89,7 +89,7 @@ data: {"stage": "running_query", "step": 2}
 
 ```
 
-- The server sends stage names only; the frontend maps them to labels.
+- The server sends stage names only; the frontend maps them to labels. A `find_entity` lookup is reported as `reading_schema`.
 - After the stream has opened the HTTP status is already 200, so every later failure (for example `llm_unavailable`) arrives as an `error` event.
 - If the connection ends without a terminal event, the client treats it as a lost connection. There is no resume.
 - If the client disconnects, the server stops the agent loop before its next LLM call. The call already in flight cannot be interrupted; it finishes and its reply is dropped (implemented in `backend/app/routes/ask.py`, `event_stream`).

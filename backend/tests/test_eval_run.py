@@ -54,6 +54,7 @@ def test_a_correct_answer_matches_the_reference_and_the_text(cursor, prompt, que
     assert (result["result_match"], result["exact_shape"], result["answer_text_ok"]) == (True, True, True)
     assert result["failure_reason"] is None and result["passed"] is True
     assert (result["steps"], result["failed_sql"]) == (2, 0)
+    assert result["tools_used"] == ["run_sql", "final_answer"]
 
 
 @pytest.mark.data
@@ -124,7 +125,8 @@ def test_a_provider_error_is_recorded_not_raised(cursor, prompt, questions):
 
     result = run_question(questions["simple-01"], Down(), cursor, prompt)
     assert result["status"] == "error" and result["failure_reason"] == "provider_error"
-    assert result["error"] == "Gemini returned HTTP 400"  # the adapter's message carries the status, never the key
+    assert result["error"] == "Gemini returned HTTP 400"
+    assert result["tools_used"] == []  # nothing was recorded before the provider failed  # the adapter's message carries the status, never the key
 
 
 @pytest.mark.data

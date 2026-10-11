@@ -1,0 +1,32 @@
+# Tuning log
+
+How the tuning-set result changed as the prompt and agent changed. One row per measured change, newest last. Only the tuning set is used here: the holdout set is run once, with `--final`, for the published number (FR-EV-3).
+
+Model for the series: `gemini-flash-lite` (`gemini-3.5-flash-lite`), the model the app uses, temperature 0, 6 steps, 30 requests per minute. Results are in `docs/evals/results/`. One run per row, so a difference of one or two questions is within the run-to-run noise.
+
+| Version | Change | Passed (tuning) | Failures by reason | Agent time p50 / p95 | Cost per question | Results file |
+|---|---|---|---|---|---|---|
+| v3 (baseline) | The prompt as first built | 26 of 41 (63%) | step_limit 13, wrong_result 2 | 3.8 s / 6.1 s | $0.0038 | `2026-10-11-gemini-flash-lite-run1` |
+| v4 | Answer as soon as a query answers it, no extra checks, plain meaning of the question, only numbers from the last query | 31 of 41 (76%) | step_limit 8, wrong_result 2 | 3.7 s / 6.6 s | $0.0038 | `2026-10-11-gemini-flash-lite-run2` |
+| v5 | Adds the `find_entity` tool (fuzzy name lookup, issue #62) and a Names section in the prompt, on top of v4 | 36 of 41 (88%) | number_check_blocked 1, step_limit 3, wrong_result 1 | 3.4 s / 5.0 s | $0.0038 | `2026-10-11-gemini-flash-lite-run3` |
+
+Reference, not part of the series: the first baseline ran on `gemini-flash` (`gemini-3.8-flash`) and passed 15 of 41 (37%), with agent time p50 14.8 s and $0.012 per question (`2026-10-11-gemini-flash-run1`). Flash-Lite passed every question Flash passed and 11 more. Flash used 142 output tokens per call against 41 for Flash-Lite and ran out of steps on 30 questions against 21: on this task it explores and double-checks where Flash-Lite just answers. We moved the series to Flash-Lite because it is the model the app uses. A v4 run on Flash was stopped after 11 questions (all of them passed).
+
+v5 still fails `simple-07` (a new `step_limit`, to be traced), `join-12` (two players named Otávio), `aggregate-08` (the number check refuses season labels such as 2016/17), `ambiguous-07` and `ambiguous-09`. The result records do not yet say which tools were called, so the v5 gain cannot be credited to `find_entity` directly.
+
+## What the traces showed for v3
+
+Six failing questions were traced step by step (`simple-05`, `simple-04`, `simple-02`, `aggregate-06`, `ambiguous-05`, `join-01`).
+
+1. The agent often had the right result by step 2 and kept going: re-checking, comparing other readings, exploring other tables.
+2. Final sentences added facts that were not in the rows (a snapshot year, a record value), so the number check refused them and used up the one retry.
+3. One to two steps went on `describe_table`, because the schema is over the 3,000-token inline budget.
+4. Questions about a league ("Süper Lig") spent all 6 steps searching for it: the data stores slugs such as `super-lig` and the country as `Türkiye`.
+
+v4 targeted 1 and 2, v5 targeted 4 (and ambiguous names). Candidates, one change at a time:
+- v6: on the last allowed step offer only `final_answer`, so the agent commits to the rows it has instead of ending with "could not work out an answer" (a third of the remaining failures are `step_limit`).
+- v7: Gemini `AUTO` function-calling mode instead of forcing a tool call every turn.
+- Season labels in the number check (aggregate-08) and the Otavio-style duplicate-name trap (join-12).
+- Record the tools called per question in the result files.
+- Inline the full schema to save the `describe_table` step.
+- Then the holdout set, once, with `--final --runs 3`, on Flash-Lite.

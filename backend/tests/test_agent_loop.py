@@ -70,6 +70,21 @@ def test_happy_path_uses_all_tools_and_returns_sql_and_rows_of_the_query(cursor)
     assert result.failed_sql == 0
 
 
+def test_the_tools_called_are_kept_in_order(cursor):
+    llm = FakeLLM([tool_reply("list_tables"), tool_reply("describe_table", name="clubs"), good_query(), finish()])
+    assert run_agent("q", llm, cursor).tools_used == ["list_tables", "describe_table", "run_sql", "final_answer"]
+
+
+def test_an_unknown_tool_and_a_repeated_tool_are_kept_too(cursor):
+    llm = FakeLLM([tool_reply("search_web", q="x"), good_query(), good_query(), finish()])
+    assert run_agent("q", llm, cursor).tools_used == ["search_web", "run_sql", "run_sql", "final_answer"]
+
+
+def test_a_step_with_no_tool_call_adds_nothing_to_the_tools_used(cursor):
+    llm = FakeLLM([text_reply("thinking out loud"), good_query(), finish()])
+    assert run_agent("q", llm, cursor).tools_used == ["run_sql", "final_answer"]
+
+
 def test_first_message_is_the_question_and_the_system_prompt_comes_first_when_given(cursor):
     llm = FakeLLM([finish("off_topic", "Football only.")])
     run_agent("Hello?", llm, cursor, system_prompt="You are a football analyst.")
