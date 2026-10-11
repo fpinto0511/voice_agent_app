@@ -1,18 +1,21 @@
 import type { AskResponse } from '../api/types'
+import { BarChartView } from './BarChartView'
 import { DataTable } from './DataTable'
+import { LineChartView } from './LineChartView'
+import { ValueTile } from './ValueTile'
 
-/**
- * Draws `chart_spec` (FR-FE-24). Only `table` and unknown types are drawn so far; the chart
- * issues (#36, #37) replace the `value`, `bar` and `line` branch and nothing else changes.
- */
+/** Draws `chart_spec` from `rows` as received (FR-FE-24). `table`, unknown types and unusable specs get the table. */
 export function ChartView({ result }: { result: AskResponse }) {
-  switch (result.chart_spec.type) {
+  const { rows, chart_spec: spec } = result
+  const hasAxes = Boolean(spec.x && spec.y?.length)
+  switch (spec.type) {
     case 'value':
+      return <ValueTile rows={rows} spec={spec} />
     case 'bar':
+      return hasAxes ? <BarChartView rows={rows} spec={spec} /> : <DataTable rows={rows} />
     case 'line':
-      // Chart slot (#36). Until then "Show data" is the only way to see these rows.
-      return null
+      return hasAxes ? <LineChartView rows={rows} spec={spec} /> : <DataTable rows={rows} />
     default:
-      return <DataTable rows={result.rows} />
+      return <DataTable rows={rows} />
   }
 }
