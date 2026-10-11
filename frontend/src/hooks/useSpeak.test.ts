@@ -260,3 +260,29 @@ describe('useSpeak stop and replay', () => {
     expect(result.current.audio[4]).toMatchObject({ state: 'playing', playingAt: first })
   })
 })
+
+describe('useSpeak unlock', () => {
+  it('the silent clip does not change the entry that was spoken before', async () => {
+    audioOf(bytes(1))
+    const { result } = setup()
+    await act(() => result.current.speak(1, 'Hi', undefined))
+    await FakeAudio.last.fire('playing')
+    await FakeAudio.last.fire('ended')
+    expect(result.current.audio[1].state).toBe('idle')
+
+    act(() => result.current.unlock())
+    await FakeAudio.last.fire('playing') // the silence starts
+    expect(result.current.audio[1].state).toBe('idle')
+    await FakeAudio.last.fire('error')
+    expect(result.current.audio[1].state).toBe('idle')
+  })
+
+  it('the next speak still reacts to the element after an unlock', async () => {
+    audioOf(bytes(1))
+    const { result } = setup()
+    act(() => result.current.unlock())
+    await act(() => result.current.speak(2, 'Hi', undefined))
+    await FakeAudio.last.fire('playing')
+    expect(result.current.audio[2].state).toBe('playing')
+  })
+})

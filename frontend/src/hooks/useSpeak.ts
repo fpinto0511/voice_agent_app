@@ -66,13 +66,6 @@ export function useSpeak() {
     return element.current
   }, [set])
 
-  /** Call inside a click handler, before any await (FR-FE-40). */
-  const unlock = useCallback(() => {
-    const el = getElement()
-    el.src = SILENCE
-    void el.play().catch(() => {})
-  }, [getElement])
-
   const stop = useCallback(() => {
     const running = current.current
     current.current = null
@@ -82,6 +75,17 @@ export function useSpeak() {
     objectUrl.current = null
     if (running) set(running.id, (a) => (a?.state === 'unavailable' ? a : { state: 'idle' }))
   }, [set])
+
+  /**
+   * Call inside a click handler, before any await (FR-FE-40). It stops whatever is running first,
+   * so the silent clip's events find no current entry and change nothing.
+   */
+  const unlock = useCallback(() => {
+    stop()
+    const el = getElement()
+    el.src = SILENCE
+    void el.play().catch(() => {})
+  }, [getElement, stop])
 
   const setSource = useCallback(
     (el: HTMLAudioElement, url: string) => {
