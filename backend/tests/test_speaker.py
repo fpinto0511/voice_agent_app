@@ -1,6 +1,7 @@
 """The LRU cache, the daily character budget and failure handling around the TTS client (FR-ST-13, FR-ST-14, FR-ST-15)."""
 
 import threading
+import time
 
 import pytest
 
@@ -189,3 +190,74 @@ def test_the_budget_is_charged_once_the_first_byte_has_arrived_even_if_the_strea
     play(speaker, "a" * 60)
     with pytest.raises(ApiError):
         speaker.open("b" * 60)
+
+
+def test_concurrent_misses_cannot_exceed_the_budget():
+    release = threading.Event()
+
+    class Slow(FakeTts):
+        def stream_speech(self, text):
+            self.texts.append(text)
+            assert release.wait(timeout=5)
+            yield b"audio"
+
+    tts = Slow()
+    speaker = make_speaker(tts, budget=100)
+    outcomes = []
+
+    def ask(n):
+        try:
+            outcomes.append(len(list(speaker.open(f"{n}" * 60))))
+        except ApiError:
+            outcomes.append("refused")
+
+    threads = [threading.Thread(target=ask, args=(n,)) for n in range(5)]
+    for t in threads:
+        t.start()
+    deadline = time.monotonic() + 3
+    while len(outcomes) < 4 and time.monotonic() < deadline:  # four are refused while the first waits for its audio
+        threading.Event().wait(0.01)
+    release.set()
+    for t in threads:
+        t.join()
+    assert outcomes.count("refused") == 4
+    assert tts.calls == 1
+
+
+def test_a_cache_hit_still_works_when_the_budget_is_exhausted():
+    tts = FakeTts()
+    speaker = make_speaker(tts, budget=60)
+    play(speaker, "a" * 60)
+    with pytest.raises(ApiError):
+        speaker.open("b" * 10)
+    assert play(speaker, "a" * 60) == b"a" * 60
+    assert tts.calls == 1
+
+
+def test_abandoning_a_stream_closes_the_upstream():
+    closed = []
+
+    class Tracked(FakeTts):
+        def stream_speech(self, text):
+            try:
+                yield b"one"
+                yield b"two"
+            finally:
+                closed.append(True)
+
+    chunks = make_speaker(Tracked()).open("Hi")
+    next(chunks)
+    chunks.close()
+    assert closed == [True]
+
+
+def test_an_empty_upstream_refunds_the_reservation():
+    class Empty(FakeTts):
+        def stream_speech(self, text):
+            raise TtsError("no audio")
+            yield b""
+
+    speaker = make_speaker(Empty(), budget=100)
+    with pytest.raises(ApiError):
+        speaker.open("a" * 100)
+    assert speaker.chars_used == 0

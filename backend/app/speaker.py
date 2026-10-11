@@ -47,29 +47,30 @@ class Speaker:
             if key in self.cache:
                 self.cache.move_to_end(key)
                 return iter([self.cache[key]])
-            self.check_budget(text)
+            self.reserve(text)  # check and charge in one step, so concurrent misses cannot overspend
 
         chunks = self.tts.stream_speech(text)
         try:
             first = next(chunks)
         except TtsError as error:
+            self.refund(text)  # a failed call costs nothing
             logger.warning("text-to-speech failed before any audio: %s", error)
             raise ApiError("tts_unavailable", "Speech is unavailable right now. The answer is shown as text.") from None
-        with self.lock:
-            self.chars_used += len(text)  # charged on the first byte: a failed call costs nothing
         return self.relay(key, first, chunks)
 
     def relay(self, key: str, first: bytes, chunks: Iterator[bytes]) -> Iterator[bytes]:
         """Pass the audio on, and cache it only if the whole stream arrived."""
         audio = [first]
-        yield first
         try:
+            yield first
             for chunk in chunks:
                 audio.append(chunk)
                 yield chunk
         except TtsError as error:
             logger.warning("text-to-speech stopped after the first byte: %s", error)
             return  # no retry; the browser holds a partial clip and offers replay (FR-ST-15)
+        finally:
+            chunks.close()  # also when the browser goes away: this closes the ElevenLabs response
         self.remember(key, b"".join(audio))
 
     def remember(self, key: str, audio: bytes) -> None:
@@ -79,13 +80,19 @@ class Speaker:
             while len(self.cache) > self.max_entries:
                 self.cache.popitem(last=False)
 
-    def check_budget(self, text: str) -> None:
+    def reserve(self, text: str) -> None:
+        """Take len(text) from today's budget, or refuse. Call with the lock held."""
         today = int(self.clock() // DAY)
         if self.day != today:
             self.day = today
             self.chars_used = 0
         if self.chars_used + len(text) > self.daily_char_budget:
             raise ApiError("tts_unavailable", "Today's speech allowance is used up. The answer is shown as text.")
+        self.chars_used += len(text)
+
+    def refund(self, text: str) -> None:
+        with self.lock:
+            self.chars_used -= len(text)
 
     def cache_key(self, text: str) -> str:
         parts = (text, self.tts.voice_id, self.tts.model, self.tts.output_format)
