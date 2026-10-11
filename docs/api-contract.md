@@ -91,7 +91,10 @@ data: {"stage": "running_query", "step": 2}
 - The server sends stage names only; the frontend maps them to labels.
 - After the stream has opened the HTTP status is already 200, so every later failure (for example `llm_unavailable`) arrives as an `error` event.
 - If the connection ends without a terminal event, the client treats it as a lost connection. There is no resume.
-- If the client disconnects, the server stops the agent loop.
+- If the client disconnects, the server stops the agent loop before its next LLM call. The call already in flight cannot be interrupted; it finishes and its reply is dropped (implemented in `backend/app/routes/ask.py`, `event_stream`).
+- The response carries `Cache-Control: no-cache` and `X-Accel-Buffering: no`. One stream counts as one ask for the limits.
+- An unexpected server failure after the stream has opened arrives as `error` with the code `internal_error` (no detail in the message). It exists only in the stream; the JSON form returns a plain 500.
+- `timings` values are integers in milliseconds, rounded down, so `total_ms >= llm_ms + sql_ms`.
 - `/api/transcribe` and `/api/speak` do not stream JSON. Both also return a `Server-Timing` header.
 
 ## Other additions from the streaming interview
