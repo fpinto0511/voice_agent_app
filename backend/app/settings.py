@@ -65,7 +65,8 @@ def get_settings() -> Settings:
         TTS_MODEL=os.environ.get("TTS_MODEL", "eleven_flash_v2_5"),
         TTS_OUTPUT_FORMAT=os.environ.get("TTS_OUTPUT_FORMAT", "mp3_44100_64"),
         TTS_CACHE_MAX_ENTRIES=int(os.environ.get("TTS_CACHE_MAX_ENTRIES", "50")),
-        # A first guess: Flash costs about half a credit per character, so this is well inside the free tier's month.
-        TTS_DAILY_CHAR_BUDGET=int(os.environ.get("TTS_DAILY_CHAR_BUDGET", "1500")),
+        # A first guess, per instance. If Flash costs about 0.5 credit per character (unverified), 600 x 30 days is
+        # about 9,000 credits, just under a 10,000-credit free tier. With several instances the total is a multiple.
+        TTS_DAILY_CHAR_BUDGET=int(os.environ.get("TTS_DAILY_CHAR_BUDGET", "600")),
         ELEVENLABS_API_KEY=os.environ.get("ELEVENLABS_API_KEY", ""),
     )

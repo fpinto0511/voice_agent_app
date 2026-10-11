@@ -17,7 +17,7 @@ def test_tts_defaults(monkeypatch):
     assert settings.TTS_MODEL == "eleven_flash_v2_5"
     assert settings.TTS_OUTPUT_FORMAT == "mp3_44100_64"
     assert settings.TTS_CACHE_MAX_ENTRIES == 50
-    assert settings.TTS_DAILY_CHAR_BUDGET == 1500
+    assert settings.TTS_DAILY_CHAR_BUDGET == 600
 
 
 def test_tts_values_can_be_overridden(monkeypatch):

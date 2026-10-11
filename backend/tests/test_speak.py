@@ -142,3 +142,13 @@ def test_an_invalid_request_uses_no_rate_limit_quota():
 
 def test_the_app_builds_its_speaker_without_a_startup_hook():
     assert isinstance(create_app().state.speaker, Speaker)
+
+
+def test_a_cache_hit_has_a_server_timing_header_and_works_with_the_budget_used_up():
+    client, requests = make_client()
+    speak(client)
+    client.app.state.speaker.daily_char_budget = 0
+    again = speak(client)
+    assert again.status_code == 200
+    assert again.headers["server-timing"].startswith("ttfb;dur=")
+    assert len(requests) == 1

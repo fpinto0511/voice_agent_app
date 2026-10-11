@@ -172,7 +172,7 @@ def test_a_read_error_after_a_200_but_before_the_first_byte_is_retried_once():
 
 
 def test_two_read_errors_before_the_first_byte_raise_tts_error():
-    broken = lambda: httpx.Response(200, stream=FailsBeforeFirstByte())  # noqa: E731
+    broken = lambda: httpx.Response(200, stream=FailsBeforeFirstByte())
     upstream = Upstream(broken(), broken())
     with pytest.raises(TtsError):
         list(make_client(upstream).stream_speech("Hi"))
