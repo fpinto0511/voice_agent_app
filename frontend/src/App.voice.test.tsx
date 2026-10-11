@@ -14,6 +14,8 @@ import { installFakeMic, removeFakeMic } from './test-utils/fakeMic'
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
 vi.mock('./api/askStream')
+const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn() }))
+vi.mock('./hooks/useSpeak', () => ({ useSpeak: () => speaker }))
 const mocked = vi.mocked(api)
 const mockedAsk = vi.mocked(askStream)
 
@@ -202,5 +204,15 @@ describe('accessibility', () => {
     vi.stubGlobal('MediaRecorder', undefined)
     const blocked = render(<App />)
     expect(await axe(blocked.container)).toHaveNoViolations()
+  })
+})
+
+describe('audio unlock', () => {
+  it('is called inside the mic click, because the answer arrives long after the gesture', async () => {
+    installFakeMic()
+    mocked.getHealth.mockResolvedValue()
+    render(<App />)
+    await click(mic())
+    expect(speaker.unlock).toHaveBeenCalledTimes(1)
   })
 })

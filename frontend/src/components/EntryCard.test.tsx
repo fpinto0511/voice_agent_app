@@ -6,6 +6,7 @@ import { ApiError, userMessage } from '../api/errors'
 import type { AskResponse } from '../api/types'
 import { fixtures, type FixtureName } from '../fixtures'
 import type { Entry } from '../hooks/entriesReducer'
+import type { EntryAudio } from '../hooks/useSpeak'
 import { EntryCard } from './EntryCard'
 
 const entryFor = (name: FixtureName, overrides: Partial<Entry> = {}): Entry => ({
@@ -152,7 +153,54 @@ describe('EntryCard failed and pending', () => {
   })
 })
 
+describe('EntryCard voice', () => {
+  function setupVoice(entry: Entry, audio?: EntryAudio) {
+    const onReplay = vi.fn()
+    render(<EntryCard entry={entry} onToggle={vi.fn()} onRetry={vi.fn()} audio={audio} onReplay={onReplay} />)
+    return { onReplay }
+  }
+
+  it('an answered entry has a Replay button that calls onReplay with its id', async () => {
+    const { onReplay } = setupVoice(entryFor('bar', { id: 9 }), { state: 'idle' })
+    await userEvent.click(screen.getByRole('button', { name: 'Replay' }))
+    expect(onReplay).toHaveBeenCalledExactlyOnceWith(9)
+    expect(screen.queryByText('Voice unavailable')).not.toBeInTheDocument()
+  })
+
+  it('a refusal can be replayed too', () => {
+    setupVoice(entryFor('no-answer'), { state: 'idle' })
+    expect(screen.getByRole('button', { name: 'Replay' })).toBeInTheDocument()
+  })
+
+  it('unavailable voice: the text, the chart and the Answered status stay, with a message and Replay', () => {
+    setupVoice(entryFor('bar'), { state: 'unavailable' })
+    expect(screen.getByText('Voice unavailable')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Replay' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Question for bar/ })).toHaveTextContent('Answered')
+    expect(screen.getAllByText(fixtures.bar.answer).length).toBeGreaterThan(0)
+  })
+
+  it('Replay waits while the audio is loading', () => {
+    setupVoice(entryFor('bar'), { state: 'loading' })
+    expect(screen.getByRole('button', { name: 'Replay' })).toBeDisabled()
+  })
+
+  it('no Replay without an onReplay handler, and none on pending or failed entries', () => {
+    setup(entryFor('bar'))
+    expect(screen.queryByRole('button', { name: 'Replay' })).not.toBeInTheDocument()
+    setupVoice(failedEntry('Connection lost.', 8), { state: 'idle' })
+    expect(screen.queryByRole('button', { name: 'Replay' })).not.toBeInTheDocument()
+  })
+})
+
 describe('EntryCard accessibility', () => {
+  it('has no axe violations with the voice controls and "Voice unavailable"', async () => {
+    const { container } = render(
+      <EntryCard entry={entryFor('bar')} onToggle={vi.fn()} onRetry={vi.fn()} audio={{ state: 'unavailable' }} onReplay={vi.fn()} />,
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it.each([
     ['answered', entryFor('bar')],
     ['refusal', entryFor('no-answer')],

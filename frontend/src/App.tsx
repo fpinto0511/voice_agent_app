@@ -6,11 +6,25 @@ import { ExampleChips } from './components/ExampleChips'
 import { InputBar } from './components/InputBar'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { useAsk } from './hooks/useAsk'
+import { useSpeak } from './hooks/useSpeak'
 import { useVoiceInput } from './hooks/useVoiceInput'
 
 export default function App() {
-  const { entries, busy, submit, toggle, retry } = useAsk()
-  const voice = useVoiceInput((question) => submit(question, 'voice'))
+  const speaker = useSpeak()
+  const { entries, busy, submit, toggle, retry } = useAsk({
+    onStart: speaker.stop,
+    // Speech starts here, in parallel with drawing the answer (FR-ST-27).
+    onAnswered: (id, result) => speaker.speak(id, result.answer, result.signature),
+  })
+  const voiceInput = useVoiceInput((question) => submit(question, 'voice'))
+  // The answer to a spoken question arrives long after the click, so audio is unlocked on the mic click.
+  const voice = {
+    ...voiceInput,
+    toggle: () => {
+      speaker.unlock()
+      voiceInput.toggle()
+    },
+  }
   const newest = useRef<HTMLLIElement>(null)
   const newestId = entries.at(-1)?.id
 
@@ -26,6 +40,12 @@ export default function App() {
     newest.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
   }, [newestId])
 
+  // Audio must be unlocked inside the user's click or key press, before anything is awaited (FR-FE-40).
+  function ask(question: string) {
+    speaker.unlock()
+    submit(question, 'text')
+  }
+
   return (
     <div className={styles.page}>
       <main className={styles.column}>
@@ -38,21 +58,27 @@ export default function App() {
             <ExampleChips
               questions={EXAMPLE_QUESTIONS}
               disabled={busy || voice.state !== 'idle'}
-              onPick={(question) => submit(question, 'text')}
+              onPick={ask}
             />
           </section>
         ) : (
           <ol className={styles.entries}>
             {entries.map((entry) => (
               <li key={entry.id} ref={entry.id === newestId ? newest : undefined}>
-                <EntryCard entry={entry} onToggle={toggle} onRetry={retry} />
+                <EntryCard
+                  entry={entry}
+                  onToggle={toggle}
+                  onRetry={retry}
+                  audio={speaker.audio[entry.id]}
+                  onReplay={speaker.replay}
+                />
               </li>
             ))}
           </ol>
         )}
       </main>
       <div className={styles.pinned}>
-        <InputBar busy={busy} voice={voice} onSubmit={(question) => submit(question, 'text')} />
+        <InputBar busy={busy} voice={voice} onSubmit={ask} />
       </div>
     </div>
   )
