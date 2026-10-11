@@ -1,6 +1,7 @@
 """The agent loop (FR-BE-10..14, 18): ask the LLM, run the tool it picks, feed the result back, repeat."""
 
 import json
+import logging
 from dataclasses import dataclass, field
 
 import duckdb
@@ -8,7 +9,10 @@ import duckdb
 from app import catalog
 from app.agent.provider import LLMProvider
 from app.agent.tools import TOOLS, check_arguments, query_result_for_llm
+from app.agent.validate import MAX_ANSWER_CHARS, check_length, unmatched_numbers
 from app.sandbox import MAX_ROWS, QueryResult, SandboxError, run_query
+
+logger = logging.getLogger(__name__)
 
 MAX_STEPS = 6  # LLM calls per question
 MAX_FAILED_SQL = 3
@@ -37,6 +41,22 @@ class AgentResult:
     steps: int = 0
     failed_sql: int = 0
     usage: Usage = field(default_factory=Usage)
+    validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
+    validation_rescued: int = 0  # answers that passed after a refusal
+
+
+def validation_problem(answer: str, rows: list[tuple], question: str) -> str | None:
+    """What to tell the model when its answer breaks a rule; None when the answer is fine."""
+    problems = []
+    if not check_length(answer):
+        problems.append(f"Your answer is {len(answer)} characters; the limit is {MAX_ANSWER_CHARS}. Shorten it.")
+    unmatched = unmatched_numbers(answer, rows, question)
+    if unmatched:
+        problems.append(
+            f"These numbers in your answer are not in the rows: {', '.join(unmatched)}. "
+            "Use only numbers from the rows."
+        )
+    return " ".join(problems) or None
 
 
 def run_agent(
@@ -74,10 +94,18 @@ def run_agent(
                 error = NEEDS_A_QUERY
             else:
                 sql, query = last_success
-                return AgentResult(
-                    "answered", call.args["answer"], sql, query.rows, query.truncated,
-                    call.args.get("chart_spec"), result.steps, result.failed_sql, result.usage,
-                )
+                problem = validation_problem(call.args["answer"], query.rows, question)
+                if problem is None:
+                    result.status, result.answer = "answered", call.args["answer"]
+                    result.sql, result.rows, result.truncated = sql, query.rows, query.truncated
+                    result.chart_spec = call.args.get("chart_spec")
+                    result.validation_rescued = result.validation_blocked  # 1 if the retry worked
+                    return result
+                result.validation_blocked += 1
+                logger.warning("answer refused (%d): %s", result.validation_blocked, problem)
+                if result.validation_blocked > 1:  # one retry in total, shared by both checks
+                    return result
+                error = problem
 
         if error is not None:
             content = json.dumps({"error": error})
