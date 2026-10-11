@@ -80,6 +80,14 @@ describe('entriesReducer', () => {
     expect(retried[0].statusLabel).toBeUndefined()
   })
 
+  it('start keeps when the question began and how long hearing it took; retry restarts the clock', () => {
+    const started = entriesReducer([], { ...start(1), source: 'voice', startedAt: 100, heardMs: 900 })
+    expect(started[0]).toMatchObject({ startedAt: 100, heardMs: 900 })
+    const failed = entriesReducer(started, { type: 'failed', id: 1, errorMessage: 'x' })
+    const retried = entriesReducer(failed, { type: 'retry', id: 1, startedAt: 5000 })
+    expect(retried[0]).toMatchObject({ startedAt: 5000, heardMs: 900 })
+  })
+
   it('actions for an id that is no longer in the list change nothing', () => {
     const state = startMany(2)
     expect(entriesReducer(state, { type: 'failed', id: 99, errorMessage: 'x' })).toEqual(state)

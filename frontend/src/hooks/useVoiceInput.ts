@@ -6,16 +6,20 @@ import { useRecorder, type RecorderState } from './useRecorder'
 export type VoiceState = RecorderState | 'transcribing'
 
 /** Record, transcribe, then hand the question over. Failures stay here as `error` text (FR-FE-8). */
-export function useVoiceInput(onQuestion: (question: string) => void) {
+export function useVoiceInput(
+  onQuestion: (question: string, timing: { startedAt: number; heardMs?: number }) => void,
+) {
   const [transcribing, setTranscribing] = useState(false)
   const [error, setError] = useState<string>()
 
   const recorder = useRecorder(async (clip) => {
+    const startedAt = performance.now() // recording just stopped: the clock for "Audio after" (FR-FE-27)
     setTranscribing(true)
     try {
-      const question = (await transcribe(clip)).text.trim()
+      const { text, serverTimingMs } = await transcribe(clip)
+      const question = text.trim()
       // Never ask with empty text (FR-ST-3), even if the server let it through.
-      if (question) onQuestion(question)
+      if (question) onQuestion(question, { startedAt, heardMs: serverTimingMs })
       else setError(userMessage(new ApiError('no_speech', '')))
     } catch (failure) {
       setError(userMessage(failure instanceof ApiError ? failure : new ApiError('unknown', '')))

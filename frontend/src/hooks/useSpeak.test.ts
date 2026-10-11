@@ -243,4 +243,19 @@ describe('useSpeak stop and replay', () => {
     expect(speakMock).toHaveBeenCalledTimes(2)
     expect(speakMock).toHaveBeenLastCalledWith('Original text', 'sig-4', expect.any(AbortSignal))
   })
+
+  it('a replay keeps the time of the first playing event (the timings line stays the same)', async () => {
+    audioOf(bytes(1))
+    const { result } = setup()
+    await act(() => result.current.speak(4, 'Hi', undefined))
+    await FakeAudio.last.fire('playing')
+    const first = result.current.audio[4].playingAt
+    await FakeAudio.last.fire('ended')
+
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    audioOf(bytes(2))
+    await act(() => result.current.replay(4))
+    await FakeAudio.last.fire('playing')
+    expect(result.current.audio[4]).toMatchObject({ state: 'playing', playingAt: first })
+  })
 })

@@ -16,7 +16,7 @@ export default function App() {
     // Speech starts here, in parallel with drawing the answer (FR-ST-27).
     onAnswered: (id, result) => speaker.speak(id, result.answer, result.signature),
   })
-  const voiceInput = useVoiceInput((question) => submit(question, 'voice'))
+  const voiceInput = useVoiceInput((question, timing) => submit(question, 'voice', timing))
   // The answer to a spoken question arrives long after the click, so audio is unlocked on the mic click.
   const voice = {
     ...voiceInput,

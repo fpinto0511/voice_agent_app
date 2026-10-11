@@ -207,6 +207,30 @@ describe('accessibility', () => {
   })
 })
 
+describe('timings line (FR-FE-27)', () => {
+  it('voice: Heard comes from the transcription, Audio after counts from the moment recording stopped', async () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(2000) // recording stops at t=2000
+    mocked.transcribe.mockResolvedValue({ text: QUESTION, serverTimingMs: 900 })
+    speaker.audio = { 1: { state: 'playing', playingAt: 6100 } }
+    render(<App />)
+    await speak()
+    expect(screen.getByText('Heard in 0.9 s · Answered in 0.0 s · Audio after 4.1 s')).toBeInTheDocument()
+    clock.mockRestore()
+    speaker.audio = {}
+  })
+
+  it('text: counts from the moment the question was sent, with no Heard', async () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(100)
+    speaker.audio = { 1: { state: 'playing', playingAt: 4200 } }
+    render(<App />)
+    fireEvent.change(textBox(), { target: { value: QUESTION } })
+    await click(askButton())
+    expect(screen.getByText('Answered in 0.0 s · Audio after 4.1 s')).toBeInTheDocument()
+    clock.mockRestore()
+    speaker.audio = {}
+  })
+})
+
 describe('audio unlock', () => {
   it('is called inside the mic click, because the answer arrives long after the gesture', async () => {
     installFakeMic()

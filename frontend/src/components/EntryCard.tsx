@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import type { AskResponse } from '../api/types'
 import type { Entry } from '../hooks/entriesReducer'
 import type { EntryAudio } from '../hooks/useSpeak'
+import { formatTimings } from '../timings'
 import { ChartView } from './ChartView'
 import { DataTable } from './DataTable'
 import styles from './EntryCard.module.css'
@@ -51,7 +52,20 @@ export function EntryCard({ entry, onToggle, onRetry, audio, onReplay }: Props) 
             </>
           )}
           {entry.status === 'answered' && entry.result && (
-            <AnsweredBody result={entry.result} audio={audio} onReplay={onReplay && (() => onReplay(entry.id))} />
+            <AnsweredBody
+              result={entry.result}
+              audio={audio}
+              onReplay={onReplay && (() => onReplay(entry.id))}
+              timings={formatTimings({
+                heardMs: entry.heardMs,
+                answeredMs: entry.totalMs,
+                // The first playing event only: a replay does not change it (FR-FE-27).
+                audioAfterMs:
+                  audio?.playingAt !== undefined && entry.startedAt !== undefined
+                    ? audio.playingAt - entry.startedAt
+                    : undefined,
+              })}
+            />
           )}
         </div>
       )}
@@ -63,9 +77,10 @@ interface BodyProps {
   result: AskResponse
   audio?: EntryAudio
   onReplay?: () => void
+  timings: string | null
 }
 
-function AnsweredBody({ result, audio, onReplay }: BodyProps) {
+function AnsweredBody({ result, audio, onReplay, timings }: BodyProps) {
   const [showSql, setShowSql] = useState(false)
   const [showData, setShowData] = useState(false)
   const refusal = result.status !== 'answered'
@@ -103,6 +118,7 @@ function AnsweredBody({ result, audio, onReplay }: BodyProps) {
           {showData && <DataTable rows={result.rows} />}
         </>
       )}
+      {timings && <p className="muted">{timings}</p>}
     </>
   )
 }
