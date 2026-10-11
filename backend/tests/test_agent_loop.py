@@ -4,7 +4,13 @@ import duckdb
 import pytest
 
 from app.agent import loop
-from app.agent.loop import MAX_FAILED_SQL, MAX_STEPS, NO_ANSWER_MESSAGE, run_agent
+from app.agent.loop import (
+    MAX_FAILED_SQL,
+    MAX_SECONDS,
+    MAX_STEPS,
+    NO_ANSWER_MESSAGE,
+    run_agent,
+)
 from app.agent.provider import LLMReply, ToolCall
 from app.db import new_cursor, open_database
 from tests.fakes import FakeLLM, text_reply, tool_reply
@@ -49,7 +55,7 @@ def tool_messages(llm, call_index):
 
 
 def test_defaults_are_the_documented_limits():
-    assert (MAX_STEPS, MAX_FAILED_SQL) == (10, 3)
+    assert (MAX_STEPS, MAX_FAILED_SQL, MAX_SECONDS) == (10, 3, 20)
 
 
 def test_happy_path_uses_all_tools_and_returns_sql_and_rows_of_the_query(cursor):
@@ -117,6 +123,19 @@ def test_finishing_on_step_ten_still_works(cursor):
     result = run_agent("q", llm, cursor)
     assert result.status == "answered"
     assert result.steps == 10
+
+
+def test_a_run_past_the_time_limit_starts_no_new_step(cursor):
+    llm = SlowLLM([tool_reply("list_tables")] * 10)
+    result = run_agent("q", llm, cursor, max_seconds=0.12)
+    assert result.status == "no_answer" and result.answer == NO_ANSWER_MESSAGE
+    assert result.sql is None and result.rows == []
+    assert 2 <= llm.calls <= 3 and result.steps == llm.calls  # a sleep may run long, so 2 or 3 calls
+
+
+def test_no_time_limit_lets_the_step_limit_decide(cursor):
+    llm = SlowLLM([tool_reply("list_tables")] * 3 + [good_query(), finish()])
+    assert run_agent("q", llm, cursor, max_seconds=None).status == "answered"
 
 
 def test_a_lower_step_limit_shifts_the_boundary(cursor):

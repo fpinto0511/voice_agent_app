@@ -211,3 +211,16 @@ def test_each_steps_wait_is_taken_out_of_that_step_only(cursor, prompt, question
     provider = Waits([sql(MERTENS), answer("Dries Mertens is 169 centimetres tall.")])
     first, second = run_question(questions["simple-01"], provider, cursor, prompt)["trace"]
     assert first["llm_ms"] > 20 and second["llm_ms"] == 0.0  # clamped at zero: the "wait" exceeded the real time
+
+
+def test_eval_runs_have_no_time_limit_because_the_throttle_wait_is_not_latency(questions, cursor, prompt, monkeypatch):
+    seen = {}
+    real = run_question.__globals__["run_agent"]
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr("evals.run.run_agent", spy)
+    run_question(questions["off-topic-03"], provider_for([answer("Canberra.", "no_answer")]), cursor, prompt)
+    assert seen["max_seconds"] is None

@@ -68,7 +68,7 @@ Full text: `docs/backend/functional.md` (FR-BE-n), `docs/evals/` (FR-EV-n, NFR-E
 
 Backend phase (interviewed 7 Oct 2026):
 - Monorepo: `backend/` (app, agent, sandbox, elevenlabs, data, evals, tests) and `frontend/`.
-- Agent: hand-written loop, `LLMProvider` interface, Gemini default, `FakeLLM` in tests. Tools: `list_tables`, `describe_table`, `find_entity` (fuzzy name lookup in DuckDB, issue #62), `run_sql`, `final_answer`. Limits in code (10 steps, 3 failed SQL), plus a check that the answer's numbers appear in `rows` (FR-BE-60); the LLM decides `off_topic` / `no_answer` via the system prompt.
+- Agent: hand-written loop, `LLMProvider` interface, Gemini default, `FakeLLM` in tests. Tools: `list_tables`, `describe_table`, `find_entity` (fuzzy name lookup in DuckDB, issue #62), `run_sql`, `final_answer`. Limits in code (10 steps, 3 failed SQL, 20 s per question), plus a check that the answer's numbers appear in `rows` (FR-BE-60); the LLM decides `off_topic` / `no_answer` via the system prompt.
 - Schema: `schema_catalog.yaml`; inlined into the prompt if under 3k tokens, otherwise a table index plus `describe_table`.
 - API: contract A. `/api/ask` returns JSON `{status, answer, sql, rows, chart_spec}`; browser then calls `/api/speak`. Contract B (SSE progress) comes after A works.
 - `chart_spec` = `{type: bar|line|value|table, x, y[], title}` (validated server-side, falls back to table); rows come from SQL, never from the LLM; frontend draws.
