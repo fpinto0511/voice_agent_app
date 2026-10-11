@@ -33,6 +33,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 ```
 
 - `rows` and `sql` come from the last successful query; `rows` has at most 1,000 entries (FR-BE-33).
+- Each row is keyed by column name. If a query returns the same name twice (`SELECT a.name, b.name`), the repeats are numbered in order: `name`, `name_2`, `name_3` (a `name_2` the query already uses is skipped), so no value is lost. The model sees the same names, and `chart_spec` refers to them. A float that is NaN or infinite has no JSON form and comes back as `null`.
 - `truncated` is `true` when the query matched more than 1,000 rows and `rows` holds only the first 1,000 (FR-BE-33). The frontend then says so next to the chart or table. `false` otherwise.
 - `signature` is the HMAC of `answer` (FR-ST-16). It is present only when signing is on; the frontend passes it back to `/speak` unchanged. CORS exposes the `Server-Timing` header of `/transcribe` and `/speak` (FR-BE-6).
 - For `no_answer` and `off_topic`, `sql` may be null, `rows` is `[]`, `truncated` is `false`, and `chart_spec` is `{"type": "table"}`.

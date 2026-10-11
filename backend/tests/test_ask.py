@@ -333,3 +333,19 @@ def test_an_ask_runs_end_to_end_on_the_real_startup_wiring_and_logs_to_stdout(mo
     assert body["rows"] == [{"name": "Ajax", "founded": 1900}, {"name": "Benfica", "founded": 1904}]
     (line,) = [line for line in capsys.readouterr().out.splitlines() if line.startswith("{")]
     assert json.loads(line)["status"] == "answered"
+
+
+# --- rows that are not what the model wrote ---
+
+
+def test_two_columns_with_the_same_name_both_reach_the_response_under_distinct_names(db):
+    sql = "SELECT a.name, b.name FROM clubs a JOIN clubs b ON a.founded < b.founded"
+    body = ask(make_client(db, FakeLLM(answered(chart_spec={"type": "table"}, sql=sql)))).json()
+    assert body["rows"] == [{"name": "Ajax", "name_2": "Benfica"}]
+
+
+def test_non_finite_floats_come_back_as_null_not_as_a_server_error(db):
+    sql = "SELECT name, 'nan'::DOUBLE AS ratio, 'inf'::DOUBLE AS big, '-inf'::DOUBLE AS small FROM clubs LIMIT 1"
+    response = ask(make_client(db, FakeLLM(answered(chart_spec={"type": "table"}, sql=sql))))
+    assert response.status_code == 200
+    assert response.json()["rows"] == [{"name": "Ajax", "ratio": None, "big": None, "small": None}]
