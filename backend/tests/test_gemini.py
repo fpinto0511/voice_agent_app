@@ -43,7 +43,23 @@ class Upstream:
         return [r.url.path.removesuffix(":generateContent").rsplit("/", 1)[1] for r in self.requests]
 
 
-def make_provider(upstream: Upstream, timeout: float = 8, fallback_model: str = "fallback-model") -> GeminiProvider:
+class Clock:
+    """A clock the test moves by hand."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def make_provider(
+    upstream: Upstream,
+    timeout: float = 8,
+    fallback_model: str = "fallback-model",
+    cooldown: float = 60,
+    clock: Clock | None = None,
+) -> GeminiProvider:
     return GeminiProvider(
         api_key=FAKE_KEY,
         model="test-model",
@@ -51,6 +67,8 @@ def make_provider(upstream: Upstream, timeout: float = 8, fallback_model: str = 
         temperature=0,
         timeout=timeout,
         transport=httpx.MockTransport(upstream),
+        primary_cooldown=cooldown,
+        clock=clock or Clock(),
     )
 
 
@@ -212,6 +230,94 @@ def test_without_a_fallback_model_a_failing_primary_raises_at_once():
         make_provider(upstream, fallback_model="").generate(MESSAGES, TOOLS)
 
     assert upstream.models == ["test-model"]
+
+
+OK = (200, fixture("text.json"))
+DOWN = (429, {"error": {}})
+
+
+def test_a_failed_primary_is_skipped_for_the_cooldown():
+    upstream = Upstream(DOWN, OK, OK)
+    provider = make_provider(upstream)
+    provider.generate(MESSAGES, TOOLS)
+    provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "fallback-model", "fallback-model"]
+
+
+def test_the_primary_is_tried_again_when_the_cooldown_ends():
+    clock = Clock()
+    upstream = Upstream(DOWN, OK, OK, OK)
+    provider = make_provider(upstream, cooldown=60, clock=clock)
+    provider.generate(MESSAGES, TOOLS)
+    clock.now = 59.9
+    provider.generate(MESSAGES, TOOLS)
+    clock.now = 60
+    provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "fallback-model", "fallback-model", "test-model"]
+
+
+def test_a_cooldown_of_zero_never_skips_the_primary():
+    upstream = Upstream(DOWN, OK, OK, OK)
+    provider = make_provider(upstream, cooldown=0)
+    provider.generate(MESSAGES, TOOLS)
+    provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "fallback-model", "test-model"]
+
+
+@pytest.mark.parametrize("failure", [httpx.ReadTimeout("hung"), (500, {"error": {}})])
+def test_a_timeout_and_a_server_error_start_the_cooldown_too(failure):
+    upstream = Upstream(failure, OK, OK)
+    provider = make_provider(upstream)
+    provider.generate(MESSAGES, TOOLS)
+    provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "fallback-model", "fallback-model"]
+
+
+def test_a_client_error_does_not_start_a_cooldown():
+    upstream = Upstream((400, {"error": {}}), OK)
+    provider = make_provider(upstream)
+    with pytest.raises(LLMUnavailable):
+        provider.generate(MESSAGES, TOOLS)
+    provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "test-model"]
+
+
+def test_without_a_fallback_model_there_is_no_cooldown():
+    upstream = Upstream(DOWN, OK)
+    provider = make_provider(upstream, fallback_model="")
+    with pytest.raises(LLMUnavailable):
+        provider.generate(MESSAGES, TOOLS)
+    provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "test-model"]
+
+
+def test_a_failing_fallback_during_the_cooldown_raises_llm_unavailable():
+    upstream = Upstream(DOWN, OK, (500, {"error": {}}))
+    provider = make_provider(upstream)
+    provider.generate(MESSAGES, TOOLS)
+    with pytest.raises(LLMUnavailable):
+        provider.generate(MESSAGES, TOOLS)
+
+    assert upstream.models == ["test-model", "fallback-model", "fallback-model"]
+
+
+def test_the_cooldown_is_logged_once_when_it_starts_and_not_for_skipped_calls(caplog):
+    upstream = Upstream((429, {"error": {"message": FAKE_KEY}}), OK, OK, OK)
+    provider = make_provider(upstream)
+    with caplog.at_level(logging.DEBUG):
+        for _ in range(3):
+            provider.generate(MESSAGES, TOOLS)
+
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert "60" in warnings[0].getMessage()
+    assert FAKE_KEY not in caplog.text
 
 
 def test_a_network_failure_raises_llm_unavailable():
