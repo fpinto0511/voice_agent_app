@@ -10,6 +10,7 @@ class Settings:
     DATA_PATH: str
     LLM_PROVIDER: str
     GEMINI_MODEL: str
+    GEMINI_FALLBACK_MODEL: str  # answers when GEMINI_MODEL times out, is rate limited or fails; empty turns it off
     LLM_TEMPERATURE: float
     LLM_TIMEOUT_SECONDS: float
     LOG_QUESTIONS: bool  # off by default: questions are user text, logged only while debugging (NFR-BE-11)
@@ -25,8 +26,9 @@ def get_settings() -> Settings:
         LLM_PROVIDER=os.environ.get("LLM_PROVIDER", "gemini"),
         # Flash model per https://ai.google.dev/gemini-api/docs/models (11 Oct 2026); the model is config, not code.
         GEMINI_MODEL=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
+        GEMINI_FALLBACK_MODEL=os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
         LLM_TEMPERATURE=float(os.environ.get("LLM_TEMPERATURE", "0")),
-        LLM_TIMEOUT_SECONDS=float(os.environ.get("LLM_TIMEOUT_SECONDS", "20")),
+        LLM_TIMEOUT_SECONDS=float(os.environ.get("LLM_TIMEOUT_SECONDS", "8")),
         LOG_QUESTIONS=os.environ.get("LOG_QUESTIONS") == "1",
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
     )

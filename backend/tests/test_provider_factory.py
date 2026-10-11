@@ -30,11 +30,14 @@ def test_gemini_needs_a_key(monkeypatch):
 
 
 def test_gemini_is_built_from_the_settings(monkeypatch):
-    settings = settings_with(monkeypatch, GEMINI_MODEL="some-model", LLM_TIMEOUT_SECONDS="7")
+    settings = settings_with(
+        monkeypatch, GEMINI_MODEL="some-model", GEMINI_FALLBACK_MODEL="some-fallback", LLM_TIMEOUT_SECONDS="7"
+    )
     provider = get_provider(settings)
 
     assert isinstance(provider, GeminiProvider)
     assert provider.model == "some-model"
+    assert provider.fallback_model == "some-fallback"
     assert provider.temperature == 0
     assert provider.client.timeout == httpx.Timeout(7)
 
