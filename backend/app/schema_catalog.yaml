@@ -111,7 +111,7 @@ tables:
     columns:
       game_id: {type: VARCHAR, description: "Unique game id (VARCHAR)."}
       competition_id: {type: VARCHAR, description: "Competition; join competitions.competition_id.", examples: [GB1, CL, L1]}
-      season: {type: VARCHAR, description: "Start year of the season: '2024' is 2024/25.", examples: ["2024", "2023", "2005"]}
+      season: {type: VARCHAR, description: "Start year of the season: '2024' is 2024/25. VARCHAR: CAST(season AS INTEGER) for a line chart x.", examples: ["2024", "2023", "2005"]}
       round: {type: VARCHAR, description: "Round name, e.g. '1. Matchday' or 'Final'.", examples: ["1. Matchday", "Final"]}
       date: {type: DATE, description: "Game date."}
       home_club_id: {type: INTEGER, description: "Home club."}
