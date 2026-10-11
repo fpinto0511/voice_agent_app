@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { AskResponse } from '../api/types'
@@ -90,8 +90,6 @@ describe('line', () => {
 
 const legendTexts = (container: HTMLElement) =>
   [...container.querySelectorAll('.recharts-legend-item-text')].map((t) => t.textContent)
-const yTicks = (panel: Element) =>
-  [...panel.querySelectorAll('.recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value')].map((t) => t.textContent)
 const lineStrokes = (container: ParentNode) =>
   [...container.querySelectorAll('path.recharts-line-curve')].map((p) => p.getAttribute('stroke'))
 
@@ -109,7 +107,6 @@ describe('series: up to 6 lines in one chart', () => {
     const { container } = renderChart(fixtures['line-series-4'])
     expect(lineStrokes(container)).toEqual(['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'])
     expect(legendTexts(container)).toEqual([...new Set(fixtures['line-series-4'].rows.map((r) => r.player))])
-    expect(container.querySelectorAll('figure')).toHaveLength(0)
   })
 
   it('bar: one bar per series value and season, coloured by series value', () => {
@@ -136,46 +133,106 @@ describe('series: up to 6 lines in one chart', () => {
   })
 })
 
-describe('series: 7 to 12 as small multiples', () => {
-  const panels = (container: HTMLElement) => [...container.querySelectorAll('figure')]
+describe('series: 7 to 12 lines, still one chart', () => {
+  const dashes = (container: HTMLElement) =>
+    [...container.querySelectorAll('path.recharts-line-curve')].map((p) => p.getAttribute('stroke-dasharray'))
 
-  it('draws one panel per series value, each titled with it and drawn in chart-1', () => {
+  it('the 8-club fixture is one chart with 8 lines and a legend entry each, no panels', () => {
     const { container } = renderChart(fixtures['line-series-8'])
-    const clubs = [...new Set(fixtures['line-series-8'].rows.map((r) => r.club))]
-    expect(panels(container).map((p) => p.querySelector('figcaption')?.textContent)).toEqual(clubs)
-    panels(container).forEach((p) => expect(lineStrokes(p)).toEqual(['var(--chart-1)']))
+    expect(lineStrokes(container)).toHaveLength(8)
+    expect(legendTexts(container)).toHaveLength(8)
+    expect(container.querySelectorAll('figure')).toHaveLength(0)
+    expect(screen.getAllByRole('img')).toHaveLength(1)
   })
 
-  it.each([
-    [7, 7],
-    [12, 12],
-  ])('%i series give %i panels', (n, expected) => {
-    expect(panels(renderChart(manySeries(n)).container)).toHaveLength(expected)
+  it.each([[8], [12]])('%i series are drawn as that many lines in one chart', (n) => {
+    const { container } = renderChart(manySeries(n))
+    expect(lineStrokes(container)).toHaveLength(n)
+    expect(screen.getAllByRole('img')).toHaveLength(1)
   })
 
-  it('4 series x 2 y columns (8 lines) give 4 panels, each with a solid and a dashed line', () => {
-    const { container } = renderChart(manySeries(4, ['goals', 'assists']))
-    expect(panels(container)).toHaveLength(4)
-    const lines = [...panels(container)[0].querySelectorAll('path.recharts-line-curve')]
-    expect(lines.map((l) => Boolean(l.getAttribute('stroke-dasharray')))).toEqual([false, true])
+  it('from the seventh series the colours repeat, and the line is dashed so it differs from the first', () => {
+    const { container } = renderChart(manySeries(8))
+    expect(lineStrokes(container).slice(0, 8)).toEqual([
+      ...[1, 2, 3, 4, 5, 6].map((n) => `var(--chart-${n})`), 'var(--chart-1)', 'var(--chart-2)',
+    ])
+    expect(dashes(container).map(Boolean)).toEqual([false, false, false, false, false, false, true, true])
   })
 
   it('13 series draw the table', () => {
     const { container } = renderChart(manySeries(13))
     expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(container.querySelectorAll('svg')).toHaveLength(0)
+  })
+
+  it('4 series x 2 y columns (8 lines) are one chart', () => {
+    const { container } = renderChart(manySeries(4, ['goals', 'assists']))
+    expect(lineStrokes(container)).toHaveLength(8)
+  })
+
+  it('bar charts overlay too', () => {
+    const bars: AskResponse = { ...manySeries(8), chart_spec: { type: 'bar', x: 'season', y: ['goals'], series: 'player', title: 'Bars' } }
+    const { container } = renderChart(bars)
+    expect(legendTexts(container)).toHaveLength(8)
     expect(container.querySelectorAll('figure')).toHaveLength(0)
   })
 
-  it('gives every panel the same y axis, so a series with tiny values keeps its scale', () => {
-    const { container } = renderChart(manySeries(7)) // Player 0 peaks at 10, Player 6 at 70
-    const [first, ...rest] = panels(container).map(yTicks)
-    expect(first.length).toBeGreaterThan(1)
-    rest.forEach((ticks) => expect(ticks).toEqual(first))
+  it('names each line at its end for 6 lines or fewer, and leaves it to the legend and tooltip above that', () => {
+    expect(renderChart(manySeries(6)).container.querySelectorAll('.line-end-label')).toHaveLength(6)
+    expect(renderChart(manySeries(7)).container.querySelectorAll('.line-end-label')).toHaveLength(0)
+  })
+})
+
+describe('tooltip on hover', () => {
+  // Recharts reads the pointer on the next frame, so the test waits one.
+  const hover = (container: HTMLElement) =>
+    act(async () => {
+      const chart = container.querySelector('.recharts-wrapper')!
+      fireEvent.mouseEnter(chart, { clientX: 150, clientY: 100 })
+      fireEvent.mouseMove(chart, { clientX: 150, clientY: 100 })
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    })
+  const tooltip = (container: HTMLElement) => container.querySelector<HTMLElement>('.recharts-tooltip-wrapper')!
+
+  it.each([
+    ['bar', fixtures.bar],
+    ['line', fixtures['line-two-y']],
+    ['bar with series', fixtures['bar-series']],
+    ['line with series', fixtures['line-series-8']],
+  ])('%s has a tooltip', (_label, result) => {
+    const { container } = renderChart(result)
+    expect(container.querySelector('.recharts-tooltip-wrapper')).toBeInTheDocument()
   })
 
-  it('bar charts also become panels', () => {
-    const bars: AskResponse = { ...manySeries(8), chart_spec: { type: 'bar', x: 'season', y: ['goals'], series: 'player', title: 'Bars' } }
-    expect(panels(renderChart(bars).container)).toHaveLength(8)
+  it('is hidden until the pointer is over the chart, then shows the x label, the column and the value', async () => {
+    const { container } = renderChart(fixtures.bar)
+    expect(tooltip(container)).toHaveStyle({ visibility: 'hidden' })
+    await hover(container)
+    expect(tooltip(container)).toHaveStyle({ visibility: 'visible' })
+    expect(tooltip(container)).toHaveTextContent(/Erling Haaland.*goals.*27/)
+  })
+
+  it('shows every series name with its value at that point, formatted like the table', async () => {
+    const rows = [
+      { season: '2021', player: 'Haaland', goals: 1234 },
+      { season: '2021', player: 'Kane', goals: 20 },
+      { season: '2022', player: 'Haaland', goals: 1500 },
+      { season: '2022', player: 'Kane', goals: 30 },
+    ]
+    const result = { ...fixtures['line-series-4'], rows, chart_spec: { type: 'line' as const, x: 'season', y: ['goals'], series: 'player', title: 'T' } }
+    const { container } = renderChart(result)
+    await hover(container)
+    expect(tooltip(container)).toHaveTextContent('Haaland')
+    expect(tooltip(container)).toHaveTextContent('Kane')
+    expect(tooltip(container)).toHaveTextContent(/1,234|1,500/)
+  })
+
+  it('paints rows and background with card tokens, not the series colour or Recharts white', async () => {
+    const { container } = renderChart(fixtures.bar)
+    await hover(container)
+    const box = tooltip(container).querySelector<HTMLElement>('.recharts-default-tooltip')!
+    expect(box.style.background).toContain('var(--color-surface-2)')
+    expect(tooltip(container).querySelector<HTMLElement>('.recharts-tooltip-item')!.style.color).toBe('var(--color-text)')
   })
 })
 

@@ -27,7 +27,8 @@ Run against the deployed preview or `npm run dev` with the real backend, unless 
 - [ ] 360 px wide: no horizontal page scroll, in the empty state and with a long answer, a wide table and a chart.
 - [ ] 1280 px wide: the column is centred and at most 720 px.
 - [ ] iPhone and Android: the input bar stays above the on-screen keyboard and the home indicator.
-- [ ] Small multiples (a 7 to 12 series question): 2 columns on a phone, 3 from 640 px; panel titles and y axes readable.
+- [ ] Many lines (a 7 to 12 series question): one chart with the full x axis; the 12 lines can be told apart (colours repeat, series 7 to 12 are dashed) and the legend lists every series; on a phone the legend wraps without covering the chart.
+- [ ] Hover (desktop) or tap (phone) on a bar and on a line point: the tooltip shows the x label and each series with its value, readable on the dark card, and does not stay stuck on screen.
 
 ## Motion (NFR-FE-7)
 

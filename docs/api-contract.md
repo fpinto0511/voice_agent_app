@@ -38,7 +38,7 @@ Base path `/api`. JSON unless stated. CORS: only the configured frontend origin(
 - `signature` is the HMAC of `answer` (FR-ST-16). It is present only when signing is on; the frontend passes it back to `/speak` unchanged. CORS exposes the `Server-Timing` header of `/transcribe` and `/speak` (FR-BE-6).
 - For `no_answer` and `off_topic`, `sql` may be null, `rows` is `[]`, `truncated` is `false`, and `chart_spec` is `{"type": "table"}`.
 - `chart_spec` is validated per chart type (FR-BE-17); on any failed rule the server replaces it with `{"type": "table"}`. The frontend can therefore trust `x`, `y` and `series` to be real columns.
-- `series` is optional and only on `bar` and `line`. It names a column whose distinct values each become one line or bar group (for example `"player"`). Lines = distinct `series` values × `y` columns, at most 12 (`MAX_SERIES`); the frontend does the grouping from the long-format `rows` and chooses the layout (one chart up to 6, small multiples for 7–12).
+- `series` is optional and only on `bar` and `line`. It names a column whose distinct values each become one line or bar group (for example `"player"`). Lines = distinct `series` values × `y` columns, at most 12 (`MAX_SERIES`); the frontend does the grouping from the long-format `rows` and draws them in one chart (more than 12 would be a table).
 - `value` means one row and one number: the frontend shows it as a big number with `title` as the label.
 - `answer` is at most 400 characters (FR-BE-16).
 
