@@ -20,7 +20,7 @@ ANSWER = "Ajax is the oldest."
 CONTRACT_KEYS = {"status", "answer", "sql", "rows", "truncated", "chart_spec"}
 LOG_FIELDS = {
     "status", "llm_ms", "sql_ms", "total_ms", "steps", "failed_sql",
-    "input_tokens", "output_tokens", "validation_blocked", "validation_rescued",
+    "input_tokens", "output_tokens", "validation_blocked", "validation_rescued", "literal_refused",
 }  # fmt: skip
 
 
@@ -250,6 +250,15 @@ def test_the_log_line_counts_failed_sql_and_validation(db, caplog):
         ask(make_client(db, FakeLLM(script)))
     line = json.loads(ask_records(caplog)[0].getMessage())
     assert (line["failed_sql"], line["validation_blocked"], line["validation_rescued"]) == (1, 1, 1)
+
+
+def test_the_log_line_counts_literal_refusals(db, caplog):
+    literal = tool_reply("run_sql", query="SELECT 21.70 AS draw_percentage")
+    claim = tool_reply("final_answer", status="answered", answer="21.7 percent were draws.", chart_spec={"type": "table"})
+    with caplog.at_level(logging.INFO, logger="app.routes.ask"):
+        ask(make_client(db, FakeLLM([literal, claim, *answered()])))
+    line = json.loads(ask_records(caplog)[0].getMessage())
+    assert (line["literal_refused"], line["validation_blocked"]) == (1, 0)
 
 
 def test_the_log_line_says_why_a_chart_was_replaced(db, caplog):

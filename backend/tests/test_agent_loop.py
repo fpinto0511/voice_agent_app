@@ -375,6 +375,19 @@ def test_the_literal_never_becomes_the_sql_or_rows_of_the_answer(cursor):
     assert result.validation_blocked == 0  # a different refusal: it does not use the validation retry
 
 
+def test_a_literal_refusal_is_counted(cursor):
+    llm = FakeLLM([tool_reply("run_sql", query=LITERAL_SQL), answer_with(DRAW_ANSWER), good_query(), finish()])
+    result = run_agent("What percentage of games ended in a draw?", llm, cursor)
+    assert result.status == "answered"
+    assert result.literal_refused == 1
+
+
+def test_no_literal_refusal_counts_zero(cursor):
+    result = run_agent("q", FakeLLM([good_query(), finish()]), cursor)
+    assert result.status == "answered"
+    assert result.literal_refused == 0
+
+
 def test_a_model_that_keeps_answering_from_a_literal_ends_with_no_answer(cursor):
     llm = FakeLLM([tool_reply("run_sql", query=LITERAL_SQL)] + [answer_with(DRAW_ANSWER)] * 5)
     result = run_agent("What percentage of games ended in a draw?", llm, cursor)
