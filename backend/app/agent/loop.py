@@ -17,7 +17,7 @@ from app.sandbox import MAX_ROWS, QueryResult, SandboxError, reads_a_table, run_
 
 logger = logging.getLogger(__name__)
 
-MAX_STEPS = 6  # LLM calls per question
+MAX_STEPS = 10  # LLM calls per question
 MAX_FAILED_SQL = 3
 TRACE_RESULT_CHARS = 2000  # a longer tool result is clipped in the trace; `result_chars` keeps the original length
 NO_ANSWER_MESSAGE = "Sorry, I could not work out an answer to that. Try asking it in a different way."

@@ -51,7 +51,7 @@ Terms: **reading** = one accepted interpretation of an ambiguous question, with 
 | FR-EV-22 | M | Each model runs the full set once. The default model runs it three times and the report shows the spread (for example "78-83%"). | Results file contains all runs. |
 | FR-EV-23 | M | The runner throttles requests to stay under the free-tier limits and retries on 429 with backoff. Waiting time is not counted in the latency figures. | Test with a fake provider that returns 429 then succeeds. |
 | FR-EV-24 | M | Every failure gets one automatic reason: `wrong_result`, `wrong_status`, `answered_unanswerable`, `sql_error_loop`, `step_limit`, `number_check_blocked`, `answer_text_mismatch`, `provider_error`. | Test per reason. |
-| FR-EV-25 | S | The report shows the distribution of steps used and failed SQL calls, so the limits in FR-BE-12 (6 steps, 3 failed SQL) and the other proposed limits can be tuned (to_do). | Present in the results file. |
+| FR-EV-25 | S | The report shows the distribution of steps used and failed SQL calls, so the limits in FR-BE-12 (10 steps, 3 failed SQL) and the other proposed limits can be tuned (to_do). | Present in the results file. |
 
 ## Results and CI
 

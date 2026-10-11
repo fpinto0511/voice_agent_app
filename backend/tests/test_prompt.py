@@ -1,5 +1,6 @@
 import copy
 
+from app.agent.loop import MAX_STEPS
 from app.agent.prompt import (
     PROMPT_VERSION,
     build_system_prompt,
@@ -80,6 +81,10 @@ def test_non_default_budget_shifts_the_boundary():
     size = estimate_tokens(render_full_schema(SMALL))
     assert "player_id" in build_system_prompt(SMALL, token_budget=size + 500)
     assert "player_id" not in build_system_prompt(SMALL, token_budget=10)
+
+
+def test_the_prompt_states_the_loops_step_limit():
+    assert f"you have {MAX_STEPS} steps in total" in build_system_prompt(SMALL)
 
 
 def test_prompt_contains_the_required_rules():
