@@ -11,6 +11,7 @@ from app.agent.prompt import build_system_prompt
 from app.agent.provider import LLMProvider
 from app.catalog import get_catalog
 from app.db import new_cursor
+from app.elevenlabs import ElevenLabsClient
 from app.limits import Limiter
 from app.speaker import Speaker
 
@@ -37,6 +38,10 @@ def get_limiter(request: Request) -> Limiter:
 
 def get_speaker(request: Request) -> Speaker:
     return request.app.state.speaker  # one per app: it holds the audio cache and the budget
+
+
+def get_elevenlabs(request: Request) -> ElevenLabsClient:
+    return request.app.state.elevenlabs  # one per app, built in create_app
 
 
 @cache

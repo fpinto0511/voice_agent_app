@@ -16,7 +16,7 @@ import { installFakeResizeObserver } from './test-utils/resizeObserver'
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
 vi.mock('./api/askStream')
-const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn() }))
+const speaker = vi.hoisted(() => ({ audio: {} as Record<number, { state: string }>, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn(), keepOnly: vi.fn() }))
 vi.mock('./hooks/useSpeak', () => ({ useSpeak: () => speaker }))
 const mocked = vi.mocked(api)
 const mockedAsk = vi.mocked(askStream)
@@ -41,6 +41,7 @@ async function askAndFail() {
 beforeAll(installFakeResizeObserver)
 beforeEach(() => {
   vi.resetAllMocks()
+  speaker.audio = {}
   installFakeMic()
   mocked.getHealth.mockResolvedValue()
   Element.prototype.scrollIntoView = vi.fn()
@@ -77,6 +78,14 @@ describe('axe finds no violations', () => {
       expect(await axe(container)).toHaveNoViolations()
     },
   )
+
+  it('on an answered entry whose audio is playing (Stop button)', async () => {
+    speaker.audio = { 1: { state: 'playing' } }
+    const { container } = render(<App />)
+    await ask('bar')
+    expect(screen.getByRole('button', { name: 'Stop audio' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
 
   it('on a failed entry', async () => {
     const { container } = render(<App />)
@@ -143,6 +152,13 @@ describe('chart names', () => {
 })
 
 describe('focus', () => {
+  it('stays in the text box while the question is pending', async () => {
+    mockedAsk.mockReturnValue(new Promise(() => {}))
+    render(<App />)
+    await userEvent.type(textBox(), 'A question{Enter}')
+    expect(textBox()).toHaveFocus()
+  })
+
   it('stays where the user put it after an answer', async () => {
     render(<App />)
     await userEvent.click(textBox())

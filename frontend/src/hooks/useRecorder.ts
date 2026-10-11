@@ -12,7 +12,10 @@ const micMissing = () => typeof MediaRecorder === 'undefined' || !navigator.medi
  * Records one clip from the microphone. It knows nothing about the API: when the clip ends, by
  * `stop()` or by the 15 s limit, `onRecorded` gets it exactly once.
  */
-export function useRecorder(onRecorded: (clip: Blob) => void) {
+// Only these mean "no microphone to use". Anything else (device busy, aborted) may pass on a retry.
+const BLOCKING_ERRORS = ['NotAllowedError', 'SecurityError', 'NotFoundError']
+
+export function useRecorder(onRecorded: (clip: Blob) => void, onStartFailed: () => void = () => {}) {
   const [state, setState] = useState<RecorderState>('idle')
   const [secondsLeft, setSecondsLeft] = useState(MAX_RECORDING_SECONDS)
   // True when there is no microphone to use: permission denied, no device, or no MediaRecorder.
@@ -47,8 +50,9 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
     let stream: MediaStream
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    } catch {
-      setBlocked(true)
+    } catch (failure) {
+      if (failure instanceof DOMException && BLOCKING_ERRORS.includes(failure.name)) setBlocked(true)
+      else onStartFailed()
       setState('idle')
       return
     }

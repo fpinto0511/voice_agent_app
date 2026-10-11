@@ -33,6 +33,12 @@ export default function App() {
     void getHealth()
   }, [])
 
+  // Entries are capped at 20; the speaker forgets the audio of the ones that fell off.
+  const { keepOnly } = speaker
+  useEffect(() => {
+    keepOnly(entries.map((entry) => entry.id))
+  }, [entries, keepOnly])
+
   // Runs when a new entry starts, not when its answer arrives (FR-FE-72).
   useEffect(() => {
     if (newestId === undefined) return
@@ -43,7 +49,14 @@ export default function App() {
   // Audio must be unlocked inside the user's click or key press, before anything is awaited (FR-FE-40).
   function ask(question: string) {
     speaker.unlock()
+    voiceInput.clearError()
     submit(question, 'text')
+  }
+
+  // Retry sends a new request, so it unlocks audio in its click too.
+  function retryQuestion(id: number) {
+    speaker.unlock()
+    retry(id)
   }
 
   return (
@@ -68,9 +81,10 @@ export default function App() {
                 <EntryCard
                   entry={entry}
                   onToggle={toggle}
-                  onRetry={retry}
+                  onRetry={retryQuestion}
                   audio={speaker.audio[entry.id]}
                   onReplay={speaker.replay}
+                  onStop={() => speaker.stop()}
                 />
               </li>
             ))}

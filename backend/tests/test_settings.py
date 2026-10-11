@@ -100,3 +100,26 @@ def test_questions_are_not_logged_unless_asked(monkeypatch):
     get_settings.cache_clear()
     monkeypatch.setenv("LOG_QUESTIONS", "0")
     assert get_settings().LOG_QUESTIONS is False
+
+
+def test_transcribe_defaults(monkeypatch):
+    for name in ("ELEVENLABS_API_KEY", "ELEVENLABS_TIMEOUT_SECONDS", "TRANSCRIBE_MAX_BYTES"):
+        monkeypatch.delenv(name, raising=False)
+    settings = get_settings()
+    assert settings.ELEVENLABS_API_KEY == ""
+    assert settings.ELEVENLABS_TIMEOUT_SECONDS == 15
+    assert settings.TRANSCRIBE_MAX_BYTES == 80_000
+
+
+def test_transcribe_settings_can_be_overridden(monkeypatch):
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
+    monkeypatch.setenv("ELEVENLABS_TIMEOUT_SECONDS", "5.5")
+    monkeypatch.setenv("TRANSCRIBE_MAX_BYTES", "1234")
+    settings = get_settings()
+    assert settings.ELEVENLABS_API_KEY == "k"
+    assert (settings.ELEVENLABS_TIMEOUT_SECONDS, settings.TRANSCRIBE_MAX_BYTES) == (5.5, 1234)
+
+
+def test_the_elevenlabs_key_is_not_in_the_settings_repr(monkeypatch):
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "secret-value")
+    assert "secret-value" not in repr(get_settings())

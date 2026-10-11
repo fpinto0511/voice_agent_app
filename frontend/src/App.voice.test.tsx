@@ -14,7 +14,7 @@ import { installFakeMic, removeFakeMic } from './test-utils/fakeMic'
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
 vi.mock('./api/askStream')
-const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn() }))
+const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn(), keepOnly: vi.fn() }))
 vi.mock('./hooks/useSpeak', () => ({ useSpeak: () => speaker }))
 const mocked = vi.mocked(api)
 const mockedAsk = vi.mocked(askStream)
@@ -76,7 +76,7 @@ describe('mic button and status line', () => {
 
     await click(mic())
     expect(mic()).toHaveAccessibleName('Transcribing')
-    expect(mic()).toBeDisabled()
+    expect(mic()).toHaveAttribute('aria-disabled', 'true')
     expect(barStatus()).toHaveTextContent('Transcribing...')
 
     await transcription.finish(QUESTION)
@@ -143,13 +143,42 @@ describe('transcribe failures are inline, not entries', () => {
   })
 })
 
+describe('a stale transcribe message goes away', () => {
+  async function failOnce() {
+    mocked.transcribe.mockRejectedValue(new ApiError('no_speech', ''))
+    render(<App />)
+    await speak()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  }
+
+  it('when the user types in the text box', async () => {
+    await failOnce()
+    fireEvent.change(textBox(), { target: { value: 'T' } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('when the user picks an example chip', async () => {
+    await failOnce()
+    await click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('when the user submits typed text', async () => {
+    await failOnce()
+    fireEvent.change(textBox(), { target: { value: 'Top scorers' } })
+    await click(askButton())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
 describe('what is disabled while recording and transcribing', () => {
   it('disables the text box, Ask and every chip while recording, but not Stop', async () => {
     render(<App />)
     await click(mic())
-    expect(mic()).toBeEnabled()
-    expect(textBox()).toBeDisabled()
-    expect(askButton()).toBeDisabled()
+    expect(mic()).not.toHaveAttribute('aria-disabled')
+    expect(textBox()).toHaveAttribute('readonly')
+    expect(askButton()).toHaveAttribute('aria-disabled', 'true')
+    expect(askButton()).not.toBeDisabled() // aria-disabled keeps keyboard focus on the button
     for (const question of EXAMPLE_QUESTIONS) {
       expect(screen.getByRole('button', { name: question })).toBeDisabled()
     }
@@ -159,16 +188,24 @@ describe('what is disabled while recording and transcribing', () => {
     const transcription = holdTranscribe()
     render(<App />)
     await speak()
-    expect(mic()).toBeDisabled()
-    expect(textBox()).toBeDisabled()
+    expect(mic()).toHaveAttribute('aria-disabled', 'true')
+    expect(textBox()).toHaveAttribute('readonly')
     for (const question of EXAMPLE_QUESTIONS) {
       expect(screen.getByRole('button', { name: question })).toBeDisabled()
     }
 
     await transcription.fail(new ApiError('no_speech', ''))
-    expect(mic()).toBeEnabled()
-    expect(textBox()).toBeEnabled()
+    expect(mic()).not.toHaveAttribute('aria-disabled')
+    expect(textBox()).not.toHaveAttribute('readonly')
     expect(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] })).toBeEnabled()
+  })
+
+  it('ignores clicks on the mic while transcribing', async () => {
+    holdTranscribe()
+    render(<App />)
+    await speak()
+    await click(mic())
+    expect(micControls.getUserMedia).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -183,6 +220,15 @@ describe('blocked microphone', () => {
     expect(mic()).toHaveAccessibleDescription(REASON)
     expect(screen.getByText(REASON)).toBeInTheDocument()
     expect(textBox()).toHaveFocus()
+  })
+
+  it('a temporary failure shows a message and leaves the mic usable', async () => {
+    micControls.getUserMedia.mockRejectedValueOnce(new DOMException('busy', 'NotReadableError'))
+    render(<App />)
+    await click(mic())
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't start the microphone, try again")
+    expect(mic()).toBeEnabled()
+    expect(screen.queryByText(REASON)).not.toBeInTheDocument()
   })
 
   it('does the same from the start when MediaRecorder is undefined', () => {

@@ -10,7 +10,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable, Iterator
 
-from app.elevenlabs import SpeechClient, TtsError
+from app.elevenlabs import ElevenLabsClient, SpeechClient, TtsError
 from app.errors import ApiError
 from app.settings import Settings
 
@@ -104,8 +104,6 @@ class Speaker:
         return hashlib.sha256("\0".join(parts).encode()).hexdigest()
 
 
-def build_speaker(settings: Settings) -> Speaker:
-    tts = SpeechClient(
-        settings.ELEVENLABS_API_KEY, settings.TTS_VOICE_ID, settings.TTS_MODEL, settings.TTS_OUTPUT_FORMAT
-    )
+def build_speaker(settings: Settings, eleven: ElevenLabsClient) -> Speaker:
+    tts = SpeechClient(eleven, settings.TTS_VOICE_ID, settings.TTS_MODEL, settings.TTS_OUTPUT_FORMAT)
     return Speaker(tts, settings.TTS_CACHE_MAX_ENTRIES, settings.TTS_DAILY_CHAR_BUDGET)

@@ -6,7 +6,7 @@ import threading
 import httpx
 import pytest
 
-from app.elevenlabs import SpeechClient, TtsError
+from app.elevenlabs import ElevenLabsClient, SpeechClient, TtsError
 
 
 class Upstream:
@@ -51,7 +51,8 @@ class GatedStream(httpx.SyncByteStream):
 
 
 def make_client(upstream, voice="voice-a", model="eleven_flash_v2_5", fmt="mp3_44100_64"):
-    return SpeechClient("test-key", voice, model, fmt, transport=httpx.MockTransport(upstream))
+    eleven = ElevenLabsClient("test-key", 15, transport=httpx.MockTransport(upstream))
+    return SpeechClient(eleven, voice, model, fmt)
 
 
 def test_the_request_follows_the_elevenlabs_streaming_format():

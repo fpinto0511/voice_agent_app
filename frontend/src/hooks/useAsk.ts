@@ -6,6 +6,7 @@ import { STAGE_LABELS, STARTING_UP } from '../labels'
 import { entriesReducer, type Entry } from './entriesReducer'
 
 const STARTING_UP_AFTER_MS = 4000
+export const ASK_TIMEOUT_MS = 60_000
 
 interface Options {
   onStart?: () => void // a question is about to run (stops the previous answer's audio)
@@ -27,6 +28,12 @@ export function useAsk({ onStart, onAnswered }: Options = {}) {
     running.current = controller
     // If nothing has arrived after 4 s the backend is probably waking up (FR-FE-12).
     const startingUp = setTimeout(() => dispatch({ type: 'status', id, label: STARTING_UP }), STARTING_UP_AFTER_MS)
+    // Overall limit. A timeout abort is a failure to show; an abort from leaving the page is not.
+    let timedOut = false
+    const timeout = setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, ASK_TIMEOUT_MS)
     try {
       const { timings, ...result } = await askStream(
         question,
@@ -40,11 +47,16 @@ export function useAsk({ onStart, onAnswered }: Options = {}) {
       dispatch({ type: 'answered', id, result, totalMs: timings.total_ms })
       onAnswered?.(id, result)
     } catch (error) {
-      if (controller.signal.aborted) return
-      const apiError = error instanceof ApiError ? error : new ApiError('unknown', '')
+      if (controller.signal.aborted && !timedOut) return
+      const apiError = timedOut
+        ? new ApiError('connection_lost', 'Timed out')
+        : error instanceof ApiError
+          ? error
+          : new ApiError('unknown', '')
       dispatch({ type: 'failed', id, errorMessage: userMessage(apiError) })
     } finally {
       clearTimeout(startingUp)
+      clearTimeout(timeout)
       if (running.current === controller) running.current = null
     }
   }

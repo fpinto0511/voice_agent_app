@@ -25,6 +25,9 @@ class Settings:
     TRANSCRIBE_GLOBAL_PER_DAY: int
     SPEAK_PER_MINUTE: int
     SPEAK_PER_DAY: int
+    # ElevenLabs (FR-BE-1). 15 s of recorder audio is about 60 KB at 32 kbps, so the cap adds a margin to that (FR-BE-52).
+    ELEVENLABS_TIMEOUT_SECONDS: float
+    TRANSCRIBE_MAX_BYTES: int
     GEMINI_API_KEY: str = field(repr=False)  # repr=False: a logged Settings must not show the key
     # Text-to-speech for /speak (FR-ST-10, FR-ST-13, FR-ST-14).
     TTS_VOICE_ID: str
@@ -58,6 +61,8 @@ def get_settings() -> Settings:
         TRANSCRIBE_GLOBAL_PER_DAY=int(os.environ.get("TRANSCRIBE_GLOBAL_PER_DAY", "500")),
         SPEAK_PER_MINUTE=int(os.environ.get("SPEAK_PER_MINUTE", "20")),
         SPEAK_PER_DAY=int(os.environ.get("SPEAK_PER_DAY", "120")),
+        ELEVENLABS_TIMEOUT_SECONDS=float(os.environ.get("ELEVENLABS_TIMEOUT_SECONDS", "15")),
+        TRANSCRIBE_MAX_BYTES=int(os.environ.get("TRANSCRIBE_MAX_BYTES", "80000")),
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
         # PLACEHOLDER voice (George, a British male voice from ElevenLabs' docs). The real one is chosen by
         # listening (to-do), then set here or through TTS_VOICE_ID.

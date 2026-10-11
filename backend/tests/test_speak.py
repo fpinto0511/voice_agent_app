@@ -3,7 +3,7 @@
 import httpx
 from fastapi.testclient import TestClient
 
-from app.elevenlabs import SpeechClient
+from app.elevenlabs import ElevenLabsClient, SpeechClient
 from app.limits import build_limiter
 from app.main import create_app
 from app.settings import get_settings
@@ -31,7 +31,8 @@ def make_client(replies=None, clock=None, voice="voice-a") -> tuple[TestClient, 
         return httpx.Response(status, content=b"mp3-bytes" if status == 200 else b"")
 
     app = create_app()
-    tts = SpeechClient("test-key", voice, "eleven_flash_v2_5", "mp3_44100_64", transport=httpx.MockTransport(upstream))
+    eleven = ElevenLabsClient("test-key", 15, transport=httpx.MockTransport(upstream))
+    tts = SpeechClient(eleven, voice, "eleven_flash_v2_5", "mp3_44100_64")
     app.state.speaker = Speaker(tts, 50, 10_000)
     if clock is not None:
         app.state.limiter = build_limiter(get_settings(), clock)
