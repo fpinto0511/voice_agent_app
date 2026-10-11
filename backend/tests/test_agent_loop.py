@@ -219,3 +219,97 @@ def test_truncated_flag_comes_from_the_last_successful_query(small_db):
     result = run_agent("q", llm, cursor, max_rows=1)
     assert result.rows == [("Ajax",)]
     assert result.truncated is True
+
+
+# --- answer validation (FR-BE-16, FR-BE-60) ---
+
+def answer_with(text):
+    return finish(answer=text)
+
+
+def test_a_valid_answer_is_not_counted_as_blocked_or_rescued(cursor):
+    result = run_agent("q", FakeLLM([good_query(), finish()]), cursor)
+    assert (result.validation_blocked, result.validation_rescued) == (0, 0)
+
+
+def test_a_400_character_answer_passes_without_a_retry(cursor):
+    llm = FakeLLM([good_query(), answer_with("a" * 400)])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert llm.calls == 2
+    assert result.validation_blocked == 0
+
+
+def test_a_401_character_answer_triggers_a_retry_and_a_valid_second_answer_is_rescued(cursor):
+    llm = FakeLLM([good_query(), answer_with("a" * 401), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert result.answer == "Ajax is the oldest."
+    assert (result.validation_blocked, result.validation_rescued) == (1, 1)
+    assert result.sql == GOOD_SQL
+
+
+def test_the_length_retry_message_goes_back_as_the_result_of_the_final_answer_call(cursor):
+    llm = FakeLLM([good_query(), answer_with("a" * 401), finish()])
+    run_agent("q", llm, cursor)
+    message = llm.received[2][-1]
+    assert message["role"] == "tool" and message["tool_call_id"] == "call-final_answer"
+    assert "401" in message["content"] and "400" in message["content"]
+
+
+def test_an_unmatched_number_is_blocked_and_the_retry_message_names_it(cursor):
+    llm = FakeLLM([good_query(), answer_with("Ajax won 77 titles."), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert (result.validation_blocked, result.validation_rescued) == (1, 1)
+    assert "77" in llm.received[2][-1]["content"]
+
+
+def test_a_number_that_is_in_the_rows_is_not_blocked(cursor):
+    llm = FakeLLM([good_query(), answer_with("2 clubs found.")])  # 2 rows
+    assert run_agent("q", llm, cursor).validation_blocked == 0
+
+
+def test_a_number_from_the_question_is_not_blocked(cursor):
+    llm = FakeLLM([good_query(), answer_with("Here are the top 7 clubs.")])
+    assert run_agent("What are the top 7 clubs?", llm, cursor).validation_blocked == 0
+
+
+def test_two_failures_return_no_answer_with_the_fixed_message(cursor):
+    llm = FakeLLM([good_query(), answer_with("Ajax won 77."), answer_with("Ajax won 88.")])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "no_answer"
+    assert result.answer == NO_ANSWER_MESSAGE
+    assert result.sql is None and result.rows == []
+    assert (result.validation_blocked, result.validation_rescued) == (2, 0)
+    assert llm.calls == 3
+
+
+def test_the_retry_is_shared_by_both_checks(cursor):
+    llm = FakeLLM([good_query(), answer_with("a" * 401), answer_with("Ajax won 77."), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "no_answer"
+    assert llm.calls == 3
+
+
+def test_an_answer_that_is_both_too_long_and_has_a_bad_number_gets_one_message_naming_both(cursor):
+    llm = FakeLLM([good_query(), answer_with("77 " + "a" * 400), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.validation_blocked == 1
+    content = llm.received[2][-1]["content"]
+    assert "400" in content and "77" in content
+
+
+def test_off_topic_and_no_answer_are_not_validated(cursor):
+    result = run_agent("q", FakeLLM([finish("off_topic", "99 " + "a" * 500)]), cursor)
+    assert result.status == "off_topic"
+    assert result.validation_blocked == 0
+
+
+def test_each_validation_failure_is_logged_without_the_answer_text(cursor, caplog):
+    llm = FakeLLM([good_query(), answer_with("Ajax won 77 titles."), finish()])
+    with caplog.at_level("WARNING", logger="app.agent.loop"):
+        run_agent("q", llm, cursor)
+    (record,) = caplog.records
+    assert "77" in record.getMessage()
+    assert "titles" not in record.getMessage()
