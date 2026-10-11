@@ -107,6 +107,12 @@ def test_prompt_does_not_assume_a_current_season():
     assert "no current season" in build_system_prompt(SMALL).lower()
 
 
+def test_prompt_tells_the_model_to_cast_season_for_a_line_chart():
+    prompt = build_system_prompt(SMALL)
+    assert "CAST(season AS INTEGER)" in prompt
+    assert "AS season" in prompt
+
+
 def test_prompt_states_the_chart_limits_the_server_enforces():
     prompt = build_system_prompt(SMALL)
     assert "y must be numeric" in prompt

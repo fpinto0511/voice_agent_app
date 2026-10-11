@@ -302,6 +302,18 @@ def test_invalid_spec_falls_back_to_table_with_a_reason(
     assert expected_reason in reason
 
 
+def test_line_over_a_text_season_falls_back_but_a_cast_season_stays_a_line():
+    """season is VARCHAR in the data, so the prompt asks for CAST(season AS INTEGER)."""
+    spec = line(x="season", y=["goals"])
+    rows = [(2022, 20), (2023, 36), (2024, 27)]
+    _, _, reason = validate_chart_spec(
+        spec, ["season", "goals"], ["VARCHAR", "BIGINT"], [(str(s), g) for s, g in rows]
+    )
+    assert reason == "line x must be a date/time or numeric column"
+    kept, _, reason = validate_chart_spec(spec, ["season", "goals"], ["INTEGER", "BIGINT"], rows)
+    assert (kept, reason) == (spec, None)
+
+
 def test_line_rows_come_back_sorted_by_x_then_series():
     rows = [(2, "B", 1), (1, "B", 2), (2, "A", 3), (1, "A", 4)]
     _, out_rows, reason = validate_chart_spec(
