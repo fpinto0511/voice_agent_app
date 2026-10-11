@@ -10,6 +10,8 @@ const answered = (answer, sql, rows, chart_spec, truncated = false) => ({
 })
 
 const seasons = ['2020/21', '2021/22', '2022/23', '2023/24', '2024/25']
+// Line charts need a numeric x (FR-BE-17), and the real data stores the season as its start year.
+const years = [2020, 2021, 2022, 2023, 2024]
 
 out('bar', answered(
   'Erling Haaland scored the most league goals last season, with 27.',
@@ -36,7 +38,7 @@ const four = { 'Mohamed Salah': [23, 31, 19, 25, 29], 'Bukayo Saka': [11, 14, 16
 out('line-series-4', answered(
   'Salah has out-scored the other three in every season shown.',
   'SELECT season, player, goals FROM season_goals WHERE player IN (\'Erling Haaland\', \'Kylian Mbappé\', \'Harry Kane\')',
-  Object.entries(four).flatMap(([player, g]) => seasons.map((season, i) => ({ season, player, goals: g[i] }))),
+  Object.entries(four).flatMap(([player, g]) => years.map((season, i) => ({ season, player, goals: g[i] }))),
   { type: 'line', x: 'season', y: ['goals'], series: 'player', title: 'Goals per season' },
 ))
 
@@ -44,7 +46,7 @@ const clubs = ['Arsenal', 'Aston Villa', 'Chelsea', 'Liverpool', 'Manchester Cit
 out('line-series-8', answered(
   'These are the league points of eight clubs over five seasons.',
   'SELECT season, club, points FROM league_table WHERE club IN (\'Arsenal\', \'Aston Villa\', \'Chelsea\', \'Liverpool\', \'Manchester City\', \'Manchester United\', \'Newcastle United\', \'Tottenham Hotspur\')',
-  clubs.flatMap((club, c) => seasons.map((season, i) => ({ season, club, points: 40 + ((c * 7 + i * 11) % 50) }))),
+  clubs.flatMap((club, c) => years.map((season, i) => ({ season, club, points: 40 + ((c * 7 + i * 11) % 50) }))),
   { type: 'line', x: 'season', y: ['points'], series: 'club', title: 'League points per season' },
 ))
 
@@ -52,7 +54,7 @@ const salah = [[23, 13], [31, 16], [19, 12], [25, 14], [29, 18]]
 out('line-two-y', answered(
   'Salah scored 29 goals and gave 18 assists in the latest season.',
   'SELECT season, goals, assists FROM season_goals WHERE player = \'Mohamed Salah\'',
-  seasons.map((season, i) => ({ season, goals: salah[i][0], assists: salah[i][1] })),
+  years.map((season, i) => ({ season, goals: salah[i][0], assists: salah[i][1] })),
   { type: 'line', x: 'season', y: ['goals', 'assists'], title: 'Salah: goals and assists per season' },
 ))
 
