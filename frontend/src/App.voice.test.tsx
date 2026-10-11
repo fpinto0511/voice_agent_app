@@ -143,6 +143,34 @@ describe('transcribe failures are inline, not entries', () => {
   })
 })
 
+describe('a stale transcribe message goes away', () => {
+  async function failOnce() {
+    mocked.transcribe.mockRejectedValue(new ApiError('no_speech', ''))
+    render(<App />)
+    await speak()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  }
+
+  it('when the user types in the text box', async () => {
+    await failOnce()
+    fireEvent.change(textBox(), { target: { value: 'T' } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('when the user picks an example chip', async () => {
+    await failOnce()
+    await click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('when the user submits typed text', async () => {
+    await failOnce()
+    fireEvent.change(textBox(), { target: { value: 'Top scorers' } })
+    await click(askButton())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
 describe('what is disabled while recording and transcribing', () => {
   it('disables the text box, Ask and every chip while recording, but not Stop', async () => {
     render(<App />)

@@ -42,6 +42,7 @@ export function useVoiceInput(
     secondsLeft: recorder.secondsLeft,
     blocked: recorder.blocked,
     error,
+    clearError: () => setError(undefined),
     toggle,
   }
 }

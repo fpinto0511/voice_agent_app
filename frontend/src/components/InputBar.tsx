@@ -70,7 +70,10 @@ export function InputBar({ busy, voice, onSubmit }: Props) {
           value={text}
           readOnly={locked}
           aria-disabled={locked || undefined}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            voice.clearError()
+            setText(event.target.value)
+          }}
         />
         <button type="submit" className="btn" disabled={!question || locked}>
           Ask
