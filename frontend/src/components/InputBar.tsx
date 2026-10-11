@@ -1,39 +1,74 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { VoiceInput } from '../hooks/useVoiceInput'
 import styles from './InputBar.module.css'
+import { MicButton } from './MicButton'
 
 export const MAX_QUESTION_LENGTH = 300
 const COUNTER_FROM = 250
+const MIC_BLOCKED = 'Microphone blocked: type your question instead'
+const STATUS_LINES = { recording: 'Listening...', transcribing: 'Transcribing...' } as const
 
 interface Props {
   busy: boolean
+  voice: VoiceInput
   onSubmit: (question: string) => void
 }
 
-export function InputBar({ busy, onSubmit }: Props) {
+export function InputBar({ busy, voice, onSubmit }: Props) {
   const [text, setText] = useState('')
+  const field = useRef<HTMLInputElement>(null)
   const question = text.trim()
+  // Typing is off while a question runs and while the mic is in use.
+  const locked = busy || voice.state !== 'idle'
+  const micDisabled = busy || voice.blocked || voice.state === 'requesting' || voice.state === 'transcribing'
+
+  // The one allowed focus move (NFR-FE-11): a blocked mic sends the user to the text box.
+  useEffect(() => {
+    if (voice.blocked) field.current?.focus()
+  }, [voice.blocked])
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!question || busy) return
+    if (!question || locked) return
     onSubmit(question)
     setText('')
   }
 
   return (
     <form className={styles.bar} onSubmit={handleSubmit}>
+      <p className={`muted ${styles.status}`} role="status" aria-live="polite">
+        {voice.state === 'recording' || voice.state === 'transcribing' ? STATUS_LINES[voice.state] : ''}
+      </p>
+      {voice.error && (
+        <p className={`muted ${styles.status}`} role="alert">
+          {voice.error}
+        </p>
+      )}
+      {voice.blocked && (
+        <p id="mic-blocked" className={`muted ${styles.status}`}>
+          {MIC_BLOCKED}
+        </p>
+      )}
       <div className={styles.row}>
+        <MicButton
+          state={voice.state}
+          secondsLeft={voice.secondsLeft}
+          disabled={micDisabled}
+          describedBy={voice.blocked ? 'mic-blocked' : undefined}
+          onClick={voice.toggle}
+        />
         <input
+          ref={field}
           type="text"
           className={`input ${styles.field}`}
           aria-label="Your question"
           placeholder="Ask a new question about football data"
           maxLength={MAX_QUESTION_LENGTH}
           value={text}
-          disabled={busy}
+          disabled={locked}
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className="btn" disabled={!question || busy}>
+        <button type="submit" className="btn" disabled={!question || locked}>
           Ask
         </button>
       </div>
