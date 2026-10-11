@@ -45,17 +45,27 @@ def football_cursor():
           (3, 'Diogo Costa', 'Portugal', 'FC Famalicão', 250000),
           (4, 'Haris Hajradinović', 'Bosnia-Herzegovina', 'Kasimpasa', 1200000),
           (5, 'Jude Bellingham', 'England', 'Real Madrid', 130000000),
-          (6, 'Jobe Bellingham', 'England', 'Borussia Dortmund', 40000000);
+          (6, 'Jobe Bellingham', 'England', 'Borussia Dortmund', 40000000),
+          (7, 'Cristiano Ronaldo', 'Portugal', 'Al-Nassr', 15000000),
+          (8, 'Ronaldo', 'Brazil', 'Corinthians', 1000000),
+          (9, 'Zed Same', 'Norway', 'Club A', 1000000),
+          (10, 'Zed Same', 'Norway', 'Club B', 50000000),
+          (11, 'Icelandic Jones', 'England', 'Club C', 1000);
         INSERT INTO players SELECT 100 + i, 'Ana Santos', 'Brazil', NULL, i * 1000 FROM range(8) t(i);
         CREATE TABLE clubs (club_id VARCHAR, name VARCHAR, domestic_competition_id VARCHAR);
         INSERT INTO clubs VALUES ('281', 'Manchester City', 'GB1'), ('2288', 'Swansea City', 'GB1'),
-                                 ('418', 'Real Madrid', 'ES1');
+                                 ('418', 'Real Madrid', 'ES1'), ('900', 'Real Madrid Castilla', 'ES3'),
+                                 ('300', 'Manchester United', 'GB1'), ('27', 'Bayern Munich', 'L1'),
+                                 ('901', 'Madrid Reserves Castilla', 'ES3');
         CREATE TABLE competitions (competition_id VARCHAR, name VARCHAR, country_name VARCHAR, type VARCHAR);
         INSERT INTO competitions VALUES
           ('TR1', 'super-lig', 'Türkiye', 'domestic_league'),
           ('RU1', 'premier-liga', 'Russia', 'domestic_league'),
           ('UKR1', 'premier-liga', 'Ukraine', 'domestic_league'),
-          ('GB1', 'premier-league', 'England', 'domestic_league');
+          ('GB1', 'premier-league', 'England', 'domestic_league'),
+          ('ES1', 'laliga', 'Spain', 'domestic_league'),
+          ('L1', 'bundesliga', 'Germany', 'domestic_league'),
+          ('A1', 'bundesliga', 'Austria', 'domestic_league');
         CREATE TABLE national_teams (national_team_id VARCHAR, name VARCHAR, confederation VARCHAR);
         INSERT INTO national_teams VALUES ('3381', 'Türkiye', 'UEFA'), ('3574', 'Iceland', 'UEFA');
     """)
