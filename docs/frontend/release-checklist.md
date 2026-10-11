@@ -24,6 +24,7 @@ Run against the deployed preview or `npm run dev` with the real backend, unless 
 
 ## Layout (NFR-FE-8, FR-FE-70 to FR-FE-75)
 
+- [ ] A table with more than 10 rows (`scenario:table`): it is 10 rows tall and scrolls inside, the header stays in view, Tab reaches the table and the arrow keys scroll it, numbers are right-aligned, and there is no "Show all" button.
 - [ ] 360 px wide: no horizontal page scroll, in the empty state and with a long answer, a wide table and a chart.
 - [ ] 1280 px wide: the column is centred and at most 720 px.
 - [ ] iPhone and Android: the input bar stays above the on-screen keyboard and the home indicator.

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { axe } from 'jest-axe'
 import { describe, expect, it } from 'vitest'
+import { fixtures } from '../fixtures'
 import { DataTable } from './DataTable'
 
 const rowsOf = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Player ${i + 1}`, value: i }))
@@ -8,29 +9,48 @@ const rowsOf = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Play
 const bodyRows = () => screen.getAllByRole('row').length - 1
 
 describe('DataTable', () => {
-  it('shows the header and the first 10 rows, then all of them on request', async () => {
+  it('has every row in the page and no "Show all" button', () => {
     render(<DataTable rows={rowsOf(25)} />)
-    expect(screen.getByRole('columnheader', { name: 'name' })).toBeInTheDocument()
-    expect(bodyRows()).toBe(10)
-    await userEvent.click(screen.getByRole('button', { name: 'Show all 25 rows' }))
     expect(bodyRows()).toBe(25)
-    expect(screen.queryByRole('button', { name: /Show all/ })).not.toBeInTheDocument()
-  })
-
-  it('has no button for exactly 10 rows', () => {
-    render(<DataTable rows={rowsOf(10)} />)
-    expect(bodyRows()).toBe(10)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('offers "Show all 11 rows" for 11 rows', () => {
-    render(<DataTable rows={rowsOf(11)} />)
-    expect(screen.getByRole('button', { name: 'Show all 11 rows' })).toBeInTheDocument()
+  it('is a named, focusable region, so the keyboard can scroll it', () => {
+    render(<DataTable rows={rowsOf(25)} />)
+    const region = screen.getByRole('region', { name: 'Data' })
+    expect(region).toHaveAttribute('tabindex', '0')
+    expect(region).toContainElement(screen.getByRole('table'))
+  })
+
+  it('writes the column names as readable headers', () => {
+    render(<DataTable rows={[{ player: 'A', market_value_eur: 1 }]} />)
+    expect(screen.getByRole('columnheader', { name: 'Player' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Market value (EUR)' })).toBeInTheDocument()
+  })
+
+  it('right-aligns a column whose values are all numbers, header and cells', () => {
+    render(<DataTable rows={[{ club: 'Arsenal', points: 84 }, { club: 'Chelsea', points: null }]} />)
+    expect(screen.getByRole('columnheader', { name: 'Points' })).toHaveAttribute('data-numeric', 'true')
+    expect(screen.getByRole('cell', { name: '84' })).toHaveAttribute('data-numeric', 'true')
+    expect(screen.getByRole('cell', { name: '—' })).toHaveAttribute('data-numeric', 'true')
+    expect(screen.getByRole('columnheader', { name: 'Club' })).not.toHaveAttribute('data-numeric')
+    expect(screen.getByRole('cell', { name: 'Arsenal' })).not.toHaveAttribute('data-numeric')
+  })
+
+  it('does not call a column numeric when it holds text or has no numbers at all', () => {
+    render(<DataTable rows={[{ mixed: 1, empty: null }, { mixed: 'n/a', empty: null }]} />)
+    expect(screen.getByRole('columnheader', { name: 'Mixed' })).not.toHaveAttribute('data-numeric')
+    expect(screen.getByRole('columnheader', { name: 'Empty' })).not.toHaveAttribute('data-numeric')
   })
 
   it('formats null as a dash and numbers with en-GB separators', () => {
     render(<DataTable rows={[{ club: null, value: 1234567 }]} />)
     expect(screen.getByRole('cell', { name: '—' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '1,234,567' })).toBeInTheDocument()
+  })
+
+  it('has no accessibility violations for the 25-row fixture', async () => {
+    const { container } = render(<DataTable rows={fixtures.table.rows} />)
+    expect(await axe(container)).toHaveNoViolations()
   })
 })
