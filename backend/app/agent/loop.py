@@ -3,12 +3,13 @@
 import json
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import duckdb
 
 from app import catalog
-from app.agent.provider import LLMProvider
+from app.agent.provider import LLMProvider, ToolCall
 from app.agent.tools import TOOLS, check_arguments, query_result_for_llm
 from app.agent.validate import MAX_ANSWER_CHARS, check_length, unmatched_numbers
 from app.sandbox import MAX_ROWS, QueryResult, SandboxError, reads_a_table, run_query
@@ -70,6 +71,14 @@ def validation_problem(answer: str, rows: list[tuple], question: str) -> str | N
     return " ".join(problems) or None
 
 
+def stage_for(call: ToolCall, failed_sql: int) -> str:
+    if call.name == "run_sql":
+        return "retrying_query" if failed_sql else "running_query"
+    if call.name == "final_answer":
+        return "writing_answer"
+    return "reading_schema"  # list_tables, describe_table
+
+
 def ms_since(started: float) -> float:
     return (time.monotonic() - started) * 1000
 
@@ -82,13 +91,18 @@ def run_agent(
     max_steps: int = MAX_STEPS,
     max_failed_sql: int = MAX_FAILED_SQL,
     max_rows: int = MAX_ROWS,
+    on_progress: Callable[[str, int], None] = lambda stage, step: None,
+    should_stop: Callable[[], bool] = lambda: False,
 ) -> AgentResult:
+    """`on_progress(stage, step)` tells a streaming caller what the loop is doing (FR-ST-22);
+    `should_stop()` is checked before each LLM call, so a closed connection ends the loop (FR-ST-24)."""
     messages = [{"role": "system", "content": system_prompt}] if system_prompt else []
     messages.append({"role": "user", "content": question})
     result = AgentResult(status="no_answer", answer=NO_ANSWER_MESSAGE)
     last_success: tuple[str, QueryResult] | None = None  # FR-BE-18: sql and rows come only from here
 
-    while result.steps < max_steps:
+    while result.steps < max_steps and not should_stop():
+        on_progress("thinking", result.steps + 1)
         started = time.monotonic()
         reply = provider.generate(messages, TOOLS)
         result.llm_ms += ms_since(started)
@@ -103,6 +117,8 @@ def run_agent(
             continue
 
         error = check_arguments(call.name, call.args)
+        if error is None:
+            on_progress(stage_for(call, result.failed_sql), result.steps)
         if error is None and call.name == "final_answer":
             if call.args["status"] != "answered":
                 result.status, result.answer = call.args["status"], call.args["answer"]

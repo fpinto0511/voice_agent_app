@@ -410,3 +410,40 @@ def test_an_aggregate_over_a_table_is_not_refused(cursor):
     result = run_agent("How many clubs?", FakeLLM([count, answer_with("There are 2 clubs.")]), cursor)
     assert result.status == "answered"
     assert result.steps == 2
+
+
+# --- progress and stopping (FR-ST-22, FR-ST-24) ---
+
+
+def test_progress_reports_a_stage_for_every_step_of_the_loop(cursor):
+    llm = FakeLLM([tool_reply("list_tables"), tool_reply("describe_table", name="clubs"), good_query(), finish()])
+    events = []
+    run_agent("Which club is oldest?", llm, cursor, on_progress=lambda stage, step: events.append((stage, step)))
+    assert events == [
+        ("thinking", 1), ("reading_schema", 1),
+        ("thinking", 2), ("reading_schema", 2),
+        ("thinking", 3), ("running_query", 3),
+        ("thinking", 4), ("writing_answer", 4),
+    ]  # fmt: skip
+
+
+def test_a_run_sql_after_a_failed_one_is_a_retry(cursor):
+    llm = FakeLLM([bad_query(), good_query(), finish()])
+    events = []
+    run_agent("Which club is oldest?", llm, cursor, on_progress=lambda stage, step: events.append((stage, step)))
+    assert [stage for stage, _ in events if "query" in stage] == ["running_query", "retrying_query"]
+
+
+def test_the_first_progress_event_comes_before_the_first_llm_call(cursor):
+    order = []
+    llm = FakeLLM([finish("off_topic")])
+    original = llm.generate
+    llm.generate = lambda messages, tools: order.append("llm") or original(messages, tools)
+    run_agent("Hi", llm, cursor, on_progress=lambda stage, step: order.append(stage))
+    assert order[:2] == ["thinking", "llm"]
+
+
+def test_should_stop_between_steps_ends_the_loop_without_another_llm_call(cursor):
+    llm = FakeLLM([tool_reply("list_tables"), tool_reply("list_tables"), finish()])
+    run_agent("Which club is oldest?", llm, cursor, should_stop=lambda: llm.calls >= 1)
+    assert llm.calls == 1
