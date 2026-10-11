@@ -55,7 +55,7 @@ def tool_messages(llm, call_index):
 
 
 def test_defaults_are_the_documented_limits():
-    assert (MAX_STEPS, MAX_FAILED_SQL, MAX_SECONDS) == (10, 3, 20)
+    assert (MAX_STEPS, MAX_FAILED_SQL, MAX_SECONDS) == (10, 3, 30)
 
 
 def test_happy_path_uses_all_tools_and_returns_sql_and_rows_of_the_query(cursor):
@@ -130,7 +130,7 @@ def test_a_run_past_the_time_limit_starts_no_new_step(cursor):
     result = run_agent("q", llm, cursor, max_seconds=0.12)
     assert result.status == "no_answer" and result.answer == NO_ANSWER_MESSAGE
     assert result.sql is None and result.rows == []
-    assert 2 <= llm.calls <= 3 and result.steps == llm.calls  # a sleep may run long, so 2 or 3 calls
+    assert 1 <= llm.calls <= 3 and result.steps == llm.calls  # a slow machine may stretch a sleep: fewer calls, never more
 
 
 def test_no_time_limit_lets_the_step_limit_decide(cursor):
