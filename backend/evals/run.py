@@ -85,6 +85,7 @@ def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDB
         "validation_blocked": 0,
         "validation_rescued": 0,
         "false_alarm": False,
+        "tools_used": [],
         "truncated": False,
         "result_match": None,
         "exact_shape": None,
@@ -111,6 +112,7 @@ def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDB
             validation_blocked=agent.validation_blocked,
             validation_rescued=agent.validation_rescued,
             truncated=agent.truncated,
+            tools_used=agent.tools_used,
         )
         score_answer(entry, agent, readings, record, out)
     out["failure_reason"] = failure_reason(record)

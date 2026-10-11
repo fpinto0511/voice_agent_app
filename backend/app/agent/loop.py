@@ -55,6 +55,7 @@ class AgentResult:
     usage: Usage = field(default_factory=Usage)
     validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
     validation_rescued: int = 0  # answers that passed after a refusal
+    tools_used: list[str] = field(default_factory=list)  # the tool of every call, in order, for the eval report
     refused_answers: list[str] = field(default_factory=list)  # their text, for the eval's false-alarm count
     literal_refused: int = 0  # final answers refused because the last query read no data table
 
@@ -117,6 +118,7 @@ def run_agent(
         if call is None:
             messages.append({"role": "user", "content": USE_A_TOOL})
             continue
+        result.tools_used.append(call.name)
 
         error = check_arguments(call.name, call.args)
         if error is None:

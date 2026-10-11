@@ -54,6 +54,7 @@ def test_a_correct_answer_matches_the_reference_and_the_text(cursor, prompt, que
     assert (result["result_match"], result["exact_shape"], result["answer_text_ok"]) == (True, True, True)
     assert result["failure_reason"] is None and result["passed"] is True
     assert (result["steps"], result["failed_sql"]) == (2, 0)
+    assert result["tools_used"] == ["run_sql", "final_answer"]
 
 
 @pytest.mark.data

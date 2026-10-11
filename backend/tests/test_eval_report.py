@@ -12,7 +12,7 @@ def result(**overrides) -> dict:
         "steps": 2, "failed_sql": 0, "agent_ms": 1000.0, "input_tokens": 1000, "output_tokens": 500,
         "validation_blocked": 0, "validation_rescued": 0, "false_alarm": False,
         "result_match": True, "exact_shape": True, "answer_text_ok": True,
-        "failure_reason": None, "passed": True,
+        "failure_reason": None, "passed": True, "tools_used": ["run_sql", "final_answer"],
     }
     return {**base, **overrides}
 
@@ -74,3 +74,27 @@ def test_the_markdown_shows_k_of_n_per_type_and_the_failure_counts():
     text = render_markdown(meta, {"tuning": summarise(results, PRICE)})
     assert "2 of 3" in text and "1 of 1" in text
     assert "wrong_result" in text and "gemini-3.8-flash" in text and "abc123" in text
+
+
+def test_tool_calls_are_counted_and_find_entity_use_is_counted_per_question():
+    results = [
+        result(tools_used=["find_entity", "run_sql", "final_answer"]),
+        result(tools_used=["find_entity", "find_entity", "run_sql", "final_answer"]),
+        result(),
+        result(tools_used=[]),  # a provider error
+    ]
+    total = summarise(results, PRICE)["total"]
+    assert total["tool_calls"] == {"find_entity": 3, "run_sql": 3, "final_answer": 3}
+    assert total["questions_using_find_entity"] == 2
+
+
+def test_results_written_before_tools_were_recorded_still_summarise():
+    old = result()
+    del old["tools_used"]
+    assert summarise([old], PRICE)["total"]["tool_calls"] == {}
+
+
+def test_the_markdown_lists_the_tool_calls():
+    meta = {"date": "2026-10-12", "model": "m", "model_id": "id", "run": 1, "git_sha": "abc"}
+    text = render_markdown(meta, {"tuning": summarise([result(tools_used=["find_entity", "run_sql", "final_answer"])], PRICE)})
+    assert "find_entity 1" in text and "run_sql 1" in text and "find_entity used in 1 of 1" in text
