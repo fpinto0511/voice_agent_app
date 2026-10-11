@@ -195,6 +195,34 @@ describe('EntryCard voice', () => {
     expect(screen.getByRole('button', { name: 'Replay' })).toBeDisabled()
   })
 
+  describe('Stop', () => {
+    function setupStop(audio: EntryAudio) {
+      const onStop = vi.fn()
+      render(
+        <EntryCard entry={entryFor('bar', { id: 5 })} onToggle={vi.fn()} onRetry={vi.fn()} audio={audio} onReplay={vi.fn()} onStop={onStop} />,
+      )
+      return { onStop }
+    }
+
+    it.each<EntryAudio['state']>(['loading', 'playing'])('is shown while the audio is %s, next to Replay', (state) => {
+      setupStop({ state })
+      expect(screen.getByRole('button', { name: 'Stop audio' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Replay' })).toBeInTheDocument()
+    })
+
+    it.each<EntryAudio['state']>(['idle', 'unavailable'])('is not shown when the audio is %s', (state) => {
+      setupStop({ state })
+      expect(screen.queryByRole('button', { name: 'Stop audio' })).not.toBeInTheDocument()
+    })
+
+    it('calls onStop with the entry id and leaves the answer on screen', async () => {
+      const { onStop } = setupStop({ state: 'playing' })
+      await userEvent.click(screen.getByRole('button', { name: 'Stop audio' }))
+      expect(onStop).toHaveBeenCalledExactlyOnceWith(5)
+      expect(screen.getAllByText(fixtures.bar.answer).length).toBeGreaterThan(0)
+    })
+  })
+
   it('no Replay without an onReplay handler, and none on pending or failed entries', () => {
     setup(entryFor('bar'))
     expect(screen.queryByRole('button', { name: 'Replay' })).not.toBeInTheDocument()

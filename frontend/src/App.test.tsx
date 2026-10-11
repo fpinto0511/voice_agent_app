@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { askStream } from './api/askStream'
 import * as api from './api/client'
+import { ApiError } from './api/errors'
 import type { ResultEvent } from './api/types'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { fixtures } from './fixtures'
@@ -12,7 +13,7 @@ import { fixtures } from './fixtures'
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
 vi.mock('./api/askStream')
-const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn() }))
+const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn(), keepOnly: vi.fn() }))
 vi.mock('./hooks/useSpeak', () => ({ useSpeak: () => speaker }))
 const mocked = vi.mocked(api)
 const mockedAsk = vi.mocked(askStream)
@@ -201,6 +202,26 @@ describe('voice', () => {
     await act(async () => {})
     await userEvent.click(screen.getByRole('button', { name: 'Replay' }))
     expect(speaker.replay).toHaveBeenCalledExactlyOnceWith(1)
+  })
+})
+
+describe('audio bookkeeping', () => {
+  it('tells the speaker which entries are alive, so it can forget the rest', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'One{Enter}')
+    await userEvent.type(textBox(), 'Two{Enter}')
+    expect(speaker.keepOnly).toHaveBeenLastCalledWith([1, 2])
+  })
+})
+
+describe('retry', () => {
+  it('unlocks audio in the Retry click, before the question is sent again', async () => {
+    mockedAsk.mockRejectedValueOnce(new ApiError('rate_limited', ''))
+    render(<App />)
+    await userEvent.type(textBox(), 'One{Enter}')
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+    expect(speaker.unlock).toHaveBeenCalledTimes(2) // once for Enter, once for Retry
+    expect(speaker.unlock.mock.invocationCallOrder[1]).toBeLessThan(mockedAsk.mock.invocationCallOrder[1])
   })
 })
 
