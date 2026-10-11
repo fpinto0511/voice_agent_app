@@ -74,7 +74,10 @@ jobs:
       - run: npm run check:colours
       - run: npm run check:contrast
       - run: npm test -- --run
+      # Any URL: without VITE_API_URL config.ts throws and the bundler drops the whole app.
       - run: npm run build
+        env:
+          VITE_API_URL: http://localhost:8000
 
   # dev -> voice-agent-dev, main -> voice-agent. Only after the checks pass (FR-DP-10).
   deploy:
