@@ -13,7 +13,7 @@ import { fixtures } from './fixtures'
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
 vi.mock('./api/askStream')
-const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn() }))
+const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn(), keepOnly: vi.fn() }))
 vi.mock('./hooks/useSpeak', () => ({ useSpeak: () => speaker }))
 const mocked = vi.mocked(api)
 const mockedAsk = vi.mocked(askStream)
@@ -189,6 +189,15 @@ describe('voice', () => {
     await act(async () => {})
     await userEvent.click(screen.getByRole('button', { name: 'Replay' }))
     expect(speaker.replay).toHaveBeenCalledExactlyOnceWith(1)
+  })
+})
+
+describe('audio bookkeeping', () => {
+  it('tells the speaker which entries are alive, so it can forget the rest', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'One{Enter}')
+    await userEvent.type(textBox(), 'Two{Enter}')
+    expect(speaker.keepOnly).toHaveBeenLastCalledWith([1, 2])
   })
 })
 

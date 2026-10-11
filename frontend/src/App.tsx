@@ -33,6 +33,12 @@ export default function App() {
     void getHealth()
   }, [])
 
+  // Entries are capped at 20; the speaker forgets the audio of the ones that fell off.
+  const { keepOnly } = speaker
+  useEffect(() => {
+    keepOnly(entries.map((entry) => entry.id))
+  }, [entries, keepOnly])
+
   // Runs when a new entry starts, not when its answer arrives (FR-FE-72).
   useEffect(() => {
     if (newestId === undefined) return

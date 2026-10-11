@@ -162,8 +162,21 @@ export function useSpeak() {
     [speak],
   )
 
+  /** Drops the audio state and replay text of entries that are no longer in the list. */
+  const keepOnly = useCallback(
+    (ids: number[]) => {
+      if (current.current && !ids.includes(current.current.id)) stop()
+      for (const id of spoken.current.keys()) if (!ids.includes(id)) spoken.current.delete(id)
+      setAudio((all) => {
+        const kept = Object.entries(all).filter(([id]) => ids.includes(Number(id)))
+        return kept.length === Object.keys(all).length ? all : Object.fromEntries(kept)
+      })
+    },
+    [stop],
+  )
+
   // Leaving the page stops the sound and the request.
   useEffect(() => stop, [stop])
 
-  return { audio, unlock, speak, stop, replay }
+  return { audio, unlock, speak, stop, replay, keepOnly }
 }

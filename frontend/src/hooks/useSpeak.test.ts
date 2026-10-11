@@ -286,3 +286,35 @@ describe('useSpeak unlock', () => {
     expect(result.current.audio[2].state).toBe('playing')
   })
 })
+
+describe('useSpeak keepOnly', () => {
+  it('forgets the audio and the replay text of entries that no longer exist', async () => {
+    const { result } = setup()
+    for (let id = 1; id <= 21; id++) {
+      audioOf(bytes(1))
+      await act(() => result.current.speak(id, `Answer ${id}`, undefined))
+    }
+    const alive = Array.from({ length: 20 }, (_, i) => i + 2) // entry 1 fell off the list of 20
+    act(() => result.current.keepOnly(alive))
+
+    expect(result.current.audio[1]).toBeUndefined()
+    expect(Object.keys(result.current.audio)).toHaveLength(20)
+    const calls = speakMock.mock.calls.length
+    act(() => result.current.replay(1))
+    expect(speakMock).toHaveBeenCalledTimes(calls)
+    audioOf(bytes(2))
+    await act(() => result.current.replay(2)) // the others still replay
+    expect(speakMock).toHaveBeenCalledTimes(calls + 1)
+  })
+
+  it('stops the sound when the entry being spoken is the one dropped', async () => {
+    const stream = openAudio()
+    const { result } = setup()
+    act(() => void result.current.speak(1, 'Hi', undefined))
+    stream.send(bytes(1))
+    await waitFor(() => expect(FakeMediaSource.last.buffer.appended).toHaveLength(1))
+    act(() => result.current.keepOnly([2]))
+    expect(FakeAudio.last.pause).toHaveBeenCalled()
+    expect(result.current.audio[1]).toBeUndefined()
+  })
+})
