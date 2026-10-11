@@ -29,6 +29,12 @@ class Settings:
     ELEVENLABS_TIMEOUT_SECONDS: float
     TRANSCRIBE_MAX_BYTES: int
     GEMINI_API_KEY: str = field(repr=False)  # repr=False: a logged Settings must not show the key
+    # Text-to-speech for /speak (FR-ST-10, FR-ST-13, FR-ST-14).
+    TTS_VOICE_ID: str
+    TTS_MODEL: str
+    TTS_OUTPUT_FORMAT: str
+    TTS_CACHE_MAX_ENTRIES: int
+    TTS_DAILY_CHAR_BUDGET: int  # characters per UTC day, counted on cache misses
     ELEVENLABS_API_KEY: str = field(repr=False)
 
 
@@ -58,5 +64,14 @@ def get_settings() -> Settings:
         ELEVENLABS_TIMEOUT_SECONDS=float(os.environ.get("ELEVENLABS_TIMEOUT_SECONDS", "15")),
         TRANSCRIBE_MAX_BYTES=int(os.environ.get("TRANSCRIBE_MAX_BYTES", "80000")),
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
+        # PLACEHOLDER voice (George, a British male voice from ElevenLabs' docs). The real one is chosen by
+        # listening (to-do), then set here or through TTS_VOICE_ID.
+        TTS_VOICE_ID=os.environ.get("TTS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb"),
+        TTS_MODEL=os.environ.get("TTS_MODEL", "eleven_flash_v2_5"),
+        TTS_OUTPUT_FORMAT=os.environ.get("TTS_OUTPUT_FORMAT", "mp3_44100_64"),
+        TTS_CACHE_MAX_ENTRIES=int(os.environ.get("TTS_CACHE_MAX_ENTRIES", "50")),
+        # A first guess, per instance. If Flash costs about 0.5 credit per character (unverified), 600 x 30 days is
+        # about 9,000 credits, just under a 10,000-credit free tier. With several instances the total is a multiple.
+        TTS_DAILY_CHAR_BUDGET=int(os.environ.get("TTS_DAILY_CHAR_BUDGET", "600")),
         ELEVENLABS_API_KEY=os.environ.get("ELEVENLABS_API_KEY", ""),
     )
