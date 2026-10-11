@@ -118,6 +118,27 @@ def test_clean_cuts_the_text_drops_stop_words_and_hyphens_and_rejects_one_letter
     assert clean("psg") == "psg"
 
 
+def test_club_and_a_are_not_stop_words_because_they_tell_names_apart(cursor):
+    assert clean("club brugge") == "club brugge" and clean("serie a") == "serie a"
+    assert ids(find_entities(cursor, "club brugge", "club"))[0] == "2282"  # not Cercle Brugge
+    assert ids(find_entities(cursor, "serie a", "competition"))[0] == "IT1"  # not serie-b
+
+
+def test_two_letter_text_is_kept_and_one_letter_text_is_not():
+    assert clean("ab") == "ab" and clean("a") == ""
+
+
+def test_accents_are_ignored_exactly_not_just_approximately(cursor):
+    assert find_entities(cursor, "turkiye", "national_team")[0]["score"] == 1.0
+    assert find_entities(cursor, "hajradinovic", "player")[0]["score"] == 1.0
+
+
+@pytest.mark.parametrize("text", ["", " ", "-", "fc"])
+def test_text_with_no_words_matches_nothing_even_if_a_name_is_empty(cursor, text):
+    """The fixture holds a club with an empty name, which would match empty text if it reached the search."""
+    assert find_entities(cursor, text, "club") == []
+
+
 def test_an_unknown_kind_is_a_clear_error(cursor):
     with pytest.raises(ValueError, match="referee"):
         find_entities(cursor, "x", "referee")

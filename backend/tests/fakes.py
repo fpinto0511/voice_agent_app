@@ -56,7 +56,8 @@ def football_cursor():
         INSERT INTO clubs VALUES ('281', 'Manchester City', 'GB1'), ('2288', 'Swansea City', 'GB1'),
                                  ('418', 'Real Madrid', 'ES1'), ('900', 'Real Madrid Castilla', 'ES3'),
                                  ('300', 'Manchester United', 'GB1'), ('27', 'Bayern Munich', 'L1'),
-                                 ('901', 'Madrid Reserves Castilla', 'ES3');
+                                 ('901', 'Madrid Reserves Castilla', 'ES3'),
+                                 ('2282', 'Club Brugge KV', 'BE1'), ('2281', 'Cercle Brugge KSV', 'BE1'), ('0', '', 'ES9');
         CREATE TABLE competitions (competition_id VARCHAR, name VARCHAR, country_name VARCHAR, type VARCHAR);
         INSERT INTO competitions VALUES
           ('TR1', 'super-lig', 'Türkiye', 'domestic_league'),
@@ -65,7 +66,9 @@ def football_cursor():
           ('GB1', 'premier-league', 'England', 'domestic_league'),
           ('ES1', 'laliga', 'Spain', 'domestic_league'),
           ('L1', 'bundesliga', 'Germany', 'domestic_league'),
-          ('A1', 'bundesliga', 'Austria', 'domestic_league');
+          ('A1', 'bundesliga', 'Austria', 'domestic_league'),
+          ('IT1', 'serie-a', 'Italy', 'domestic_league'),
+          ('IT2', 'serie-b', 'Italy', 'domestic_league');
         CREATE TABLE national_teams (national_team_id VARCHAR, name VARCHAR, confederation VARCHAR);
         INSERT INTO national_teams VALUES ('3381', 'Türkiye', 'UEFA'), ('3574', 'Iceland', 'UEFA');
     """)

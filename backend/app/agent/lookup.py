@@ -18,7 +18,8 @@ MIN_SCORE = 0.7
 MAX_PER_KIND = 5
 MAX_TEXT_CHARS = 100  # the search costs about 1 ms per character on 50,000 players, and a name is shorter than this
 # Words that fit many names and say nothing about which one is meant ("fc bayern" should be "bayern").
-STOP_WORDS = {"fc", "cf", "sc", "afc", "ac", "as", "sv", "fk", "cd", "ud", "club", "the", "de", "of", "a"}
+# Not "club" or "a": they tell Club Brugge from Cercle Brugge and Serie A from Serie B.
+STOP_WORDS = {"fc", "cf", "sc", "afc", "ac", "as", "sv", "fk", "cd", "ud", "the", "de", "of"}
 
 # kind -> (table, id column, name column, SQL for the detail text, SQL tie-break; higher comes first)
 KINDS = {
