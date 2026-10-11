@@ -25,7 +25,11 @@ class Settings:
     TRANSCRIBE_GLOBAL_PER_DAY: int
     SPEAK_PER_MINUTE: int
     SPEAK_PER_DAY: int
+    # ElevenLabs (FR-BE-1). 15 s of recorder audio is about 60 KB at 32 kbps, so the cap adds a margin to that (FR-BE-52).
+    ELEVENLABS_TIMEOUT_SECONDS: float
+    TRANSCRIBE_MAX_BYTES: int
     GEMINI_API_KEY: str = field(repr=False)  # repr=False: a logged Settings must not show the key
+    ELEVENLABS_API_KEY: str = field(repr=False)
 
 
 @cache
@@ -51,5 +55,8 @@ def get_settings() -> Settings:
         TRANSCRIBE_GLOBAL_PER_DAY=int(os.environ.get("TRANSCRIBE_GLOBAL_PER_DAY", "500")),
         SPEAK_PER_MINUTE=int(os.environ.get("SPEAK_PER_MINUTE", "20")),
         SPEAK_PER_DAY=int(os.environ.get("SPEAK_PER_DAY", "120")),
+        ELEVENLABS_TIMEOUT_SECONDS=float(os.environ.get("ELEVENLABS_TIMEOUT_SECONDS", "15")),
+        TRANSCRIBE_MAX_BYTES=int(os.environ.get("TRANSCRIBE_MAX_BYTES", "80000")),
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
+        ELEVENLABS_API_KEY=os.environ.get("ELEVENLABS_API_KEY", ""),
     )
