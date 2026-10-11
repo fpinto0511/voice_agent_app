@@ -1,7 +1,57 @@
+import { useEffect, useRef } from 'react'
+import styles from './App.module.css'
+import { getHealth } from './api/client'
+import { EntryPlaceholder } from './components/EntryPlaceholder'
+import { ExampleChips } from './components/ExampleChips'
+import { InputBar } from './components/InputBar'
+import { EXAMPLE_QUESTIONS } from './config/examples'
+import { useAsk } from './hooks/useAsk'
+
 export default function App() {
+  const { entries, busy, submit } = useAsk()
+  const newest = useRef<HTMLLIElement>(null)
+  const newestId = entries.at(-1)?.id
+
+  // Wakes the backend; the result is ignored (FR-FE-11).
+  useEffect(() => {
+    void getHealth()
+  }, [])
+
+  // Runs when a new entry starts, not when its answer arrives (FR-FE-72).
+  useEffect(() => {
+    if (newestId === undefined) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    newest.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+  }, [newestId])
+
   return (
-    <main>
-      <h1>Talk to your data</h1>
-    </main>
+    <div className={styles.page}>
+      <main className={styles.column}>
+        {entries.length === 0 ? (
+          <section className={styles.empty}>
+            <h1 className={`serif ${styles.title}`}>Talk to your data</h1>
+            <p className="muted" data-testid="tagline">
+              Ask a question about football data and get a spoken answer with a chart.
+            </p>
+            <ExampleChips
+              questions={EXAMPLE_QUESTIONS}
+              disabled={busy}
+              onPick={(question) => submit(question, 'text')}
+            />
+          </section>
+        ) : (
+          <ol className={styles.entries}>
+            {entries.map((entry) => (
+              <li key={entry.id} ref={entry.id === newestId ? newest : undefined}>
+                <EntryPlaceholder entry={entry} />
+              </li>
+            ))}
+          </ol>
+        )}
+      </main>
+      <div className={styles.pinned}>
+        <InputBar busy={busy} onSubmit={(question) => submit(question, 'text')} />
+      </div>
+    </div>
   )
 }
