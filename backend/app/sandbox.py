@@ -4,8 +4,10 @@ Layers: the parsed-statement check below, then the connection itself (read-only,
 access off, config locked; see db.open_database). Either one alone would stop a write.
 """
 
+import json
 import threading
 import time
+from collections.abc import Container
 from dataclasses import dataclass
 
 import duckdb
@@ -45,6 +47,27 @@ def _check_single_select(cursor: duckdb.DuckDBPyConnection, sql: str) -> None:
     # read-only metadata; the real defences are the read-only connection and external access being off.
     if statement.query.lstrip().lower().startswith("select * from pragma_"):
         raise SandboxError("rejected", "PRAGMA is not allowed.")
+
+
+def reads_a_table(cursor: duckdb.DuckDBPyConnection, sql: str, tables: Container[str]) -> bool:
+    """Whether `sql` selects from at least one of `tables` (the data tables, not a CTE name or range()).
+
+    Reads DuckDB's parse tree, not the plan: the plan of `SELECT count(*) FROM games` has no scan at all,
+    because DuckDB answers it from metadata. A literal such as `SELECT 21.7` has no table in the tree.
+    """
+    tree = json.loads(cursor.execute("SELECT json_serialize_sql(?)", [sql]).fetchone()[0])
+    if tree.get("error"):
+        return True  # the serializer cannot read this query: cannot tell, so do not refuse it
+    return any(name in tables for name in _base_tables(tree))
+
+
+def _base_tables(node) -> list[str]:
+    if isinstance(node, dict):
+        found = [node["table_name"]] if node.get("type") == "BASE_TABLE" else []
+        return found + [name for value in node.values() for name in _base_tables(value)]
+    if isinstance(node, list):
+        return [name for value in node for name in _base_tables(value)]
+    return []
 
 
 def run_query(

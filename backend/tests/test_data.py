@@ -78,7 +78,8 @@ def test_health_does_not_touch_the_database(monkeypatch, tmp_path):
 
 
 @pytest.mark.data
-def test_startup_opens_the_database_and_shutdown_closes_it():
+def test_startup_opens_the_database_and_shutdown_closes_it(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")  # startup builds the provider; no call is made
     app = create_app()
     with TestClient(app):
         db = app.state.db
@@ -89,7 +90,9 @@ def test_startup_opens_the_database_and_shutdown_closes_it():
 
 
 @pytest.mark.data
-def test_health_works_even_if_every_database_call_would_raise():
+def test_health_works_even_if_every_database_call_would_raise(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
     class Exploding:
         def __getattr__(self, name):
             raise AssertionError(f"/health touched the database: {name}")

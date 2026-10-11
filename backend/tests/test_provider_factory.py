@@ -71,5 +71,8 @@ def test_the_loop_gives_the_same_result_with_fake_llm_and_with_gemini_from_the_f
     expected = run_agent(QUESTION, fake, cursor)
     actual = run_agent(QUESTION, gemini, cursor)
 
-    assert dataclasses.asdict(actual) == dataclasses.asdict(expected)
+    timings = {"llm_ms", "sql_ms"}  # wall-clock times differ between two runs
+    assert {k: v for k, v in dataclasses.asdict(actual).items() if k not in timings} == {
+        k: v for k, v in dataclasses.asdict(expected).items() if k not in timings
+    }
     assert actual.status == "answered" and actual.rows == [("Ajax",), ("Benfica",)]

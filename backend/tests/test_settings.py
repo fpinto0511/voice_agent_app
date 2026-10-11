@@ -49,3 +49,14 @@ def test_the_api_key_is_read_from_the_environment_but_not_shown_in_repr(monkeypa
     settings = get_settings()
     assert settings.GEMINI_API_KEY == "secret-value"
     assert "secret-value" not in repr(settings)
+
+
+def test_questions_are_not_logged_unless_asked(monkeypatch):
+    monkeypatch.delenv("LOG_QUESTIONS", raising=False)
+    assert get_settings().LOG_QUESTIONS is False
+    get_settings.cache_clear()
+    monkeypatch.setenv("LOG_QUESTIONS", "1")
+    assert get_settings().LOG_QUESTIONS is True
+    get_settings.cache_clear()
+    monkeypatch.setenv("LOG_QUESTIONS", "0")
+    assert get_settings().LOG_QUESTIONS is False

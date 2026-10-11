@@ -6,10 +6,44 @@ the loop calls them. final_answer is handled by the loop because it ends the run
 
 import json
 
+from app.charts import CHART_TYPES
 from app.sandbox import QueryResult
 
 STATUSES = ("answered", "no_answer", "off_topic")
 LLM_ROW_LIMIT = 50  # the LLM sees this many rows; the full result still goes to the user
+
+# The shape docs/api-contract.md fixes and charts.validate_chart_spec checks. Declared in full: left as a bare
+# object, the model guesses its keys and the server replaces the chart with a table.
+CHART_SPEC = {
+    "type": "object",
+    "description": "How to draw the rows of your last run_sql query. Use only column names that query returned.",
+    "properties": {
+        "type": {
+            "type": "string",
+            "enum": list(CHART_TYPES),
+            "description": "bar compares categories, line shows change over time, "
+            "value is one row with one number, table otherwise.",
+        },
+        "x": {
+            "type": "string",
+            "description": "Column for the x axis. Required for bar (a text column) and line (a date or number column).",
+        },
+        "y": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Numeric column names to plot: exactly one for value, one to three for bar and line.",
+        },
+        "series": {
+            "type": "string",
+            "description": "Optional text column that splits long-format rows into several lines or bars. Bar and line only.",
+        },
+        "title": {
+            "type": "string",
+            "description": "Short title, at most 80 characters. For value it is the label of the number.",
+        },
+    },
+    "required": ["type"],
+}
 
 # "type" and "required" use JSON Schema words; adapters hand these to the provider SDK.
 TOOLS = [
@@ -37,7 +71,7 @@ TOOLS = [
         "parameters": {
             "status": {"type": "string", "enum": list(STATUSES)},
             "answer": {"type": "string"},
-            "chart_spec": {"type": "object"},
+            "chart_spec": CHART_SPEC,
         },
         "required": ["status", "answer"],
     },

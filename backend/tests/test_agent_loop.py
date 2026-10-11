@@ -1,6 +1,9 @@
+import time
+
 import duckdb
 import pytest
 
+from app.agent import loop
 from app.agent.loop import MAX_FAILED_SQL, MAX_STEPS, NO_ANSWER_MESSAGE, run_agent
 from app.agent.provider import LLMReply, ToolCall
 from app.db import new_cursor, open_database
@@ -313,3 +316,84 @@ def test_each_validation_failure_is_logged_without_the_answer_text(cursor, caplo
     (record,) = caplog.records
     assert "77" in record.getMessage()
     assert "titles" not in record.getMessage()
+
+
+def test_the_result_keeps_the_columns_and_types_of_the_answering_query(cursor):
+    result = run_agent("q", FakeLLM([good_query(), finish()]), cursor)
+    assert result.columns == ["name"]
+    assert result.column_types == ["VARCHAR"]
+
+
+class SlowLLM(FakeLLM):
+    def generate(self, messages, tools):
+        time.sleep(0.05)
+        return super().generate(messages, tools)
+
+
+def test_llm_time_is_summed_over_every_call(cursor):
+    llm = SlowLLM([tool_reply("list_tables"), good_query(), finish()])
+    # Margin: the Windows clock ticks every ~15 ms and sleep() can return a little early.
+    assert run_agent("q", llm, cursor).llm_ms >= 3 * 40
+
+
+def test_sql_time_covers_failed_and_successful_queries(cursor, monkeypatch):
+    real_run_query = loop.run_query
+
+    def slow_run_query(*args, **kwargs):
+        time.sleep(0.05)
+        return real_run_query(*args, **kwargs)
+
+    monkeypatch.setattr(loop, "run_query", slow_run_query)
+    result = run_agent("q", FakeLLM([bad_query(), good_query(), finish()]), cursor)
+    assert result.sql_ms >= 2 * 40
+
+
+LITERAL_SQL = "SELECT 21.70 AS draw_percentage"
+DRAW_ANSWER = "21.7 percent of games ended in a draw."
+
+
+def test_a_final_answer_on_a_literal_only_query_is_refused_and_the_model_is_told_why(cursor):
+    llm = FakeLLM([
+        tool_reply("run_sql", query=LITERAL_SQL),
+        answer_with(DRAW_ANSWER),
+        good_query(),
+        finish(),
+    ])
+    run_agent("What percentage of games ended in a draw?", llm, cursor)
+    message = llm.received[2][-1]
+    assert message["role"] == "tool" and message["tool_call_id"] == "call-final_answer"
+    assert "did not read any of the data tables" in message["content"]
+    assert "run_sql" in message["content"]
+
+
+def test_the_literal_never_becomes_the_sql_or_rows_of_the_answer(cursor):
+    llm = FakeLLM([tool_reply("run_sql", query=LITERAL_SQL), answer_with(DRAW_ANSWER), good_query(), finish()])
+    result = run_agent("What percentage of games ended in a draw?", llm, cursor)
+    assert result.status == "answered"
+    assert result.sql == GOOD_SQL
+    assert result.rows == [("Ajax",), ("Benfica",)]
+    assert result.validation_blocked == 0  # a different refusal: it does not use the validation retry
+
+
+def test_a_model_that_keeps_answering_from_a_literal_ends_with_no_answer(cursor):
+    llm = FakeLLM([tool_reply("run_sql", query=LITERAL_SQL)] + [answer_with(DRAW_ANSWER)] * 5)
+    result = run_agent("What percentage of games ended in a draw?", llm, cursor)
+    assert result.status == "no_answer"
+    assert result.answer == NO_ANSWER_MESSAGE
+    assert result.sql is None and result.rows == []
+    assert llm.calls == MAX_STEPS
+
+
+def test_a_literal_query_run_after_the_real_one_is_refused_too(cursor):
+    llm = FakeLLM([good_query(), tool_reply("run_sql", query=LITERAL_SQL), finish(), good_query(), finish()])
+    result = run_agent("q", llm, cursor)
+    assert result.status == "answered"
+    assert result.sql == GOOD_SQL
+    assert result.steps == 5
+
+
+def test_an_aggregate_over_a_table_is_not_refused(cursor):
+    count = tool_reply("run_sql", query="SELECT count(*) AS n FROM clubs")  # no scan in the plan, a table in the query
+    result = run_agent("How many clubs?", FakeLLM([count, answer_with("There are 2 clubs.")]), cursor)
+    assert result.status == "answered"
+    assert result.steps == 2
