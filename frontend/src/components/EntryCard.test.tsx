@@ -46,6 +46,11 @@ describe('EntryCard accordion', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
+  it('open: the header preview is hidden, the body carries the text', () => {
+    setup(entryFor('table'))
+    expect(screen.getByRole('button', { name: /Question for table/ })).not.toHaveTextContent(fixtures.table.answer)
+  })
+
   it('open: aria-expanded is true and a header click asks to toggle this entry', async () => {
     const { onToggle } = setup(entryFor('table', { id: 7 }))
     const header = screen.getByRole('button', { name: /Question for table/ })
@@ -69,16 +74,20 @@ describe('EntryCard accordion', () => {
 })
 
 describe('EntryCard answered body', () => {
-  it('shows the answer sentence', () => {
+  it('shows the answer sentence once: the header preview only appears when collapsed', () => {
     setup(entryFor('value'))
-    expect(screen.getAllByText(fixtures.value.answer).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(fixtures.value.answer)).toHaveLength(1)
   })
 
-  it('Show SQL: hidden by default, click shows the exact sql', async () => {
-    setup(entryFor('bar'))
-    expect(screen.queryByText(fixtures.bar.sql!)).not.toBeInTheDocument()
+  it('Show SQL: hidden by default, click shows the sql with one clause per line', async () => {
+    const sql = 'SELECT season, goals FROM player_goals WHERE player = 1 ORDER BY season LIMIT 10'
+    setup(entryFor('bar', { result: { ...fixtures.bar, sql } }))
+    expect(screen.queryByText(/SELECT/)).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Show SQL' }))
-    expect(screen.getByText(fixtures.bar.sql!)).toBeInTheDocument()
+    const lines = screen.getByText(/SELECT/).textContent!.split('\n')
+    for (const clause of ['SELECT', 'FROM', 'WHERE', 'ORDER BY', 'LIMIT']) {
+      expect(lines.some((line) => line.trimStart().startsWith(clause))).toBe(true)
+    }
   })
 
   it.each(['no-answer', 'off-topic'] as const)('%s has no Show SQL, no Show data and no table', (name) => {
@@ -127,7 +136,7 @@ describe('EntryCard answered body', () => {
 describe('EntryCard failed and pending', () => {
   it('shows the message and Retry calls retry once with the id', async () => {
     const { onRetry } = setup(failedEntry(userMessage(new ApiError('rate_limited', ''))))
-    expect(screen.getAllByText("You're asking too fast. Wait a minute and try again.")).toHaveLength(2) // header preview and body
+    expect(screen.getAllByText("You're asking too fast. Wait a minute and try again.")).toHaveLength(1) // the body; the preview is for collapsed cards
     expect(screen.getByRole('button', { name: /Who scored most/ })).toHaveTextContent('Failed')
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(onRetry).toHaveBeenCalledExactlyOnceWith(3)
@@ -148,6 +157,7 @@ describe('EntryCard failed and pending', () => {
 
   it('pending shows the stage label from the stream instead of "Thinking..."', () => {
     setup({ id: 4, question: 'Q?', source: 'text', status: 'pending', open: true, statusLabel: 'Running the query...' })
+    expect(screen.getAllByText('Running the query...')).toHaveLength(1)
     expect(screen.getByRole('status')).toHaveTextContent('Running the query...')
     expect(screen.queryByText('Thinking...')).not.toBeInTheDocument()
   })

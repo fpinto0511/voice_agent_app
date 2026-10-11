@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import type { AskResponse } from '../api/types'
 import type { Entry } from '../hooks/entriesReducer'
 import type { EntryAudio } from '../hooks/useSpeak'
+import { formatSql } from '../formatSql'
 import { formatTimings } from '../timings'
 import { ChartView } from './ChartView'
 import { DataTable } from './DataTable'
@@ -33,7 +34,7 @@ export function EntryCard({ entry, onToggle, onRetry, audio, onReplay }: Props) 
         onClick={() => onToggle(entry.id)}
       >
         <span className={styles.question}>{entry.source === 'voice' ? `You asked: ${entry.question}` : entry.question}</span>
-        <span className={`muted ${styles.preview}`}>{preview}</span>
+        {!entry.open && <span className={`muted ${styles.preview}`}>{preview}</span>}
         <span className="eyebrow">{STATUS_LABEL[entry.status]}</span>
       </button>
       {entry.open && (
@@ -111,7 +112,7 @@ function AnsweredBody({ result, audio, onReplay, timings }: BodyProps) {
               </button>
             )}
           </div>
-          {showSql && <pre className={styles.sql}>{result.sql}</pre>}
+          {showSql && <pre className={styles.sql}>{formatSql(result.sql!)}</pre>}
           {showData && <DataTable rows={result.rows} />}
         </>
       )}
