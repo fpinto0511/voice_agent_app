@@ -261,3 +261,48 @@ def test_an_empty_upstream_refunds_the_reservation():
     with pytest.raises(ApiError):
         speaker.open("a" * 100)
     assert speaker.chars_used == 0
+
+
+def test_a_refund_after_midnight_leaves_the_new_days_usage_alone():
+    clock = Clock()
+    tts = FakeTts()
+    release = threading.Event()
+
+    def slow(text):
+        assert release.wait(timeout=5)
+        raise TtsError("boom")
+        yield b""
+
+    tts.stream_speech = slow
+    speaker = make_speaker(tts, budget=100, clock=clock)
+    outcome = []
+
+    def ask():
+        try:
+            speaker.open("a" * 60)
+        except ApiError:
+            outcome.append("refused")
+
+    thread = threading.Thread(target=ask)
+    thread.start()
+    while speaker.chars_used == 0:  # reserved, waiting for audio
+        time.sleep(0.01)
+    clock.now = 11 * DAY + 1
+    speaker.tts = FakeTts()
+    play(speaker, "b" * 30)  # first request of the new day: usage 30
+    release.set()
+    thread.join()
+    assert outcome == ["refused"]
+    assert speaker.chars_used == 30
+
+
+def test_any_error_before_the_first_byte_refunds_the_reservation():
+    class Odd(FakeTts):
+        def stream_speech(self, text):
+            raise RuntimeError("unexpected")
+            yield b""
+
+    speaker = make_speaker(Odd(), budget=100)
+    with pytest.raises(RuntimeError):
+        speaker.open("a" * 60)
+    assert speaker.chars_used == 0
