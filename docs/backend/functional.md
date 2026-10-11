@@ -11,7 +11,7 @@ Terms: **answer** = the one-sentence text shown and spoken. **rows** = the SQL r
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-BE-1 | M | `POST /api/transcribe` takes audio (≤ 15 s) and returns `{text}` from ElevenLabs speech-to-text. | Contract test with a fake ElevenLabs client; 413/422 for audio over the limit. |
+| FR-BE-1 | M | `POST /api/transcribe` takes the raw recorded audio (at most 15 s, enforced as a size limit, `TRANSCRIBE_MAX_BYTES`, because the backend cannot read the duration of a browser-recorded WebM; the frontend sets a fixed recorder bitrate, about 32 kbps) and returns `{text}` from ElevenLabs speech-to-text. A clip over the limit is 413 `invalid_input`, a non-audio content type is 422, and a clip under about 100 ms returns `no_speech` without calling ElevenLabs. | Contract test with a fake ElevenLabs client; 413/422 for audio over the limit or not audio. |
 | FR-BE-2 | M | `POST /api/ask` takes `{question}` (≤ 300 chars, single turn, no memory) and returns `{status, answer, sql, rows, chart_spec}`. | Contract test with `FakeLLM`; 422 for an empty or over-long question. |
 | FR-BE-3 | M | `POST /api/speak` takes `{text}` and streams audio from ElevenLabs text-to-speech. Called by the browser after `/ask`; `/ask` never returns audio. Length cap, cache, budget and failure behaviour: FR-ST-10..15. | Contract test: response is a stream, first chunk arrives before the fake upstream finishes. |
 | FR-BE-4 | M | `GET /health` returns 200 without calling any external service. It does not count toward the rate limits or daily caps, because the frontend calls it on every page load to wake the backend (FR-FE-11). | Test; 100 calls to `/health` do not use up the ask limit. |
