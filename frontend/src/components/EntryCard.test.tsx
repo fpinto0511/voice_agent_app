@@ -1,0 +1,158 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { axe } from 'jest-axe'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError, userMessage } from '../api/errors'
+import type { AskResponse } from '../api/types'
+import { fixtures, type FixtureName } from '../fixtures'
+import type { Entry } from '../hooks/entriesReducer'
+import { EntryCard } from './EntryCard'
+
+const entryFor = (name: FixtureName, overrides: Partial<Entry> = {}): Entry => ({
+  id: 1,
+  question: `Question for ${name}`,
+  source: 'text',
+  status: 'answered',
+  result: fixtures[name],
+  open: true,
+  ...overrides,
+})
+
+const failedEntry = (errorMessage: string, id = 3): Entry => ({
+  id,
+  question: 'Who scored most?',
+  source: 'text',
+  status: 'failed',
+  errorMessage,
+  open: true,
+})
+
+function setup(entry: Entry) {
+  const onToggle = vi.fn()
+  const onRetry = vi.fn()
+  const view = render(<EntryCard entry={entry} onToggle={onToggle} onRetry={onRetry} />)
+  return { onToggle, onRetry, ...view }
+}
+
+describe('EntryCard accordion', () => {
+  it('collapsed: shows question, preview and status but not the body', () => {
+    setup(entryFor('table', { open: false }))
+    const header = screen.getByRole('button', { name: /Question for table/ })
+    expect(header).toHaveAttribute('aria-expanded', 'false')
+    expect(header).toHaveTextContent(fixtures.table.answer)
+    expect(header).toHaveTextContent('Answered')
+    expect(screen.queryByRole('button', { name: 'Show SQL' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('open: aria-expanded is true and a header click asks to toggle this entry', async () => {
+    const { onToggle } = setup(entryFor('table', { id: 7 }))
+    const header = screen.getByRole('button', { name: /Question for table/ })
+    expect(header).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(header)
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith(7)
+  })
+
+  it('each entry has its own state', () => {
+    const noop = vi.fn()
+    render(
+      <>
+        <EntryCard entry={entryFor('table', { id: 1, open: false })} onToggle={noop} onRetry={noop} />
+        <EntryCard entry={entryFor('value', { id: 2, open: true })} onToggle={noop} onRetry={noop} />
+      </>,
+    )
+    const headers = screen.getAllByRole('button', { name: /Question for/ })
+    expect(headers[0]).toHaveAttribute('aria-expanded', 'false')
+    expect(headers[1]).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describe('EntryCard answered body', () => {
+  it('shows the answer sentence', () => {
+    setup(entryFor('value'))
+    expect(screen.getAllByText(fixtures.value.answer).length).toBeGreaterThan(0)
+  })
+
+  it('Show SQL: hidden by default, click shows the exact sql', async () => {
+    setup(entryFor('bar'))
+    expect(screen.queryByText(fixtures.bar.sql!)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Show SQL' }))
+    expect(screen.getByText(fixtures.bar.sql!)).toBeInTheDocument()
+  })
+
+  it.each(['no-answer', 'off-topic'] as const)('%s has no Show SQL, no Show data and no table', (name) => {
+    setup(entryFor(name))
+    expect(screen.queryByRole('button', { name: 'Show SQL' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show data' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getAllByText(fixtures[name].answer).length).toBeGreaterThan(0)
+  })
+
+  it('Show data: absent for the table fixture', () => {
+    setup(entryFor('table'))
+    expect(screen.queryByRole('button', { name: 'Show data' })).not.toBeInTheDocument()
+  })
+
+  it.each(['bar', 'line-two-y', 'value'] as const)('Show data: %s shows its rows on click', async (name) => {
+    setup(entryFor(name))
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Show data' }))
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('row')).toHaveLength(fixtures[name].rows.length + 1)
+  })
+
+  it('table fixture with 25 rows shows 10, then all 25', async () => {
+    setup(entryFor('table'))
+    expect(screen.getAllByRole('row')).toHaveLength(11)
+    await userEvent.click(screen.getByRole('button', { name: 'Show all 25 rows' }))
+    expect(screen.getAllByRole('row')).toHaveLength(26)
+  })
+
+  it('truncated shows the note and not-truncated does not', () => {
+    const { unmount } = setup(entryFor('table-truncated'))
+    expect(screen.getByText('Showing the first 1,000 rows')).toBeInTheDocument()
+    unmount()
+    setup(entryFor('table'))
+    expect(screen.queryByText('Showing the first 1,000 rows')).not.toBeInTheDocument()
+  })
+
+  it('an unknown chart type renders the table without throwing', () => {
+    const pie = { ...fixtures.table, chart_spec: { type: 'pie' } } as unknown as AskResponse
+    setup(entryFor('table', { result: pie }))
+    expect(screen.getByRole('table')).toBeInTheDocument()
+  })
+})
+
+describe('EntryCard failed and pending', () => {
+  it('shows the message and Retry calls retry once with the id', async () => {
+    const { onRetry } = setup(failedEntry(userMessage(new ApiError('rate_limited', ''))))
+    expect(screen.getAllByText("You're asking too fast. Wait a minute and try again.")).toHaveLength(2) // header preview and body
+    expect(screen.getByRole('button', { name: /Who scored most/ })).toHaveTextContent('Failed')
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalledExactlyOnceWith(3)
+  })
+
+  it('an unknown error code shows the generic text and not the code', () => {
+    setup(failedEntry(userMessage(new ApiError('weird_code', 'stack trace here'))))
+    expect(screen.getAllByText('Something went wrong. Try again.').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/weird_code|stack trace/)).not.toBeInTheDocument()
+  })
+
+  it('pending shows "Thinking..." in a polite live region', () => {
+    setup({ id: 4, question: 'Q?', source: 'text', status: 'pending', open: true })
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent('Thinking...')
+    expect(status).toHaveAttribute('aria-live', 'polite')
+  })
+})
+
+describe('EntryCard accessibility', () => {
+  it.each([
+    ['answered', entryFor('bar')],
+    ['refusal', entryFor('no-answer')],
+    ['failed', failedEntry('Connection lost.', 5)],
+  ])('has no axe violations: %s', async (_label, entry) => {
+    const { container } = setup(entry)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
