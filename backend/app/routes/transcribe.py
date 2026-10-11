@@ -42,18 +42,22 @@ async def transcribe(
     limiter: Annotated[Limiter, Depends(get_limiter)],
 ) -> dict:
     content_type = request.headers.get("content-type", "")
-    if not content_type.startswith("audio/"):
+    if not content_type.lower().startswith("audio/"):
         raise ApiError("invalid_input", "Send the recording as audio.")
     audio = await read_audio(request, get_settings().TRANSCRIBE_MAX_BYTES)
     if len(audio) < MIN_AUDIO_BYTES:
         raise ApiError("no_speech", "I didn't hear anything. Try again.")
-    limiter.hit("transcribe", client_ip(request))  # after validation, so a bad clip burns no quota (FR-ST-21)
+    # The limiter runs after validation on purpose: a rejected clip never reaches ElevenLabs, so it costs
+    # no quota there, only bandwidth (FR-ST-21).
+    limiter.hit("transcribe", client_ip(request))
 
     started = time.monotonic()
     try:
         text = await run_in_threadpool(eleven.transcribe, audio, content_type)  # a blocking call, kept off the event loop
-    except ElevenLabsUnavailable:
-        log_transcribe(status="stt_unavailable", ms=ms_since(started))
+    except ElevenLabsUnavailable as error:
+        # The reason is the upstream status or exception type, never the body: it shows from the logs whether
+        # ElevenLabs blocks Cloud Run's IPs.
+        log_transcribe(status="stt_unavailable", reason=str(error), ms=ms_since(started))
         raise ApiError("stt_unavailable", "Speech recognition is unavailable right now. Please try again.") from None
     ms = ms_since(started)
     log_transcribe(status="no_speech" if not text else "ok", ms=ms)

@@ -194,3 +194,44 @@ def test_a_rejected_clip_uses_up_no_quota():
         assert transcribe(client, content_type="text/plain").status_code == 422
     for _ in range(10):
         assert transcribe(client).status_code == 200
+
+
+def test_a_clip_of_exactly_the_minimum_size_goes_upstream():
+    upstream = Upstream(hello())
+    assert transcribe(make_client(upstream), audio=b"x" * 800).status_code == 200
+    assert len(upstream.requests) == 1
+
+
+@pytest.mark.parametrize("body", [b"not json", b"[1, 2]", b'"text"'])
+def test_a_200_with_a_body_that_is_not_a_json_object_is_502_stt_unavailable(body):
+    client = make_client(lambda request: httpx.Response(200, content=body))
+    response = transcribe(client)
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "stt_unavailable"
+
+
+def test_the_502_log_line_names_the_upstream_status_and_nothing_secret(caplog):
+    caplog.set_level(logging.INFO)
+    upstream = Upstream((403, {"detail": "unusual activity"}))
+    transcribe(make_client(upstream), audio=b"y" * 5_000)
+    (line,) = [json.loads(r.getMessage()) for r in caplog.records if r.name == "app.routes.transcribe"]
+    assert line["status"] == "stt_unavailable"
+    assert line["reason"] == "ElevenLabs returned HTTP 403"
+    assert "unusual activity" not in caplog.text
+    assert "yyyy" not in caplog.text
+    assert FAKE_KEY not in caplog.text
+
+
+def test_a_network_failure_log_line_names_the_exception_type(caplog):
+    caplog.set_level(logging.INFO)
+
+    def fail(request):
+        raise httpx.ConnectTimeout("timed out")
+
+    transcribe(make_client(fail))
+    (line,) = [json.loads(r.getMessage()) for r in caplog.records if r.name == "app.routes.transcribe"]
+    assert line["reason"] == "ElevenLabs request failed (ConnectTimeout)"
+
+
+def test_the_audio_content_type_check_ignores_case():
+    assert transcribe(make_client(Upstream(hello())), content_type="Audio/WebM").status_code == 200

@@ -22,7 +22,11 @@ class ElevenLabsClient:
             files={"file": ("clip", audio, content_type)},
             data={"model_id": STT_MODEL, "language_code": STT_LANGUAGE},
         )
-        return (response.json().get("text") or "").strip()
+        try:
+            text = response.json()["text"]
+        except (ValueError, KeyError, TypeError):  # not JSON, not an object, or no "text"
+            raise ElevenLabsUnavailable("ElevenLabs returned an unexpected body") from None
+        return text.strip() if isinstance(text, str) else ""
 
     def post_with_one_retry(self, path: str, **kwargs) -> httpx.Response:
         """One retry on 429 or 5xx (NFR-BE-12). Other failures are final, since a second try would fail the same way."""
