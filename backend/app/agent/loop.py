@@ -10,7 +10,7 @@ import duckdb
 
 from app import catalog
 from app.agent.lookup import find_entities
-from app.agent.provider import LLMProvider, ToolCall
+from app.agent.provider import LLMProvider, LLMUnavailable, ToolCall
 from app.agent.tools import TOOLS, check_arguments, query_result_for_llm
 from app.agent.validate import MAX_ANSWER_CHARS, check_length, unmatched_numbers
 from app.sandbox import MAX_ROWS, QueryResult, SandboxError, reads_a_table, run_query
@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 MAX_STEPS = 6  # LLM calls per question
 MAX_FAILED_SQL = 3
+TRACE_RESULT_CHARS = 2000  # a longer tool result is clipped in the trace; `result_chars` keeps the original length
 NO_ANSWER_MESSAGE = "Sorry, I could not work out an answer to that. Try asking it in a different way."
 USE_A_TOOL = "Reply with a tool call only. When you are done, call final_answer."
 NEEDS_A_QUERY = (
@@ -39,6 +40,28 @@ class Usage:
 
 
 @dataclass
+class TraceStep:
+    """One pass of the loop, for the eval trace. `result` is what was sent back to the model (what the answer
+    says, for an accepted final_answer); `ok` is False for refused arguments, a failed query, a refused answer
+    and a reply with no tool call."""
+
+    step: int
+    tool: str | None  # None: the model replied with text and no tool call
+    args: dict | None
+    text: str | None
+    input_tokens: int
+    output_tokens: int
+    llm_ms: float
+    tool_ms: float | None = None  # run_sql only
+    result: str = ""
+    result_chars: int = 0
+    ok: bool = False
+
+    def set_result(self, content: str, ok: bool) -> None:
+        self.result, self.result_chars, self.ok = content[:TRACE_RESULT_CHARS], len(content), ok
+
+
+@dataclass
 class AgentResult:
     status: str
     answer: str
@@ -55,9 +78,13 @@ class AgentResult:
     usage: Usage = field(default_factory=Usage)
     validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
     validation_rescued: int = 0  # answers that passed after a refusal
-    tools_used: list[str] = field(default_factory=list)  # the tool of every call, in order, for the eval report
+    trace: list[TraceStep] = field(default_factory=list)
     refused_answers: list[str] = field(default_factory=list)  # their text, for the eval's false-alarm count
     literal_refused: int = 0  # final answers refused because the last query read no data table
+
+    @property
+    def tools_used(self) -> list[str]:
+        return [step.tool for step in self.trace if step.tool]
 
 
 def validation_problem(answer: str, rows: list[tuple], question: str) -> str | None:
@@ -107,18 +134,28 @@ def run_agent(
     while result.steps < max_steps and not should_stop():
         on_progress("thinking", result.steps + 1)
         started = time.monotonic()
-        reply = provider.generate(messages, TOOLS)
-        result.llm_ms += ms_since(started)
+        try:
+            reply = provider.generate(messages, TOOLS)
+        except LLMUnavailable as failure:
+            failure.trace = result.trace  # the steps taken so far, for the eval record
+            raise
+        llm_ms = ms_since(started)
+        result.llm_ms += llm_ms
         result.steps += 1
         result.usage.input_tokens += reply.input_tokens
         result.usage.output_tokens += reply.output_tokens
         messages.append({"role": "assistant", "content": reply.text, "tool_call": reply.tool_call})
 
         call = reply.tool_call
+        step = TraceStep(
+            result.steps, call and call.name, call and call.args, reply.text,
+            reply.input_tokens, reply.output_tokens, llm_ms,
+        )
+        result.trace.append(step)
         if call is None:
+            step.set_result(USE_A_TOOL, ok=False)
             messages.append({"role": "user", "content": USE_A_TOOL})
             continue
-        result.tools_used.append(call.name)
 
         error = check_arguments(call.name, call.args)
         if error is None:
@@ -126,6 +163,7 @@ def run_agent(
         if error is None and call.name == "final_answer":
             if call.args["status"] != "answered":
                 result.status, result.answer = call.args["status"], call.args["answer"]
+                step.set_result(result.answer, ok=True)
                 return result
             if last_success is None:
                 error = NEEDS_A_QUERY
@@ -141,14 +179,17 @@ def run_agent(
                     result.columns, result.column_types = query.columns, query.column_types
                     result.chart_spec = call.args.get("chart_spec")
                     result.validation_rescued = result.validation_blocked  # 1 if the retry worked
+                    step.set_result(result.answer, ok=True)
                     return result
                 result.validation_blocked += 1
                 result.refused_answers.append(call.args["answer"])
                 logger.warning("answer refused (%d): %s", result.validation_blocked, problem)
                 if result.validation_blocked > 1:  # one retry in total, shared by both checks
+                    step.set_result(problem, ok=False)
                     return result
                 error = problem
 
+        ok = error is None
         if error is not None:
             content = json.dumps({"error": error})
         elif call.name == "run_sql":
@@ -157,14 +198,17 @@ def run_agent(
                 query = run_query(cursor, call.args["query"], max_rows=max_rows)
             except SandboxError as failure:
                 result.failed_sql += 1
+                ok = False
                 content = json.dumps({"error": failure.message})
                 if result.failed_sql >= max_failed_sql:
+                    step.set_result(content, ok=False)
                     return result
             else:
                 last_success = (call.args["query"], query)
                 content = query_result_for_llm(query)
             finally:
-                result.sql_ms += ms_since(started)
+                step.tool_ms = ms_since(started)
+                result.sql_ms += step.tool_ms
         elif call.name == "find_entity":
             content = json.dumps({"matches": find_entities(cursor, call.args["text"], call.args.get("kind"))})
         elif call.name == "list_tables":
@@ -172,6 +216,7 @@ def run_agent(
         else:  # describe_table
             content = json.dumps(catalog.describe_table(call.args["name"]))
 
+        step.set_result(content, ok=ok)
         messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name, "content": content})
 
     return result

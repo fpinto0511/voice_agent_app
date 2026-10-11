@@ -50,8 +50,16 @@ class ThrottledProvider:
         self.clock = clock
         self.sleep = sleep
         self.waited_s = 0.0
+        self.call_waits: list[float] = []  # the waiting of each generate call, so a trace step can leave it out
 
     def generate(self, messages: list[dict], tools: list[dict]) -> LLMReply:
+        waited_before = self.waited_s
+        try:
+            return self.try_generate(messages, tools)
+        finally:
+            self.call_waits.append(self.waited_s - waited_before)
+
+    def try_generate(self, messages: list[dict], tools: list[dict]) -> LLMReply:
         for attempt in range(self.retries + 1):
             self.waited_s += self.throttle.wait()
             started = self.clock()

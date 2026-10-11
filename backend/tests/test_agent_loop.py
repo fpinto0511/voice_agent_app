@@ -472,3 +472,68 @@ def test_should_stop_between_steps_ends_the_loop_without_another_llm_call(cursor
     llm = FakeLLM([tool_reply("list_tables"), tool_reply("list_tables"), finish()])
     run_agent("Which club is oldest?", llm, cursor, should_stop=lambda: llm.calls >= 1)
     assert llm.calls == 1
+
+
+def test_the_trace_has_one_entry_per_step_with_the_facts_of_that_step(cursor):
+    llm = FakeLLM([
+        tool_reply("list_tables", input_tokens=10, output_tokens=2),
+        tool_reply("run_sql", input_tokens=20, output_tokens=5, query=GOOD_SQL),
+        tool_reply("final_answer", input_tokens=30, output_tokens=7, status="answered", answer="Ajax is the oldest.", chart_spec=CHART),
+    ])
+    result = run_agent("Which club is oldest?", llm, cursor)
+    assert len(result.trace) == result.steps == 3
+    assert [(s.step, s.tool, s.ok) for s in result.trace] == [(1, "list_tables", True), (2, "run_sql", True), (3, "final_answer", True)]
+    assert result.trace[1].args == {"query": GOOD_SQL}
+    assert (result.trace[1].input_tokens, result.trace[1].output_tokens) == (20, 5)
+    assert all(s.llm_ms >= 0 for s in result.trace)
+    assert result.trace[1].tool_ms >= 0 and result.trace[0].tool_ms is None  # only run_sql is timed
+    assert "Ajax" in result.trace[1].result  # what the model was sent back
+    assert result.trace[2].result == "Ajax is the oldest."  # the accepted answer ends the loop, nothing is sent back
+
+
+def test_a_failed_query_is_not_ok_and_keeps_the_duckdb_error(cursor):
+    result = run_agent("q", FakeLLM([bad_query(), good_query(), finish()]), cursor)
+    failed = result.trace[0]
+    assert failed.ok is False and "nope" in failed.result
+    assert failed.tool_ms >= 0
+    assert result.trace[1].ok is True
+
+
+def test_a_refused_final_answer_records_the_refusal(cursor):
+    result = run_agent("q", FakeLLM([finish(), good_query(), finish()]), cursor)  # answered without any query
+    step = result.trace[0]
+    assert step.tool == "final_answer" and step.ok is False
+    assert "run_sql" in step.result
+
+
+def test_a_reply_with_no_tool_call_is_a_null_tool_and_keeps_its_text(cursor):
+    result = run_agent("q", FakeLLM([text_reply("Let me think."), good_query(), finish()]), cursor)
+    step = result.trace[0]
+    assert (step.tool, step.args, step.text, step.ok) == (None, None, "Let me think.", False)
+
+
+def test_an_unknown_tool_and_refused_arguments_are_not_ok(cursor):
+    result = run_agent("q", FakeLLM([tool_reply("search_web", q="x"), tool_reply("describe_table"), good_query(), finish()]), cursor)
+    assert [(s.tool, s.ok) for s in result.trace[:2]] == [("search_web", False), ("describe_table", False)]
+
+
+def test_a_long_result_is_clipped_and_says_its_original_length(cursor, monkeypatch):
+    monkeypatch.setattr(loop.catalog, "list_tables", lambda: ["x" * 5000])
+    step = run_agent("q", FakeLLM([tool_reply("list_tables"), good_query(), finish()]), cursor).trace[0]
+    assert len(step.result) == 2000 and step.result_chars > 5000
+    short = run_agent("q", FakeLLM([good_query(), finish()]), cursor).trace[0]
+    assert short.result_chars == len(short.result)
+
+
+def test_a_provider_error_carries_the_steps_taken_so_far(cursor):
+    from app.agent.provider import LLMUnavailable
+
+    class FailsThird(FakeLLM):
+        def generate(self, messages, tools):
+            if len(self.received) == 2:
+                raise LLMUnavailable("down")
+            return super().generate(messages, tools)
+
+    with pytest.raises(LLMUnavailable) as failure:
+        run_agent("q", FailsThird([tool_reply("list_tables"), good_query()]), cursor)
+    assert [s.tool for s in failure.value.trace] == ["list_tables", "run_sql"]

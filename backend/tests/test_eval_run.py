@@ -118,7 +118,9 @@ def test_a_lazy_decline_fails_an_ambiguous_question(cursor, prompt, questions):
 @pytest.mark.data
 def test_a_provider_error_is_recorded_not_raised(cursor, prompt, questions):
     class Down:
-        waited_s = 0.0
+        def __init__(self):
+            self.waited_s = 0.0
+            self.call_waits = []
 
         def generate(self, messages, tools):
             raise LLMUnavailable("Gemini returned HTTP 400")
@@ -126,7 +128,7 @@ def test_a_provider_error_is_recorded_not_raised(cursor, prompt, questions):
     result = run_question(questions["simple-01"], Down(), cursor, prompt)
     assert result["status"] == "error" and result["failure_reason"] == "provider_error"
     assert result["error"] == "Gemini returned HTTP 400"
-    assert result["tools_used"] == []  # nothing was recorded before the provider failed  # the adapter's message carries the status, never the key
+    assert result["tools_used"] == [] and result["trace"] == []  # the adapter's message carries the status, never the key
 
 
 @pytest.mark.data
@@ -151,12 +153,61 @@ def test_time_spent_waiting_is_left_out_of_the_agent_time(cursor, prompt, questi
         def __init__(self, script):
             self.llm = FakeLLM(script)
             self.waited_s = 0.0
+            self.call_waits = []
 
         def generate(self, messages, tools):
             time.sleep(0.2)
             self.waited_s += 0.2
+            self.call_waits.append(0.2)
             return self.llm.generate(messages, tools)
 
     result = run_question(questions["simple-01"], Slow([sql(MERTENS), answer("Dries Mertens is 169 centimetres tall.")]), cursor, prompt)
     assert result["llm_ms"] < 100 and result["agent_ms"] < 100
     assert result["waited_ms"] >= 400
+    assert all(step["llm_ms"] < 100 for step in result["trace"])  # the wait is out of each step too
+
+
+@pytest.mark.data
+def test_the_record_holds_every_step_of_the_loop(cursor, prompt, questions):
+    result = run_question(questions["simple-01"], provider_for([sql(MERTENS), answer("Dries Mertens is 169 centimetres tall.")]), cursor, prompt)
+    assert [(s["step"], s["tool"], s["ok"]) for s in result["trace"]] == [(1, "run_sql", True), (2, "final_answer", True)]
+    assert result["trace"][0]["args"] == {"query": MERTENS}
+    assert "169" in result["trace"][0]["result"]
+    assert result["tools_used"] == ["run_sql", "final_answer"]
+
+
+@pytest.mark.data
+def test_a_provider_error_after_two_steps_keeps_both_steps(cursor, prompt, questions):
+    class DownAfterTwo(FakeLLM):
+        def generate(self, messages, tools):
+            if self.calls == 2:
+                raise LLMUnavailable("Gemini returned HTTP 503")
+            return super().generate(messages, tools)
+
+    provider = ThrottledProvider(DownAfterTwo([tool_reply("list_tables"), sql(MERTENS)]), Throttle(requests_per_minute=1_000_000), retries=0)
+    result = run_question(questions["simple-01"], provider, cursor, prompt)
+    assert result["status"] == "error" and result["failure_reason"] == "provider_error"
+    assert [s["tool"] for s in result["trace"]] == ["list_tables", "run_sql"]
+    assert result["tools_used"] == ["list_tables", "run_sql"]
+
+
+@pytest.mark.data
+def test_each_steps_wait_is_taken_out_of_that_step_only(cursor, prompt, questions):
+    class Waits:
+        """Reports a 5 s wait on the second call only, as if it had been retried."""
+
+        def __init__(self, script):
+            self.llm = FakeLLM(script)
+            self.waited_s = 0.0
+            self.call_waits = []
+
+        def generate(self, messages, tools):
+            wait = 5.0 if self.llm.calls == 1 else 0.0
+            time.sleep(0.05)
+            self.waited_s += wait
+            self.call_waits.append(wait)
+            return self.llm.generate(messages, tools)
+
+    provider = Waits([sql(MERTENS), answer("Dries Mertens is 169 centimetres tall.")])
+    first, second = run_question(questions["simple-01"], provider, cursor, prompt)["trace"]
+    assert first["llm_ms"] > 20 and second["llm_ms"] == 0.0  # clamped at zero: the "wait" exceeded the real time
