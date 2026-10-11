@@ -103,6 +103,16 @@ describe('useAsk with an SSE stream', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('a result without chart_spec fails the entry with Connection lost instead of crashing', async () => {
+    const stream = openStream()
+    const { result } = startQuestion()
+    const { chart_spec: _c, ...noChart } = fixtures.bar
+    await stream.send(sse('result', { ...noChart, timings: { llm_ms: 1, sql_ms: 1, total_ms: 2 } }))
+
+    expect(result.current.entries[0]).toMatchObject({ status: 'failed', errorMessage: 'Connection lost.' })
+    expect(result.current.entries[0].result).toBeUndefined()
+  })
+
   describe('the 4 s "Starting up" text', () => {
     it('is not there at 3.9 s and appears at 4.0 s', async () => {
       openStream()

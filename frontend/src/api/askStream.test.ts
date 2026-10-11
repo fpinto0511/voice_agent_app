@@ -118,4 +118,34 @@ describe('askStream', () => {
     const error = await askStream('q', () => {}).catch((e) => e)
     expect(error.code).toBe('connection_lost')
   })
+
+  describe('a malformed stream becomes connection_lost, never a raw error (FR-FE-52)', () => {
+    const lost = async (frame: string) => {
+      fetchMock.mockResolvedValue(streamOf(frame))
+      return askStream('q', () => {}).catch((e) => e)
+    }
+    const { chart_spec: _c, ...noChart } = fixtures.bar
+    const { rows: _r, ...noRows } = fixtures.bar
+
+    it.each([
+      ['a result without chart_spec', sse('result', { ...noChart, timings })],
+      ['a result without rows', sse('result', { ...noRows, timings })],
+      ['a result without timings', sse('result', fixtures.bar)],
+      ['a result that is not an object', sse('result', 'oops')],
+      ['a result that is null', sse('result', null)],
+      ['a result whose data is not JSON', 'event: result\ndata: {oops\n\n'],
+      ['a progress event whose data is not JSON', 'event: progress\ndata: {oops\n\n'],
+      ['an error event whose data is not JSON', 'event: error\ndata: {oops\n\n'],
+    ])('%s', async (_name, frame) => {
+      const error = await lost(frame)
+      expect(error).toBeInstanceOf(ApiError)
+      expect(error.code).toBe('connection_lost')
+    })
+
+    it('still accepts an unknown chart type (the chart view falls back to a table)', async () => {
+      const odd = { ...fixtures.bar, chart_spec: { type: 'pie' }, timings }
+      fetchMock.mockResolvedValue(streamOf(sse('result', odd)))
+      await expect(askStream('q', () => {})).resolves.toMatchObject({ status: 'answered' })
+    })
+  })
 })
