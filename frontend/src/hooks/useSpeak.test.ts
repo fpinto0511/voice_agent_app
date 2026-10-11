@@ -224,6 +224,23 @@ describe('useSpeak stop and replay', () => {
     expect(result.current.audio[2].state).toBe('idle')
   })
 
+  it('stopping while it plays goes back to idle, and Replay plays it again', async () => {
+    audioOf(bytes(1))
+    const { result } = setup()
+    await act(() => result.current.speak(3, 'Hi', undefined))
+    await FakeAudio.last.fire('playing')
+    expect(result.current.audio[3].state).toBe('playing')
+
+    act(() => result.current.stop())
+    expect(FakeAudio.last.pause).toHaveBeenCalled()
+    expect(result.current.audio[3].state).toBe('idle')
+
+    audioOf(bytes(2))
+    await act(() => result.current.replay(3))
+    await FakeAudio.last.fire('playing')
+    expect(result.current.audio[3].state).toBe('playing')
+  })
+
   it('an aborted request does not turn into unavailable', async () => {
     speakMock.mockImplementation((_text, _signature, signal) => new Promise((_, reject) => {
       signal!.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))

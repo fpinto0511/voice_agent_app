@@ -16,10 +16,11 @@ interface Props {
   onRetry: (id: number) => void
   audio?: EntryAudio // the voice of this entry; without onReplay the card has no voice controls
   onReplay?: (id: number) => void
+  onStop?: (id: number) => void // Stop shows while the audio loads or plays (FR-FE-44)
 }
 
 /** One question as an accordion entry (FR-FE-30, FR-FE-31). The parent owns open/closed. */
-export function EntryCard({ entry, onToggle, onRetry, audio, onReplay }: Props) {
+export function EntryCard({ entry, onToggle, onRetry, audio, onReplay, onStop }: Props) {
   const bodyId = useId()
   const preview =
     entry.status === 'answered' ? entry.result?.answer : entry.status === 'failed' ? entry.errorMessage : entry.statusLabel ?? 'Thinking...'
@@ -55,6 +56,7 @@ export function EntryCard({ entry, onToggle, onRetry, audio, onReplay }: Props) 
               result={entry.result}
               audio={audio}
               onReplay={onReplay && (() => onReplay(entry.id))}
+              onStop={onStop && (() => onStop(entry.id))}
               timings={formatTimings({
                 heardMs: entry.heardMs,
                 answeredMs: entry.totalMs,
@@ -76,10 +78,11 @@ interface BodyProps {
   result: AskResponse
   audio?: EntryAudio
   onReplay?: () => void
+  onStop?: () => void
   timings: string | null
 }
 
-function AnsweredBody({ result, audio, onReplay, timings }: BodyProps) {
+function AnsweredBody({ result, audio, onReplay, onStop, timings }: BodyProps) {
   const [showSql, setShowSql] = useState(false)
   const [showData, setShowData] = useState(false)
   const refusal = result.status !== 'answered'
@@ -93,6 +96,11 @@ function AnsweredBody({ result, audio, onReplay, timings }: BodyProps) {
           <button type="button" className="btn btn-secondary" disabled={audio?.state === 'loading'} onClick={onReplay}>
             Replay
           </button>
+          {onStop && (audio?.state === 'loading' || audio?.state === 'playing') && (
+            <button type="button" className="btn btn-secondary" aria-label="Stop audio" onClick={onStop}>
+              Stop
+            </button>
+          )}
           {audio?.state === 'unavailable' && <span className="muted">Voice unavailable</span>}
         </div>
       )}

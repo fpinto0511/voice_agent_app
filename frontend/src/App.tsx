@@ -83,6 +83,7 @@ export default function App() {
                   onRetry={retryQuestion}
                   audio={speaker.audio[entry.id]}
                   onReplay={speaker.replay}
+                  onStop={() => speaker.stop()}
                 />
               </li>
             ))}

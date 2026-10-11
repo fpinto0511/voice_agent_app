@@ -70,6 +70,7 @@ Terms: **entry** = one question and its answer, shown as one item in the accordi
 | FR-FE-41 | M | `/speak` is called as soon as `result` arrives, in parallel with drawing the text and chart (FR-ST-27). It sends `{text, signature}`, using the `signature` from `result` when there is one; the entry keeps it for replays (FR-FE-42). Playback and fallback follow FR-ST-11. | Test: `/speak` is called before the chart finishes rendering. |
 | FR-FE-42 | M | Starting a new question stops any audio that is playing. The replay button in an entry calls `/speak` again (a cache hit when possible). | Test. |
 | FR-FE-43 | M | On `tts_unavailable`, `invalid_signature` or a playback error, the entry keeps its text and chart and shows "Voice unavailable" with a replay button (FR-ST-15). It is not treated as a failed question. | Test. |
+| FR-FE-44 | S | While an entry's audio is loading or playing, a Stop button next to Replay stops it. The text and chart stay, the audio returns to idle and Replay works again. Focus does not move; when the audio goes idle the Stop button disappears. | Test: click stops audio and Replay still works. |
 
 ## Failures
 
