@@ -50,6 +50,7 @@ Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
 - Config: copy `.env.example` to `.env.local` (`VITE_API_URL`, the backend base URL)
 - Run: `npm run dev` (http://localhost:5173)
 - Test: `npm test` (watch) or `npm test -- --run`
+- Run the suite on Node 22 before pushing, as CI does: `npx -y node@22 node_modules/vitest/vitest.mjs --run`. Node 24 hides failures (e.g. `Blob` from `response.blob()` is not jsdom's `Blob`, so use no `instanceof Blob`).
 - Type-check: `npx tsc -b`; build: `npm run build`
 - Style checks: `npm run check:colours` (no hex/rgb/font names outside `tokens.css`), `npm run check:contrast` (WCAG pairs computed from `tokens.css`)
 - Mock backend: `npm run mock` (port `MOCK_PORT`, default 8000; point `VITE_API_URL` at it). Ask `scenario:<fixture>` (e.g. `scenario:bar-series`), `scenario:error-<code>`, `scenario:slow`, `scenario:stream-drop` or `scenario:tts-fail`; `MOCK_TRANSCRIBE=no_speech|stt_unavailable` forces a `/transcribe` error
