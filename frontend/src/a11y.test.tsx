@@ -128,7 +128,7 @@ describe('accordion headers', () => {
 })
 
 describe('chart names', () => {
-  it.each<FixtureName>(['bar', 'line-two-y', 'bar-series', 'line-series-4'])('%s: the chart is named by its title', async (name) => {
+  it.each<FixtureName>(['bar', 'line-two-y', 'bar-series', 'line-series-4', 'line-series-8'])('%s: the chart is named by its title', async (name) => {
     render(<App />)
     await ask(name)
     expect(screen.getByRole('img', { name: fixtures[name].chart_spec.title })).toBeInTheDocument()
@@ -140,12 +140,6 @@ describe('chart names', () => {
     expect(screen.getByText(fixtures.value.chart_spec.title!)).toBeInTheDocument()
   })
 
-  it('small multiples: every panel is named after the title and its series', async () => {
-    render(<App />)
-    await ask('line-series-8')
-    const title = fixtures['line-series-8'].chart_spec.title
-    expect(screen.getAllByRole('img', { name: new RegExp(`^${title}: `) })).toHaveLength(8)
-  })
 })
 
 describe('focus', () => {

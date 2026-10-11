@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fixtures } from '../fixtures'
 import type { ChartSpec } from '../api/types'
-import { chartData, pivotSeries, seriesLayout, seriesLines, seriesStyles, sharedDomain, singleNumber } from './chartData'
+import { chartData, pivotSeries, seriesLayout, seriesLines, seriesStyles, singleNumber } from './chartData'
 
 describe('chartData', () => {
   it('keeps the rows in the order they came', () => {
@@ -98,27 +98,17 @@ describe('pivotSeries', () => {
   })
 })
 
-describe('sharedDomain', () => {
-  it('is the min and max of all y values in all rows', () => {
-    expect(sharedDomain(long, spec(['goals', 'assists']))).toEqual([1, 40])
-  })
-
-  it('ignores null and text cells', () => {
-    expect(sharedDomain([{ y: null }, { y: 'n/a' }, { y: 5 }, { y: 9 }], { type: 'line', x: 'x', y: ['y'] })).toEqual([5, 9])
-  })
-})
-
 describe('seriesLayout', () => {
   const rowsOf = (n: number) => Array.from({ length: n }, (_, i) => ({ season: '2021', player: `P${i}`, goals: i, assists: i }))
 
   it.each([
     [1, ['goals'], 'overlaid'],
     [6, ['goals'], 'overlaid'],
-    [7, ['goals'], 'panels'],
-    [12, ['goals'], 'panels'],
+    [7, ['goals'], 'overlaid'],
+    [12, ['goals'], 'overlaid'],
     [13, ['goals'], 'table'],
-    [3, ['goals', 'assists'], 'overlaid'], // 6 lines
-    [4, ['goals', 'assists'], 'panels'], // 8 lines, but 4 panels
+    [4, ['goals', 'assists'], 'overlaid'], // 8 lines
+    [6, ['goals', 'assists'], 'overlaid'], // 12 lines
     [7, ['goals', 'assists'], 'table'], // 14 lines
   ])('%i series values x y=%j is %s', (n, y, expected) => {
     expect(seriesLayout(rowsOf(n), spec(y))).toBe(expected)
@@ -131,7 +121,7 @@ describe('seriesLayout', () => {
 
 describe('seriesLines', () => {
   it('colours by series value (first-seen order) and dashes by y column', () => {
-    const lines = seriesLines(long, spec(['goals', 'assists']), 'overlaid')
+    const lines = seriesLines(long, spec(['goals', 'assists']))
     expect(lines.map((l) => [l.key, l.colour, l.dash])).toEqual([
       ['0:goals', 'var(--chart-1)', undefined],
       ['0:assists', 'var(--chart-1)', '8 4'],
@@ -142,7 +132,7 @@ describe('seriesLines', () => {
 
   it('keeps a series value on the same colour when the data re-renders with more rows', () => {
     const colourOf = (rows: typeof long, name: string) =>
-      seriesLines(rows, spec(['goals']), 'overlaid').find((l) => l.name === name)!.colour
+      seriesLines(rows, spec(['goals'])).find((l) => l.name === name)!.colour
     const more = [...long, { season: '2024', player: 'Haaland', goals: 50, assists: 5 }]
     expect(colourOf(long, 'Kane')).toBe('var(--chart-2)')
     expect(colourOf(more, 'Kane')).toBe('var(--chart-2)')
@@ -150,13 +140,14 @@ describe('seriesLines', () => {
   })
 
   it('names a line "Haaland – goals" with two y columns and "Haaland" with one', () => {
-    expect(seriesLines(long, spec(['goals', 'assists']), 'overlaid')[0].name).toBe('Haaland – goals')
-    expect(seriesLines(long, spec(['goals']), 'overlaid')[0].name).toBe('Haaland')
+    expect(seriesLines(long, spec(['goals', 'assists']))[0].name).toBe('Haaland – goals')
+    expect(seriesLines(long, spec(['goals']))[0].name).toBe('Haaland')
   })
 
-  it('uses --chart-1 for every line in panels, named by the y column', () => {
-    const lines = seriesLines(long, spec(['goals', 'assists']), 'panels')
-    expect(lines.every((l) => l.colour === 'var(--chart-1)')).toBe(true)
-    expect(lines.map((l) => l.name)).toEqual(['goals', 'assists', 'goals', 'assists'])
+  it('with one y column, reuses the six colours from the seventh series on, dashed', () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ season: '2021', player: `P${i}`, goals: i }))
+    const lines = seriesLines(rows, spec(['goals']))
+    expect(lines.map((l) => l.colour)).toEqual(Array.from({ length: 12 }, (_, i) => `var(--chart-${(i % 6) + 1})`))
+    expect(lines.map((l) => l.dash)).toEqual([...Array(6).fill(undefined), ...Array(6).fill('8 4')])
   })
 })

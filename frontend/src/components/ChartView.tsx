@@ -17,7 +17,7 @@ export function ChartView({ result }: { result: AskResponse }) {
     case 'line': {
       const layout = seriesLayout(rows, spec)
       if (!hasAxes || layout === 'table') return <DataTable rows={rows} />
-      if (spec.series) return <SeriesChart rows={rows} spec={spec} layout={layout} />
+      if (spec.series) return <SeriesChart rows={rows} spec={spec} />
       return spec.type === 'bar' ? <BarChartView rows={rows} spec={spec} /> : <LineChartView rows={rows} spec={spec} />
     }
     default:

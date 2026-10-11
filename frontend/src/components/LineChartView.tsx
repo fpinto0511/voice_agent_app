@@ -1,6 +1,6 @@
 import { CartesianGrid, Legend, Line, LineChart, XAxis, YAxis } from 'recharts'
 import type { AskResponse } from '../api/types'
-import { AXIS_TICK, ChartFrame, GRID_STROKE, legendLabel } from './ChartFrame'
+import { AXIS_TICK, ChartFrame, GRID_STROKE, chartTooltip, legendLabel } from './ChartFrame'
 import { chartData, seriesStyles } from './chartData'
 
 interface EndLabelProps {
@@ -33,6 +33,7 @@ export function LineChartView({ rows, spec }: { rows: AskResponse['rows']; spec:
         <XAxis dataKey={x} tick={AXIS_TICK} stroke={GRID_STROKE} />
         <YAxis tick={AXIS_TICK} stroke={GRID_STROKE} />
         <Legend formatter={legendLabel} />
+        {chartTooltip('line')}
         {seriesStyles(y).map(({ key, colour, dash }) => (
           <Line
             key={key}
