@@ -1,13 +1,19 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { askStream } from '../api/askStream'
 import { ApiError, userMessage } from '../api/errors'
+import type { AskResponse } from '../api/types'
 import { STAGE_LABELS, STARTING_UP } from '../labels'
 import { entriesReducer, type Entry } from './entriesReducer'
 
 const STARTING_UP_AFTER_MS = 4000
 
+interface Options {
+  onStart?: () => void // a question is about to run (stops the previous answer's audio)
+  onAnswered?: (id: number, result: AskResponse) => void // right after the answer is dispatched (speech starts here)
+}
+
 /** The list of asked questions, and the way to ask one more. One question runs at a time (FR-FE-5). */
-export function useAsk() {
+export function useAsk({ onStart, onAnswered }: Options = {}) {
   const [entries, dispatch] = useReducer(entriesReducer, [])
   const nextId = useRef(1)
   // A ref, not `entries`, so two submits in the same tick cannot both pass the check.
@@ -32,6 +38,7 @@ export function useAsk() {
         controller.signal,
       )
       dispatch({ type: 'answered', id, result, totalMs: timings.total_ms })
+      onAnswered?.(id, result)
     } catch (error) {
       if (controller.signal.aborted) return
       const apiError = error instanceof ApiError ? error : new ApiError('unknown', '')
@@ -45,6 +52,7 @@ export function useAsk() {
   function submit(question: string, source: Entry['source']) {
     if (running.current) return
     const id = nextId.current++
+    onStart?.()
     dispatch({ type: 'start', id, question, source })
     void run(id, question)
   }
@@ -52,6 +60,7 @@ export function useAsk() {
   function retry(id: number) {
     const entry = entries.find((e) => e.id === id)
     if (running.current || entry?.status !== 'failed') return
+    onStart?.()
     dispatch({ type: 'retry', id })
     void run(id, entry.question)
   }

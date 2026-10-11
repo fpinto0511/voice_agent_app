@@ -12,6 +12,8 @@ import { fixtures } from './fixtures'
 vi.mock('./config', () => ({ API_URL: 'http://api.test' }))
 vi.mock('./api/client')
 vi.mock('./api/askStream')
+const speaker = vi.hoisted(() => ({ audio: {}, unlock: vi.fn(), speak: vi.fn(), stop: vi.fn(), replay: vi.fn() }))
+vi.mock('./hooks/useSpeak', () => ({ useSpeak: () => speaker }))
 const mocked = vi.mocked(api)
 const mockedAsk = vi.mocked(askStream)
 
@@ -136,6 +138,51 @@ describe('while a question is running', () => {
     expect(textBox()).toBeEnabled()
     await userEvent.type(textBox(), 'next')
     expect(askButton()).toBeEnabled()
+  })
+})
+
+describe('voice', () => {
+  it('unlocks audio in the click or key handler, before the question is sent: Ask, Enter and a chip', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }))
+    expect(speaker.unlock).toHaveBeenCalledTimes(1)
+    expect(speaker.unlock.mock.invocationCallOrder[0]).toBeLessThan(mockedAsk.mock.invocationCallOrder[0])
+
+    await userEvent.type(textBox(), 'By Enter{Enter}')
+    expect(speaker.unlock).toHaveBeenCalledTimes(2)
+    await userEvent.type(textBox(), 'By button')
+    await userEvent.click(askButton())
+    expect(speaker.unlock).toHaveBeenCalledTimes(3)
+  })
+
+  it('stops the previous audio when a question starts', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'One{Enter}')
+    expect(speaker.stop).toHaveBeenCalledTimes(1)
+  })
+
+  it('speaks the answer with its signature as soon as it arrives', async () => {
+    mockedAsk.mockResolvedValue({ ...answered(), signature: 'sig-1' })
+    render(<App />)
+    await userEvent.type(textBox(), 'Question{Enter}')
+    await act(async () => {})
+    expect(speaker.speak).toHaveBeenCalledExactlyOnceWith(1, fixtures.value.answer, 'sig-1')
+  })
+
+  it('speaks a refusal like an answer', async () => {
+    mockedAsk.mockResolvedValue({ ...fixtures['no-answer'], timings: answered().timings })
+    render(<App />)
+    await userEvent.type(textBox(), 'Question{Enter}')
+    await act(async () => {})
+    expect(speaker.speak).toHaveBeenCalledExactlyOnceWith(1, fixtures['no-answer'].answer, undefined)
+  })
+
+  it('the Replay button asks the speaker to replay that entry', async () => {
+    render(<App />)
+    await userEvent.type(textBox(), 'Question{Enter}')
+    await act(async () => {})
+    await userEvent.click(screen.getByRole('button', { name: 'Replay' }))
+    expect(speaker.replay).toHaveBeenCalledExactlyOnceWith(1)
   })
 })
 

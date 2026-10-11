@@ -41,6 +41,13 @@
   margin: 0 0 var(--space-4);
 }
 
+.voice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
 .toggles {
   display: flex;
   flex-wrap: wrap;

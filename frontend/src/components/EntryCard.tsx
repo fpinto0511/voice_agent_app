@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { AskResponse } from '../api/types'
 import type { Entry } from '../hooks/entriesReducer'
+import type { EntryAudio } from '../hooks/useSpeak'
 import { ChartView } from './ChartView'
 import { DataTable } from './DataTable'
 import styles from './EntryCard.module.css'
@@ -11,10 +12,12 @@ interface Props {
   entry: Entry
   onToggle: (id: number) => void
   onRetry: (id: number) => void
+  audio?: EntryAudio // the voice of this entry; without onReplay the card has no voice controls
+  onReplay?: (id: number) => void
 }
 
 /** One question as an accordion entry (FR-FE-30, FR-FE-31). The parent owns open/closed. */
-export function EntryCard({ entry, onToggle, onRetry }: Props) {
+export function EntryCard({ entry, onToggle, onRetry, audio, onReplay }: Props) {
   const bodyId = useId()
   const preview =
     entry.status === 'answered' ? entry.result?.answer : entry.status === 'failed' ? entry.errorMessage : entry.statusLabel ?? 'Thinking...'
@@ -47,14 +50,22 @@ export function EntryCard({ entry, onToggle, onRetry }: Props) {
               </button>
             </>
           )}
-          {entry.status === 'answered' && entry.result && <AnsweredBody result={entry.result} />}
+          {entry.status === 'answered' && entry.result && (
+            <AnsweredBody result={entry.result} audio={audio} onReplay={onReplay && (() => onReplay(entry.id))} />
+          )}
         </div>
       )}
     </section>
   )
 }
 
-function AnsweredBody({ result }: { result: AskResponse }) {
+interface BodyProps {
+  result: AskResponse
+  audio?: EntryAudio
+  onReplay?: () => void
+}
+
+function AnsweredBody({ result, audio, onReplay }: BodyProps) {
   const [showSql, setShowSql] = useState(false)
   const [showData, setShowData] = useState(false)
   const refusal = result.status !== 'answered'
@@ -64,6 +75,14 @@ function AnsweredBody({ result }: { result: AskResponse }) {
   return (
     <>
       <p className={`serif ${styles.answer}`}>{result.answer}</p>
+      {onReplay && (
+        <div className={styles.voice}>
+          <button type="button" className="btn btn-secondary" disabled={audio?.state === 'loading'} onClick={onReplay}>
+            Replay
+          </button>
+          {audio?.state === 'unavailable' && <span className="muted">Voice unavailable</span>}
+        </div>
+      )}
       {!refusal && (
         <>
           <ChartView result={result} />

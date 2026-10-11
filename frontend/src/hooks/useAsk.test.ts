@@ -155,3 +155,59 @@ describe('useAsk', () => {
     expect(result.current.entries).toHaveLength(1)
   })
 })
+
+describe('useAsk speech hooks', () => {
+  it('calls onAnswered with the id and the result as soon as the answer arrives', async () => {
+    const onAnswered = vi.fn()
+    askMock.mockResolvedValue({ ...streamed, signature: 'sig-1' })
+    const { result } = renderHook(() => useAsk({ onAnswered }))
+
+    act(() => result.current.submit('Q', 'text'))
+    await waitFor(() => expect(onAnswered).toHaveBeenCalledTimes(1))
+    expect(onAnswered).toHaveBeenCalledWith(1, expect.objectContaining({ answer: fixtures.bar.answer, signature: 'sig-1' }))
+  })
+
+  it('also calls onAnswered for a refusal, so it is spoken like an answer', async () => {
+    const onAnswered = vi.fn()
+    askMock.mockResolvedValue({ ...fixtures['no-answer'], timings: streamed.timings })
+    const { result } = renderHook(() => useAsk({ onAnswered }))
+
+    act(() => result.current.submit('Q', 'text'))
+    await waitFor(() => expect(onAnswered).toHaveBeenCalledTimes(1))
+    expect(onAnswered.mock.calls[0][1].status).toBe('no_answer')
+  })
+
+  it('does not call onAnswered when the question fails', async () => {
+    const onAnswered = vi.fn()
+    askMock.mockImplementation(rejectWith(new ApiError('llm_unavailable', '')))
+    const { result } = renderHook(() => useAsk({ onAnswered }))
+
+    act(() => result.current.submit('Q', 'text'))
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+    expect(onAnswered).not.toHaveBeenCalled()
+  })
+
+  it('calls onStart when a question starts, before the request, and again on retry', async () => {
+    const onStart = vi.fn()
+    askMock.mockImplementationOnce(rejectWith(new ApiError('llm_unavailable', ''))).mockResolvedValue(streamed)
+    const { result } = renderHook(() => useAsk({ onStart }))
+
+    act(() => result.current.submit('Q', 'text'))
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onStart.mock.invocationCallOrder[0]).toBeLessThan(askMock.mock.invocationCallOrder[0])
+    await waitFor(() => expect(result.current.entries[0].status).toBe('failed'))
+
+    act(() => result.current.retry(1))
+    expect(onStart).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not call onStart for a submit ignored because a question is already running', () => {
+    const onStart = vi.fn()
+    askMock.mockReturnValue(new Promise(() => {}))
+    const { result } = renderHook(() => useAsk({ onStart }))
+
+    act(() => result.current.submit('First', 'text'))
+    act(() => result.current.submit('Second', 'text'))
+    expect(onStart).toHaveBeenCalledTimes(1)
+  })
+})
