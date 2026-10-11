@@ -28,6 +28,7 @@ def test_llm_defaults(monkeypatch):
         "LLM_PROVIDER",
         "GEMINI_MODEL",
         "GEMINI_FALLBACK_MODEL",
+        "GEMINI_PRIMARY_COOLDOWN_SECONDS",
         "GEMINI_API_KEY",
         "LLM_TEMPERATURE",
         "LLM_TIMEOUT_SECONDS",
@@ -35,8 +36,9 @@ def test_llm_defaults(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     settings = get_settings()
     assert settings.LLM_PROVIDER == "gemini"
-    assert settings.GEMINI_MODEL == "gemini-3.8-flash"
-    assert settings.GEMINI_FALLBACK_MODEL == "gemini-3.5-flash-lite"
+    assert settings.GEMINI_MODEL == "gemini-3.5-flash-lite"
+    assert settings.GEMINI_FALLBACK_MODEL == "gemini-3.1-flash-lite"
+    assert settings.GEMINI_PRIMARY_COOLDOWN_SECONDS == 60
     assert settings.GEMINI_API_KEY == ""
     assert settings.LLM_TEMPERATURE == 0
     assert settings.LLM_TIMEOUT_SECONDS == 8
@@ -46,11 +48,13 @@ def test_llm_settings_can_be_overridden(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "groq")
     monkeypatch.setenv("GEMINI_MODEL", "other-model")
     monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "other-fallback")
+    monkeypatch.setenv("GEMINI_PRIMARY_COOLDOWN_SECONDS", "0")
     monkeypatch.setenv("LLM_TEMPERATURE", "0.5")
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "7.5")
     settings = get_settings()
     assert (settings.LLM_PROVIDER, settings.GEMINI_MODEL) == ("groq", "other-model")
     assert settings.GEMINI_FALLBACK_MODEL == "other-fallback"
+    assert settings.GEMINI_PRIMARY_COOLDOWN_SECONDS == 0
     assert (settings.LLM_TEMPERATURE, settings.LLM_TIMEOUT_SECONDS) == (0.5, 7.5)
 
 

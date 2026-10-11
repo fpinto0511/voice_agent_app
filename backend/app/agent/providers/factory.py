@@ -19,5 +19,6 @@ def get_provider(settings: Settings, transport: httpx.BaseTransport | None = Non
             settings.LLM_TEMPERATURE,
             settings.LLM_TIMEOUT_SECONDS,
             transport,
+            settings.GEMINI_PRIMARY_COOLDOWN_SECONDS,
         )
     raise ValueError(f"LLM_PROVIDER '{settings.LLM_PROVIDER}' is not supported (use: gemini)")

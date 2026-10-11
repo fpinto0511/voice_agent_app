@@ -5,7 +5,9 @@ comes back as an LLMReply. The API key travels only in a header and never reache
 """
 
 import logging
+import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import httpx
@@ -37,9 +39,14 @@ class GeminiProvider:
         temperature: float,
         timeout: float,
         transport: httpx.BaseTransport | None = None,
+        primary_cooldown: float = 60,
+        clock: Callable[[], float] = time.monotonic,
     ):
         self.model = model
         self.fallback_model = fallback_model
+        self.primary_cooldown = primary_cooldown
+        self.clock = clock
+        self.skip_primary_until = 0.0
         self.temperature = temperature
         self.client = httpx.Client(
             base_url=BASE_URL, headers={"x-goog-api-key": api_key}, timeout=timeout, transport=transport
@@ -56,14 +63,20 @@ class GeminiProvider:
         system = next((m["content"] for m in messages if m["role"] == "system"), None)
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
-        try:
-            return to_reply(self.post(self.model, body))
-        except ModelFailed as failure:
-            if not self.fallback_model:
-                raise
-            # A hung or overloaded model is not retried: the fallback answers instead (NFR-BE-12).
-            logger.warning("%s failed (%s), using %s", self.model, failure, self.fallback_model)
-            return to_reply(self.post(self.fallback_model, body))
+        if self.clock() >= self.skip_primary_until:
+            try:
+                return to_reply(self.post(self.model, body))
+            except ModelFailed as failure:
+                if not self.fallback_model:
+                    raise
+                # A hung or overloaded model is not retried: the fallback answers instead (NFR-BE-12).
+                # Calls then skip it for a while, so a hung primary does not cost a full timeout per step.
+                self.skip_primary_until = self.clock() + self.primary_cooldown
+                logger.warning(
+                    "%s failed (%s), using %s for the next %g s",
+                    self.model, failure, self.fallback_model, self.primary_cooldown,
+                )
+        return to_reply(self.post(self.fallback_model, body))
 
     def post(self, model: str, body: dict) -> dict:
         try:
