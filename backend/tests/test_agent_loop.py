@@ -278,6 +278,16 @@ def test_a_number_from_the_question_is_not_blocked(cursor):
     assert run_agent("What are the top 7 clubs?", llm, cursor).validation_blocked == 0
 
 
+def test_refused_answers_are_kept_for_the_eval_report(cursor):
+    llm = FakeLLM([good_query(), answer_with("Ajax won 77."), answer_with("Ajax won 88.")])
+    assert run_agent("q", llm, cursor).refused_answers == ["Ajax won 77.", "Ajax won 88."]
+
+
+def test_no_refused_answers_when_the_first_answer_passes(cursor):
+    llm = FakeLLM([good_query(), finish()])
+    assert run_agent("q", llm, cursor).refused_answers == []
+
+
 def test_two_failures_return_no_answer_with_the_fixed_message(cursor):
     llm = FakeLLM([good_query(), answer_with("Ajax won 77."), answer_with("Ajax won 88.")])
     result = run_agent("q", llm, cursor)
