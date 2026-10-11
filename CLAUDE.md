@@ -41,6 +41,7 @@ Backend (from `backend/`; Python 3.12 and dependencies via uv, locked in `uv.loc
 - Run: `uv run uvicorn app.main:app --reload --port 8000`. To load `.env` (e.g. `ALLOWED_ORIGINS`): `uv run --env-file ../.env uvicorn app.main:app --reload --port 8000`. Empty `ALLOWED_ORIGINS` allows no origin.
 - Lint: `uv run ruff check .`
 - Test: `uv run pytest`. Tests marked `data` need the DuckDB file and are skipped when it is missing; offline only: `uv run pytest -m "not data"`. CI sets `REQUIRE_DATA=1`, so a missing file fails there.
+- Live tests (marker `live`, call real services, never in CI): `uv run --env-file ../.env pytest tests/test_gemini_live.py --run-live`
 - Add a dependency: `uv add <pkg>` (`--dev` for tooling), then commit `pyproject.toml` and `uv.lock`.
 - The Docker build needs `backend/data/transfermarkt-datasets.duckdb` (fetched with `gcloud storage cp`, see SETUP.md); its checksum is in `backend/data/transfermarkt.sha256`. To run the data tests locally, fetch the same file into `backend/data/` (command in SETUP.md §3). In CI the `backend` job restores it from `actions/cache` (key: the checksum file) and downloads only on a miss.
 
