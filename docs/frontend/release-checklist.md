@@ -28,7 +28,9 @@ Run against the deployed preview or `npm run dev` with the real backend, unless 
 - [ ] 1280 px wide: the column is centred and at most 720 px.
 - [ ] iPhone and Android: the input bar stays above the on-screen keyboard and the home indicator.
 - [ ] Many lines (a 7 to 12 series question): one chart with the full x axis; the 12 lines can be told apart (colours repeat, series 7 to 12 are dashed) and the legend lists every series; on a phone the legend wraps without covering the chart.
-- [ ] Hover (desktop) or tap (phone) on a bar and on a line point: the tooltip shows the x label and each series with its value, readable on the dark card, and does not stay stuck on screen.
+- [ ] Hover (desktop) or tap (phone) on a bar and on a line point: the tooltip shows the x label and each series with its colour swatch and value, readable on the dark card, and does not stay stuck on screen.
+- [ ] Legend: pressing a name hides that line and the y axis rescales, pressing it again brings it back (also with Tab and Enter or Space); the hidden name is dimmed and struck through; hiding every line leaves the legend so they can be shown again. A hidden line is gone from the tooltip too.
+- [ ] Focus: pointing at a legend item (or a line) makes that line heavier and dims the others; moving away restores them. With 8 to 12 lines the chart is taller and the legend wraps without being clipped, also at 360 px.
 
 ## Motion (NFR-FE-7)
 

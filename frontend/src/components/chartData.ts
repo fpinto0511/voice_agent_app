@@ -19,10 +19,27 @@ export function chartData(rows: Rows, x: string, y: string[]): Record<string, Ce
   })
 }
 
-/** One entry per y column: the next `--chart-n` colour and the next dash pattern. */
-export function seriesStyles(y: string[]) {
-  return y.map((key, i) => ({ key, colour: `var(--chart-${(i % COLOURS) + 1})`, dash: DASHES[i % DASHES.length] }))
+/** One line (or bar group) of a chart: its data key, the name shown in the legend and tooltip, colour and dash. */
+export interface PlotLine {
+  key: string
+  name: string
+  colour: string
+  dash?: string
 }
+
+/** One entry per y column: the next `--chart-n` colour and the next dash pattern. */
+export function seriesStyles(y: string[]): PlotLine[] {
+  return y.map((key, i) => ({ key, name: key, colour: `var(--chart-${(i % COLOURS) + 1})`, dash: DASHES[i % DASHES.length] }))
+}
+
+const BASE_HEIGHT = 280
+const FREE_LINES = 4 // up to this many lines fit the base height
+const PER_LINE = 12
+const MAX_HEIGHT = 460
+
+/** Chart height in px: the base for a few lines, then a little more for each extra line, up to a cap. */
+export const chartHeight = (lineCount: number) =>
+  Math.min(MAX_HEIGHT, BASE_HEIGHT + PER_LINE * Math.max(0, lineCount - FREE_LINES))
 
 /** The number for a `value` tile, or null when the result is not exactly one number. */
 export function singleNumber(rows: Rows, column: string): number | null {

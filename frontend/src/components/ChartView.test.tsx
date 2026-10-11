@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { AskResponse } from '../api/types'
 import { fixtures } from '../fixtures'
+import { hoverChart } from '../test-utils/hoverChart'
 import { installFakeResizeObserver } from '../test-utils/resizeObserver'
 import { ChartView } from './ChartView'
 
@@ -51,8 +52,8 @@ describe('bar', () => {
   })
 
   it('shows no legend for a single y column', () => {
-    const { container } = renderChart(fixtures.bar)
-    expect(container.querySelector('.recharts-legend-wrapper')).toBeNull()
+    renderChart(fixtures.bar)
+    expect(screen.queryByRole('group', { name: 'Legend' })).toBeNull()
   })
 })
 
@@ -76,7 +77,7 @@ describe('line', () => {
 
   it('has a legend with both column names', () => {
     const { container } = renderChart(twoY)
-    const legend = container.querySelector('.recharts-legend-wrapper') as HTMLElement
+    const legend = within(container).getByRole('group', { name: 'Legend' })
     expect(within(legend).getByText('goals')).toBeInTheDocument()
     expect(within(legend).getByText('assists')).toBeInTheDocument()
   })
@@ -89,7 +90,7 @@ describe('line', () => {
 })
 
 const legendTexts = (container: HTMLElement) =>
-  [...container.querySelectorAll('.recharts-legend-item-text')].map((t) => t.textContent)
+  [...container.querySelectorAll('[role="group"] button')].map((t) => t.textContent)
 const lineStrokes = (container: ParentNode) =>
   [...container.querySelectorAll('path.recharts-line-curve')].map((p) => p.getAttribute('stroke'))
 
@@ -184,14 +185,7 @@ describe('series: 7 to 12 lines, still one chart', () => {
 })
 
 describe('tooltip on hover', () => {
-  // Recharts reads the pointer on the next frame, so the test waits one.
-  const hover = (container: HTMLElement) =>
-    act(async () => {
-      const chart = container.querySelector('.recharts-wrapper')!
-      fireEvent.mouseEnter(chart, { clientX: 150, clientY: 100 })
-      fireEvent.mouseMove(chart, { clientX: 150, clientY: 100 })
-      await new Promise((resolve) => setTimeout(resolve, 100))
-    })
+  const hover = hoverChart
   const tooltip = (container: HTMLElement) => container.querySelector<HTMLElement>('.recharts-tooltip-wrapper')!
 
   it.each([
@@ -230,9 +224,10 @@ describe('tooltip on hover', () => {
   it('paints rows and background with card tokens, not the series colour or Recharts white', async () => {
     const { container } = renderChart(fixtures.bar)
     await hover(container)
-    const box = tooltip(container).querySelector<HTMLElement>('.recharts-default-tooltip')!
+    const box = tooltip(container).querySelector<HTMLElement>('[data-tooltip]')!
     expect(box.style.background).toContain('var(--color-surface-2)')
-    expect(tooltip(container).querySelector<HTMLElement>('.recharts-tooltip-item')!.style.color).toBe('var(--color-text)')
+    expect(box.style.color).toBe('var(--color-text)')
+    expect(box.querySelector<HTMLElement>('[data-tooltip-row]')!.style.color).toBe('')
   })
 })
 
