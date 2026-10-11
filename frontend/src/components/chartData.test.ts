@@ -12,7 +12,7 @@ describe('chartData', () => {
   it('turns each y column into a key of the same name, with the values untouched', () => {
     const { rows, chart_spec } = fixtures['line-two-y']
     const data = chartData(rows, chart_spec.x!, chart_spec.y!)
-    expect(data[1]).toEqual({ season: '2021/22', goals: 31, assists: 16 })
+    expect(data[1]).toEqual({ season: 2021, goals: 31, assists: 16 })
     expect(data).toHaveLength(rows.length)
   })
 

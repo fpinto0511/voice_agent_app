@@ -4,27 +4,27 @@
   "sql": "SELECT season, goals, assists FROM season_goals WHERE player = 'Mohamed Salah'",
   "rows": [
     {
-      "season": "2020/21",
+      "season": 2020,
       "goals": 23,
       "assists": 13
     },
     {
-      "season": "2021/22",
+      "season": 2021,
       "goals": 31,
       "assists": 16
     },
     {
-      "season": "2022/23",
+      "season": 2022,
       "goals": 19,
       "assists": 12
     },
     {
-      "season": "2023/24",
+      "season": 2023,
       "goals": 25,
       "assists": 14
     },
     {
-      "season": "2024/25",
+      "season": 2024,
       "goals": 29,
       "assists": 18
     }

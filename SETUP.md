@@ -207,6 +207,19 @@ gcloud run services update voice-agent-dev --region europe-west1 --update-env-va
 
 The `^@^` prefix changes the list separator, because the dev value contains a comma. Verified with a preflight request: an allowed origin gets `access-control-allow-origin`; any other origin gets a 400 with no such header.
 
+## 4b. Run both locally
+
+Two terminals, one browser. The browser calls the backend directly, so the backend must allow the page's origin.
+
+1. `.env` (repo root, gitignored): `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` and `ALLOWED_ORIGINS=http://localhost:5173`. An empty `ALLOWED_ORIGINS` allows no origin, and every call fails with a CORS error.
+2. `frontend/.env.local`: copy `frontend/.env.example` (`VITE_API_URL=http://localhost:8000`).
+3. Backend, from `backend/`: `uv run --env-file ../.env uvicorn app.main:app --port 8000`. It needs `backend/data/transfermarkt-datasets.duckdb` (section 3).
+4. Frontend, from `frontend/`: `npm run dev`, then open http://localhost:5173.
+
+Checked in the browser (11 Oct 2026): the page's `/health` warm-up gets 200, the preflight is allowed, a typed question streams over SSE, is answered with a chart, and the answer is spoken back (`/api/speak`). The microphone path (`/api/transcribe`) needs a real microphone and is not covered by this check.
+
+`backend/tests/test_frontend_contract.py` reads the frontend's JSON fixtures and checks them against the backend's response keys, error codes and chart-spec rules, so the two sides cannot drift apart unnoticed.
+
 ## 5. Release checklist
 
 Before the link is shared, run the deployment items in FR-DP-52 (`docs/deployment/functional.md`) and the frontend manual pass in [docs/frontend/release-checklist.md](docs/frontend/release-checklist.md): keyboard, NVDA and VoiceOver, 360 and 1280 px, reduced motion, real microphone and audio on each browser, colour-blind check, fonts. Write the date, browsers and devices in the release PR.
