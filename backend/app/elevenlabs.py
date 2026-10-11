@@ -8,6 +8,9 @@ import httpx
 BASE_URL = "https://api.elevenlabs.io"
 TIMEOUT_SECONDS = 15  # NFR-BE-12; httpx applies it to connecting and to each read, not to the whole stream
 
+# StreamError (e.g. a stream used after it closed) is not an HTTPError, but must not become a 500 either.
+STREAM_ERRORS = (httpx.HTTPError, httpx.StreamError)
+
 logger = logging.getLogger(__name__)
 
 
@@ -37,36 +40,39 @@ class SpeechClient:
     def stream_speech(self, text: str) -> Iterator[bytes]:
         """Yield MP3 chunks as ElevenLabs produces them. Raises TtsError at any point it fails.
 
-        Before the first chunk, a 429, a 5xx or a network error gets one retry. After it there is no retry:
-        the caller already holds audio, so the stream just ends in a TtsError (FR-ST-15).
+        Up to and including the first chunk, a 429, a 5xx or a network error gets one retry. After it there is no
+        retry: the caller already holds audio, so the stream just ends in a TtsError (FR-ST-15).
         """
-        response = self.open_stream(text)
+        response, chunks, first = self.open_stream(text)
         try:
-            chunks = response.iter_bytes()
-            first = next((chunk for chunk in chunks if chunk), None)
-            if first is None:
-                raise TtsError("ElevenLabs sent no audio")
             yield first
             yield from chunks
-        except httpx.HTTPError as error:
+        except STREAM_ERRORS as error:
             raise TtsError(f"The audio stream broke: {type(error).__name__}") from None
         finally:
             response.close()
 
-    def open_stream(self, text: str) -> httpx.Response:
-        """The streaming response once ElevenLabs accepts the request: try twice for a 429, a 5xx or a network error."""
+    def open_stream(self, text: str) -> tuple[httpx.Response, Iterator[bytes], bytes]:
+        """Send the request and read the first chunk, trying twice. Returns the open response, its chunks, the first one."""
         for attempt in (1, 2):
+            response = None
             try:
                 response = self.client.send(self.build_request(text), stream=True)
-            except httpx.TransportError as error:
-                failure = f"could not reach ElevenLabs ({type(error).__name__})"
-            else:
                 if response.status_code == 200:
-                    return response
+                    chunks = response.iter_bytes()
+                    first = next((chunk for chunk in chunks if chunk), None)
+                    if first is not None:
+                        return response, chunks, first
+                    failure = "ElevenLabs sent no audio"
+                else:
+                    failure = f"ElevenLabs answered {response.status_code}"
+                    if response.status_code != 429 and response.status_code < 500:
+                        response.close()
+                        raise TtsError(failure)  # a bad request or key will not get better on a second try
+            except STREAM_ERRORS as error:
+                failure = f"could not get audio from ElevenLabs ({type(error).__name__})"
+            if response is not None:
                 response.close()
-                failure = f"ElevenLabs answered {response.status_code}"
-                if response.status_code != 429 and response.status_code < 500:
-                    raise TtsError(failure)  # a bad request or key will not get better on a second try
             logger.warning("text-to-speech attempt %d failed: %s", attempt, failure)
         raise TtsError(failure)
 

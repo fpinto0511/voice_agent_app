@@ -143,3 +143,57 @@ def test_the_api_key_is_not_in_the_error():
     with pytest.raises(TtsError) as caught:
         list(make_client(Upstream(401)).stream_speech("Hi"))
     assert "test-key" not in str(caught.value)
+
+
+class FailsBeforeFirstByte(httpx.SyncByteStream):
+    """A 200 whose body breaks before any audio arrives."""
+
+    def __iter__(self):
+        raise httpx.ReadError("connection dropped")
+        yield b""
+
+
+class ClosableStream(httpx.SyncByteStream):
+    def __init__(self):
+        self.closed = False
+
+    def __iter__(self):
+        yield b"first"
+        yield b"second"
+
+    def close(self):
+        self.closed = True
+
+
+def test_a_read_error_after_a_200_but_before_the_first_byte_is_retried_once():
+    upstream = Upstream(httpx.Response(200, stream=FailsBeforeFirstByte()), 200)
+    assert list(make_client(upstream).stream_speech("Hi")) == [b"audio"]
+    assert upstream.calls == 2
+
+
+def test_two_read_errors_before_the_first_byte_raise_tts_error():
+    broken = lambda: httpx.Response(200, stream=FailsBeforeFirstByte())  # noqa: E731
+    upstream = Upstream(broken(), broken())
+    with pytest.raises(TtsError):
+        list(make_client(upstream).stream_speech("Hi"))
+    assert upstream.calls == 2
+
+
+def test_other_httpx_errors_become_tts_error_not_a_500():
+    class Odd(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b"first"
+            raise httpx.StreamClosed()
+
+    chunks = make_client(Upstream(httpx.Response(200, stream=Odd()))).stream_speech("Hi")
+    assert next(chunks) == b"first"
+    with pytest.raises(TtsError):
+        next(chunks)
+
+
+def test_closing_the_chunks_closes_the_upstream_response():
+    stream = ClosableStream()
+    chunks = make_client(Upstream(httpx.Response(200, stream=stream))).stream_speech("Hi")
+    next(chunks)
+    chunks.close()
+    assert stream.closed
