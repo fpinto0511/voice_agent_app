@@ -12,6 +12,7 @@ class Settings:
     GEMINI_MODEL: str
     LLM_TEMPERATURE: float
     LLM_TIMEOUT_SECONDS: float
+    LOG_QUESTIONS: bool  # off by default: questions are user text, logged only while debugging (NFR-BE-11)
     GEMINI_API_KEY: str = field(repr=False)  # repr=False: a logged Settings must not show the key
 
 
@@ -26,5 +27,6 @@ def get_settings() -> Settings:
         GEMINI_MODEL=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
         LLM_TEMPERATURE=float(os.environ.get("LLM_TEMPERATURE", "0")),
         LLM_TIMEOUT_SECONDS=float(os.environ.get("LLM_TIMEOUT_SECONDS", "20")),
+        LOG_QUESTIONS=os.environ.get("LOG_QUESTIONS") == "1",
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
     )

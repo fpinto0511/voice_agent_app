@@ -1,18 +1,26 @@
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.agent.providers.factory import get_provider
 from app.db import open_database
+from app.deps import get_system_prompt
 from app.errors import add_error_handlers
+from app.logs import stdout_logging
+from app.routes.ask import router as ask_router
 from app.settings import get_settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.db = open_database(get_settings().DATA_PATH)
-    yield
-    app.state.db.close()
+    settings = get_settings()
+    # Everything routes share is created once here; a bad config stops the service before it takes traffic.
+    with closing(open_database(settings.DATA_PATH)) as db, stdout_logging():
+        app.state.db = db
+        app.state.llm = get_provider(settings)
+        get_system_prompt()
+        yield
 
 
 def create_app() -> FastAPI:
@@ -25,6 +33,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["Server-Timing"],
     )
+    app.include_router(ask_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

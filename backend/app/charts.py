@@ -28,6 +28,7 @@ def column_kind(duckdb_type: str) -> str:
     return "other"
 
 
+CHART_TYPES = ("value", "bar", "line", "table")  # also the enum the final_answer tool declares to the model
 MAX_TITLE = 80
 BAR_X = (2, 25)  # distinct x values
 LINE_ROWS = (3, 600)
@@ -60,12 +61,7 @@ def validate_chart_spec(
 
 def _check(spec, columns, column_types, rows, max_series) -> str | None:
     """The first broken rule as a sentence, or None."""
-    if not isinstance(spec, dict) or spec.get("type") not in (
-        "value",
-        "bar",
-        "line",
-        "table",
-    ):
+    if not isinstance(spec, dict) or spec.get("type") not in CHART_TYPES:
         return "unknown chart type"
     title = spec.get("title", "")
     if not isinstance(title, str):

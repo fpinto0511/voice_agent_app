@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from app.agent.provider import LLMUnavailable, ToolCall
-from app.agent.providers.gemini import GeminiProvider, GeminiToolCall
+from app.agent.providers.gemini import GeminiProvider, GeminiToolCall, to_declaration
 from app.agent.tools import TOOLS
 
 FIXTURES = Path(__file__).parent / "fixtures" / "gemini"
@@ -210,3 +210,28 @@ def test_the_key_is_in_no_exception_message_and_no_log_record(failure, caplog):
 
     assert FAKE_KEY not in str(raised.value)
     assert FAKE_KEY not in caplog.text
+
+
+def object_schemas(node):
+    """Every dict in a declaration that says it is an object."""
+    if isinstance(node, dict):
+        yield from [node] if node.get("type") == "object" else []
+        for value in node.values():
+            yield from object_schemas(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from object_schemas(value)
+
+
+def test_no_declared_object_is_empty_because_gemini_rejects_those():
+    for tool in TOOLS:
+        for schema in object_schemas(to_declaration(tool)):
+            assert schema.get("properties"), tool["name"]
+
+
+def test_the_final_answer_declaration_keeps_the_nested_chart_spec_properties():
+    declaration = to_declaration(next(tool for tool in TOOLS if tool["name"] == "final_answer"))
+    chart_spec = declaration["parameters"]["properties"]["chart_spec"]
+    assert set(chart_spec["properties"]["type"]["enum"]) == {"bar", "line", "value", "table"}
+    assert chart_spec["properties"]["y"]["items"] == {"type": "string"}
+    assert chart_spec["required"] == ["type"]

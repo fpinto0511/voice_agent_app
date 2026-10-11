@@ -2,7 +2,7 @@ import duckdb
 import pytest
 
 from app.db import new_cursor, open_database
-from app.sandbox import QueryResult, SandboxError, run_query
+from app.sandbox import QueryResult, SandboxError, reads_a_table, run_query
 
 
 @pytest.fixture(scope="module")
@@ -223,3 +223,37 @@ def test_column_types_has_one_name_per_column_on_the_real_file(db_path):
         assert len(result.rows) == 3
     finally:
         db.close()
+
+
+TABLES = {"clubs", "players"}
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT name FROM clubs",
+        "SELECT count(*) FROM clubs",  # DuckDB answers this from metadata: the plan has no scan, the parse tree does
+        "WITH c AS (SELECT * FROM clubs) SELECT count(*) FROM c",
+        "SELECT 1 UNION ALL SELECT count(*) FROM clubs",
+        "SELECT c.name FROM clubs c JOIN players p ON p.club = c.name",
+        "SELECT 21.7 AS x WHERE EXISTS (SELECT 1 FROM clubs)",
+    ],
+)
+def test_a_query_over_a_data_table_reads_a_table(cursor, sql):
+    assert reads_a_table(cursor, sql, TABLES)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT 21.70 AS draw_percentage",
+        "SELECT (SELECT 21.7)",
+        "SELECT * FROM range(5)",
+        "SELECT * FROM (VALUES (1), (2))",
+        "WITH x AS (SELECT 21.70 AS p) SELECT * FROM x",  # x is a name in FROM, but not a data table
+        "SELECT * FROM somewhere_else",
+    ],
+)
+def test_a_query_that_reads_no_data_table_is_recognised(cursor, sql):
+    assert not reads_a_table(cursor, sql, TABLES)
+

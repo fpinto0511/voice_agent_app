@@ -2,6 +2,7 @@
 
 import json
 import logging
+import time
 from dataclasses import dataclass, field
 
 import duckdb
@@ -10,7 +11,7 @@ from app import catalog
 from app.agent.provider import LLMProvider
 from app.agent.tools import TOOLS, check_arguments, query_result_for_llm
 from app.agent.validate import MAX_ANSWER_CHARS, check_length, unmatched_numbers
-from app.sandbox import MAX_ROWS, QueryResult, SandboxError, run_query
+from app.sandbox import MAX_ROWS, QueryResult, SandboxError, reads_a_table, run_query
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,11 @@ USE_A_TOOL = "Reply with a tool call only. When you are done, call final_answer.
 NEEDS_A_QUERY = (
     "An answered final_answer needs data: call run_sql first and answer from its rows, "
     "or use status no_answer if the data cannot answer the question."
+)
+# A literal such as `SELECT 21.7 AS pct` passes the number check trivially (FR-BE-60) and proves nothing.
+READS_NO_TABLE = (
+    "Your last query did not read any of the data tables, so its numbers are not taken from the data. "
+    "Write a query over the tables that computes the answer, run it with run_sql, then call final_answer."
 )
 
 
@@ -36,10 +42,14 @@ class AgentResult:
     answer: str
     sql: str | None = None
     rows: list[tuple] = field(default_factory=list)
+    columns: list[str] = field(default_factory=list)  # of the answering query: the API names the row values and checks the chart with them
+    column_types: list[str] = field(default_factory=list)
     truncated: bool = False
     chart_spec: dict | None = None
     steps: int = 0
     failed_sql: int = 0
+    llm_ms: float = 0  # time spent waiting for the LLM, summed over all calls
+    sql_ms: float = 0  # time spent in run_sql, failed queries included
     usage: Usage = field(default_factory=Usage)
     validation_blocked: int = 0  # answers the validation refused (FR-BE-16, FR-BE-60)
     validation_rescued: int = 0  # answers that passed after a refusal
@@ -59,6 +69,10 @@ def validation_problem(answer: str, rows: list[tuple], question: str) -> str | N
     return " ".join(problems) or None
 
 
+def ms_since(started: float) -> float:
+    return (time.monotonic() - started) * 1000
+
+
 def run_agent(
     question: str,
     provider: LLMProvider,
@@ -74,7 +88,9 @@ def run_agent(
     last_success: tuple[str, QueryResult] | None = None  # FR-BE-18: sql and rows come only from here
 
     while result.steps < max_steps:
+        started = time.monotonic()
         reply = provider.generate(messages, TOOLS)
+        result.llm_ms += ms_since(started)
         result.steps += 1
         result.usage.input_tokens += reply.input_tokens
         result.usage.output_tokens += reply.output_tokens
@@ -92,12 +108,15 @@ def run_agent(
                 return result
             if last_success is None:
                 error = NEEDS_A_QUERY
+            elif not reads_a_table(cursor, last_success[0], catalog.get_catalog()["tables"]):
+                error = READS_NO_TABLE
             else:
                 sql, query = last_success
                 problem = validation_problem(call.args["answer"], query.rows, question)
                 if problem is None:
                     result.status, result.answer = "answered", call.args["answer"]
                     result.sql, result.rows, result.truncated = sql, query.rows, query.truncated
+                    result.columns, result.column_types = query.columns, query.column_types
                     result.chart_spec = call.args.get("chart_spec")
                     result.validation_rescued = result.validation_blocked  # 1 if the retry worked
                     return result
@@ -110,6 +129,7 @@ def run_agent(
         if error is not None:
             content = json.dumps({"error": error})
         elif call.name == "run_sql":
+            started = time.monotonic()
             try:
                 query = run_query(cursor, call.args["query"], max_rows=max_rows)
             except SandboxError as failure:
@@ -120,6 +140,8 @@ def run_agent(
             else:
                 last_success = (call.args["query"], query)
                 content = query_result_for_llm(query)
+            finally:
+                result.sql_ms += ms_since(started)
         elif call.name == "list_tables":
             content = json.dumps(catalog.list_tables())
         else:  # describe_table
