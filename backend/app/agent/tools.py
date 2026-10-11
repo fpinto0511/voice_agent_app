@@ -1,11 +1,12 @@
-"""The four tools the LLM may call (FR-BE-11), and the checks on how it calls them.
+"""The five tools the LLM may call (FR-BE-11), and the checks on how it calls them.
 
-list_tables and describe_table are app.catalog functions and run_sql is app.sandbox.run_query;
-the loop calls them. final_answer is handled by the loop because it ends the run.
+list_tables and describe_table are app.catalog functions, find_entity is app.agent.lookup.find_entities and
+run_sql is app.sandbox.run_query; the loop calls them. final_answer is handled by the loop because it ends the run.
 """
 
 import json
 
+from app.agent.lookup import KINDS
 from app.charts import CHART_TYPES
 from app.sandbox import QueryResult
 
@@ -60,6 +61,17 @@ TOOLS = [
         "required": ["name"],
     },
     {
+        "name": "find_entity",
+        "description": "Find the player, club, league or national team a name refers to. Tolerates misspellings, "
+        "missing accents and part of a name. Returns the closest matches with their id, exact spelling and a detail "
+        "that tells same-named rows apart.",
+        "parameters": {
+            "text": {"type": "string"},
+            "kind": {"type": "string", "enum": list(KINDS)},
+        },
+        "required": ["text"],
+    },
+    {
         "name": "run_sql",
         "description": "Run one read-only DuckDB SELECT. Returns the rows, or the error text so you can fix the query.",
         "parameters": {"query": {"type": "string"}},
@@ -95,8 +107,8 @@ def check_arguments(name: str, args: dict | None) -> str | None:
         spec = tool["parameters"][key]
         if not isinstance(value, dict if spec["type"] == "object" else str):
             return f"Argument '{key}' of {name} must be of type {spec['type']}."
-    if name == "final_answer" and args["status"] not in STATUSES:
-        return f"status must be one of: {', '.join(STATUSES)}."
+        if "enum" in spec and value not in spec["enum"]:
+            return f"{key} must be one of: {', '.join(spec['enum'])}."
     return None
 
 

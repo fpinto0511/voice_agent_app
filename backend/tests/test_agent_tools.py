@@ -8,8 +8,9 @@ from app.charts import CHART_TYPES
 from app.sandbox import QueryResult
 
 
-def test_the_four_tools_are_declared():
-    assert [tool["name"] for tool in TOOLS] == ["list_tables", "describe_table", "run_sql", "final_answer"]
+def test_the_five_tools_are_declared():
+    names = ["list_tables", "describe_table", "find_entity", "run_sql", "final_answer"]
+    assert [tool["name"] for tool in TOOLS] == names
 
 
 @pytest.mark.parametrize(

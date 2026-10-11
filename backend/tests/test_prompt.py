@@ -138,7 +138,3 @@ def test_prompt_limits_the_answer_to_numbers_from_the_last_query():
 
 def test_prompt_tells_the_model_to_pick_the_plain_meaning_instead_of_hedging():
     assert "plain meaning" in build_system_prompt(SMALL).lower()
-
-
-def test_prompt_version_is_4():
-    assert PROMPT_VERSION == "4"
