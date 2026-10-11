@@ -1,6 +1,6 @@
 import pytest
 
-from evals.report import render_markdown, summarise
+from evals.report import render_markdown, render_trace, summarise
 
 PRICE = {"input_per_million": 0.10, "output_per_million": 0.40}
 
@@ -98,3 +98,41 @@ def test_the_markdown_lists_the_tool_calls():
     meta = {"date": "2026-10-12", "model": "m", "model_id": "id", "run": 1, "git_sha": "abc"}
     text = render_markdown(meta, {"tuning": summarise([result(tools_used=["find_entity", "run_sql", "final_answer"])], PRICE)})
     assert "find_entity 1" in text and "run_sql 1" in text and "find_entity used in 1 of 1" in text
+
+
+def step(n=1, tool="run_sql", **overrides) -> dict:
+    base = {
+        "step": n, "tool": tool, "args": {"query": "SELECT 1"}, "text": None, "input_tokens": 100, "output_tokens": 5,
+        "llm_ms": 120.5, "tool_ms": 3.2, "result": '{"rows": [[1]]}', "result_chars": 15, "ok": True,
+    }
+    return {**base, **overrides}
+
+
+RUN = {"run": 2, "model": "m", "model_id": "id"}
+
+
+def test_old_results_without_a_trace_still_summarise_and_say_so_in_the_trace_file():
+    old = result(question="Q?")
+    assert "trace" not in old
+    assert summarise([old], PRICE)["total"]["n"] == 1
+    assert "no trace recorded" in render_trace({**RUN, "results": [old]})
+
+
+def test_the_trace_file_shows_each_question_and_each_step_in_order():
+    done = result(id="simple-01", question="How tall is he?", trace=[step(1), step(2, "final_answer", args={"status": "answered"}, result="He is tall.")])
+    text = render_trace({**RUN, "results": [done]})
+    assert "## simple-01" in text and "How tall is he?" in text
+    assert "expected answered, got answered" in text and "pass" in text
+    assert text.index("Step 1: run_sql") < text.index("Step 2: final_answer")
+    assert "SELECT 1" in text and "100 in / 5 out tokens" in text and "model 120 ms" in text and "tool 3 ms" in text
+
+
+def test_a_failed_step_a_text_reply_and_a_clipped_result_are_marked():
+    failed = failing(id="q-2", question="Q?", trace=[
+        step(1, None, args=None, text="Let me think.", ok=False, tool_ms=None, result="Reply with a tool call only."),
+        step(2, result="x" * 2000, result_chars=9000, ok=False),
+    ])
+    text = render_trace({**RUN, "results": [failed]})
+    assert "FAIL wrong_result" in text
+    assert "Step 1: no tool call" in text and "Let me think." in text
+    assert "not ok" in text and "clipped, 9000 characters" in text

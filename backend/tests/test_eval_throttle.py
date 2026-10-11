@@ -106,3 +106,11 @@ def test_throttle_sleeps_count_as_waiting_too():
     provider.generate([], [])
     provider.generate([], [])
     assert provider.waited_s == pytest.approx(1.0)
+
+
+def test_the_wait_of_each_call_is_kept_apart():
+    clock = FakeClock()
+    provider = make(Flaky([]), clock)
+    provider.generate([], [])
+    provider.generate([], [])
+    assert provider.call_waits == pytest.approx([0.0, 1.0])

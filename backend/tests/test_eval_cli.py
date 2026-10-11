@@ -85,7 +85,7 @@ def run(mini, tmp_path, *args):
 def test_a_mini_run_writes_a_json_and_a_markdown_file_with_every_key(mini, tmp_path):
     out = run(mini, tmp_path)
     [json_file] = list(out.glob("*.json"))
-    [md_file] = list(out.glob("*.md"))
+    [md_file] = list(out.glob("*run1.md"))
     record = json.loads(json_file.read_text(encoding="utf-8"))
     assert REQUIRED_KEYS <= record.keys()
     assert record["model"] == "gemini-flash" and record["prompt_version"] == PROMPT_VERSION
@@ -155,6 +155,7 @@ def test_a_key_in_the_environment_never_reaches_a_results_file(mini, tmp_path, m
     files = list(out.iterdir())
     assert files
     assert all("fake-key-1234567890" not in f.read_text(encoding="utf-8") for f in files)
+    assert any(f.name.endswith(".trace.md") for f in files)  # the new file is among those checked
 
 
 class Crash(ByQuestion):
@@ -265,3 +266,37 @@ def test_a_dirty_tree_is_flagged_in_the_sha(tmp_path):
     assert re.fullmatch(r"[0-9a-f]{40}", clean)
     (tmp_path / "a.txt").write_text("two", encoding="utf-8")
     assert git_sha(tmp_path) == clean + "-dirty"
+
+
+@pytest.mark.data
+def test_the_json_record_and_a_trace_file_hold_every_step(mini, tmp_path):
+    out = run(mini, tmp_path)
+    record = json.loads(next(out.glob("*run1.json")).read_text(encoding="utf-8"))
+    assert [s["tool"] for s in record["results"][0]["trace"]] == ["run_sql", "final_answer"]
+    [trace_file] = list(out.glob("*.trace.md"))
+    assert trace_file.name == next(out.glob("*run1.json")).stem + ".trace.md"
+    text = trace_file.read_text(encoding="utf-8")
+    for r in record["results"]:
+        assert f"## {r['id']}" in text and r["question"] in text
+    assert "expected answered, got answered" in text and "pass" in text
+    assert text.index("run_sql") < text.index("final_answer")  # steps in order
+    assert MERTENS in text and "169" in text
+
+
+@pytest.mark.data
+def test_a_failed_question_shows_its_failure_reason_in_the_trace(mini, tmp_path):
+    clock = NoSleep()
+    out = tmp_path / "results"
+
+    def factory(cfg, settings):
+        script = scripts()
+        script["How tall is Dries Mertens?"] = [
+            tool_reply("run_sql", query="SELECT height_in_cm + 1 AS h FROM players WHERE name = 'Dries Mertens'"),
+            final("answered", "He is 170 centimetres tall."),
+        ]
+        return ByQuestion(script)
+
+    argv = ["--model", "gemini-flash", "--questions", str(mini), "--out-dir", str(out)]
+    main(argv, provider_factory=factory, clock=clock, sleep=clock.sleep)
+    text = next(out.glob("*.trace.md")).read_text(encoding="utf-8")
+    assert "FAIL wrong_result" in text

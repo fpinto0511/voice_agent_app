@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
@@ -27,7 +28,7 @@ from app.db import new_cursor, open_database
 from app.sandbox import run_query
 from app.settings import get_settings
 from evals.questions import QUESTIONS_PATH, load_questions
-from evals.report import render_markdown, summarise
+from evals.report import render_markdown, render_trace, summarise
 from evals.scorer import (
     Record,
     answer_text_check,
@@ -56,13 +57,21 @@ def reference_readings(cursor: duckdb.DuckDBPyConnection, entry: dict) -> list[d
 def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDBPyConnection, system_prompt: str) -> dict:
     """Run one question and return a JSON-ready record. `provider` reports its waiting time in `waited_s`."""
     readings = reference_readings(cursor, entry)
-    waited_before = provider.waited_s
+    waited_before, calls_before = provider.waited_s, len(provider.call_waits)
     error = None
     try:
         agent = run_agent(entry["question"], provider, cursor, system_prompt)
+        trace = agent.trace
     except LLMUnavailable as failure:
         agent, error = None, str(failure)  # the adapters report the HTTP status or exception type, never the key
+        trace = failure.trace
     waited_ms = (provider.waited_s - waited_before) * 1000
+    steps = [asdict(step) for step in trace]
+    for step, waited_s in zip(steps, provider.call_waits[calls_before:]):  # the wait is not the model's time
+        step["llm_ms"] = max(step["llm_ms"] - waited_s * 1000, 0.0)
+    for step in steps:
+        step["llm_ms"] = round(step["llm_ms"], 1)
+        step["tool_ms"] = None if step["tool_ms"] is None else round(step["tool_ms"], 1)
 
     record = Record(expected_status=entry["expected_status"], status="error", provider_error=agent is None)
     out = {
@@ -85,7 +94,8 @@ def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDB
         "validation_blocked": 0,
         "validation_rescued": 0,
         "false_alarm": False,
-        "tools_used": [],
+        "tools_used": [step["tool"] for step in steps if step["tool"]],
+        "trace": steps,
         "truncated": False,
         "result_match": None,
         "exact_shape": None,
@@ -112,7 +122,6 @@ def run_question(entry: dict, provider: ThrottledProvider, cursor: duckdb.DuckDB
             validation_blocked=agent.validation_blocked,
             validation_rescued=agent.validation_rescued,
             truncated=agent.truncated,
-            tools_used=agent.tools_used,
         )
         score_answer(entry, agent, readings, record, out)
     out["failure_reason"] = failure_reason(record)
@@ -206,6 +215,7 @@ def write_run(record: dict, out_dir: Path) -> None:
     (out_dir / f"{stem}.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     keys = ("model", "model_id", "run", "date", "git_sha", "snapshot_date", "snapshot_sha256", "prompt_version", "temperature")
     (out_dir / f"{stem}.md").write_text(render_markdown({k: record[k] for k in keys}, record["summary"]), encoding="utf-8")
+    (out_dir / f"{stem}.trace.md").write_text(render_trace(record), encoding="utf-8")
 
 
 def pass_rate_text(rates: list[float]) -> str:

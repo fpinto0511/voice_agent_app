@@ -1,5 +1,6 @@
 """Turns the per-question records into the figures of FR-EV-31 and FR-EV-25, and into a Markdown report."""
 
+import json
 from collections import Counter
 
 from evals.questions import TYPES
@@ -93,4 +94,38 @@ def render_markdown(meta: dict, summaries: dict[str, dict]) -> str:
             "- steps used: " + ", ".join(f"{s} steps x{n}" for s, n in total["steps"].items()),
             "- failed SQL: " + ", ".join(f"{s} failed x{n}" for s, n in total["failed_sql_counts"].items()),
         ]
+    return "\n".join(lines) + "\n"
+
+
+def render_trace(record: dict) -> str:
+    """Every question of a run with the steps the agent took, for reading a failure without a second paid run."""
+    lines = [f"# Trace of run {record['run']}: {record['model']} ({record['model_id']})"]
+    for r in record["results"]:
+        verdict = "pass" if r["passed"] else f"FAIL {r['failure_reason']}"
+        lines += [
+            "",
+            f"## {r['id']} ({r['type']}, {r['split']})",
+            "",
+            f"- question: {r['question']}",
+            f"- status: expected {r['expected_status']}, got {r['status']}",
+            f"- verdict: {verdict}",
+        ]
+        if r.get("error"):
+            lines.append(f"- error: {r['error']}")
+        if "trace" not in r:
+            lines.append("- no trace recorded (result written before traces existed)")
+        for s in r.get("trace", []):
+            tool_time = "" if s["tool_ms"] is None else f", tool {s['tool_ms']:.0f} ms"
+            clipped = f" (clipped, {s['result_chars']} characters)" if s["result_chars"] > len(s["result"]) else ""
+            outcome = "ok" if s["ok"] else "not ok"
+            header = (
+                f"### Step {s['step']}: {s['tool'] or 'no tool call'} ({outcome}, "
+                f"{s['input_tokens']} in / {s['output_tokens']} out tokens, model {s['llm_ms']:.0f} ms{tool_time})"
+            )
+            lines += ["", header]
+            if s["text"]:
+                lines += ["", f"text: {s['text']}"]
+            if s["args"]:
+                lines += ["", "arguments:", "```json", json.dumps(s["args"], ensure_ascii=False, indent=2), "```"]
+            lines += ["", f"result{clipped}:", "```", s["result"], "```"]
     return "\n".join(lines) + "\n"
