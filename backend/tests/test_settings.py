@@ -58,6 +58,32 @@ def test_llm_settings_can_be_overridden(monkeypatch):
     assert (settings.LLM_TEMPERATURE, settings.LLM_TIMEOUT_SECONDS) == (0.5, 7.5)
 
 
+LIMIT_DEFAULTS = {
+    "ASK_PER_MINUTE": 10,
+    "ASK_PER_DAY": 60,
+    "ASK_GLOBAL_PER_DAY": 500,
+    "TRANSCRIBE_PER_MINUTE": 10,
+    "TRANSCRIBE_PER_DAY": 60,
+    "TRANSCRIBE_GLOBAL_PER_DAY": 500,
+    "SPEAK_PER_MINUTE": 20,
+    "SPEAK_PER_DAY": 120,
+}
+
+
+def test_rate_limit_defaults_are_the_production_values(monkeypatch):
+    for name in LIMIT_DEFAULTS:
+        monkeypatch.delenv(name, raising=False)
+    settings = get_settings()
+    assert {name: getattr(settings, name) for name in LIMIT_DEFAULTS} == LIMIT_DEFAULTS
+
+
+def test_rate_limits_can_be_overridden(monkeypatch):
+    for name in LIMIT_DEFAULTS:
+        monkeypatch.setenv(name, "3")
+    settings = get_settings()
+    assert {name: getattr(settings, name) for name in LIMIT_DEFAULTS} == dict.fromkeys(LIMIT_DEFAULTS, 3)
+
+
 def test_the_api_key_is_read_from_the_environment_but_not_shown_in_repr(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "secret-value")
     settings = get_settings()

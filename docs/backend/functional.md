@@ -68,7 +68,7 @@ Terms: **answer** = the one-sentence text shown and spoken. **rows** = the SQL r
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-BE-50 | M | Per-IP limit of 10 `/ask` per minute and 60 per day, returning `429 rate_limited`. Limits are in memory and therefore per instance; this is documented. | Test with a fake clock. |
+| FR-BE-50 | M | Per-IP limit of 10 `/ask` per minute and 60 per day, returning `429 rate_limited`. Limits are in memory and therefore per instance; this is documented. The day is a UTC calendar day, requests that fail validation do not count, and the caller is the last `X-Forwarded-For` entry (details in `docs/api-contract.md`). | Test with a fake clock. |
 | FR-BE-51 | M | Global cap of 500 `/ask` per day per instance (config), after which `/ask` returns `daily_cap_reached` with a friendly message. | Test. |
 | FR-BE-52 | M | Question ≤ 300 chars, audio ≤ 15 s, enforced before any upstream call. | Test. |
 | FR-BE-53 | M | `/speak` responses for the fixed example questions are cached on the server so repeated demo clicks cost no TTS credits. | Test: second call does not hit the fake ElevenLabs client. |
