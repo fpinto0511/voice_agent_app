@@ -104,7 +104,7 @@ def test_the_default_split_is_tuning_only(mini, tmp_path):
 def test_per_type_strings_read_k_of_n_and_failures_add_up(mini, tmp_path):
     out = run(mini, tmp_path)
     record = json.loads(next(out.glob("*.json")).read_text(encoding="utf-8"))
-    text = next(out.glob("*.md")).read_text(encoding="utf-8")
+    text = next(out.glob("*run1.md")).read_text(encoding="utf-8")
     assert "| simple | 1 of 1 |" in text and "| total | 3 of 3 |" in text
     total = record["summary"]["tuning"]["total"]
     assert sum(total["failures"].values()) == total["n"] - total["passed"] == 0

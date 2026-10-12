@@ -11,7 +11,7 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 ## Stack (decided)
 
 - Backend: Python 3.12 with uv (lockfile), FastAPI, DuckDB (read-only, file downloaded in the Docker build from a private bucket and checksum-verified), httpx for ElevenLabs, pytest.
-- Agent LLM: Gemini Flash (free tier) behind a thin provider interface; Groq as fallback. Eval on 2–3 models.
+- Agent LLM: Gemini Flash-Lite (`gemini-3.5-flash-lite`, the app's default in `settings.py`) behind a thin provider interface; Groq as fallback. Eval on 2–3 models.
 - Frontend: React + TypeScript (Vite), Recharts. Deployed on Vercel.
 - Backend hosting: Docker container on Cloud Run (`europe-west1`, min 0), two services: `voice-agent` (prod, max 3) and `voice-agent-dev` (max 1).
 - CI/CD: GitHub Actions (runner builds the image) → Workload Identity Federation → Artifact Registry repo `voice-agent` → Cloud Run. Branches `dev` and `main`.
@@ -56,7 +56,8 @@ Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
 - Mock backend: `npm run mock` (port `MOCK_PORT`, default 8000; point `VITE_API_URL` at it). Ask `scenario:<fixture>` (e.g. `scenario:bar-series`), `scenario:error-<code>`, `scenario:slow`, `scenario:stream-drop` or `scenario:tts-fail`; `MOCK_TRANSCRIBE=no_speech|stt_unavailable` forces a `/transcribe` error
 
 Evals (from `backend/`; need `GEMINI_API_KEY`, call the real model, never in CI):
-- Run: `uv run --env-file ../.env python -m evals.run --model gemini-flash` (tuning set). `--runs 3` repeats and reports the spread. The holdout set needs `--split holdout --final` (or `--split all --final`): run it only for the published number.
+- Run: `uv run --env-file ../.env python -m evals.run --model gemini-flash-lite` (tuning set). Always use `gemini-flash-lite`, the model the app runs and the one `docs/evals/tuning-log.md` tracks; `gemini-flash` is the 4x dearer quality baseline, run only when asked. `--runs 3` repeats and reports the spread. The holdout set needs `--split holdout --final` (or `--split all --final`): run it only for the published number.
+- Evals cost real money (billing is on, €5/month cap): about $0.004 per question on Flash-Lite, $0.018 on Flash, so a 41-question run is about $0.17 or $0.75. Run a subset or one run unless told otherwise.
 - Models and the throttle (requests per minute) are in `evals/models.yaml`, prices in `evals/prices.yaml`; results are written to `docs/evals/results/` (commit them).
 - Question set: `evals/questions.yaml`; its rules are tested by `tests/test_questions.py`.
 

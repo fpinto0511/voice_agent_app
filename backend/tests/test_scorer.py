@@ -259,3 +259,14 @@ def test_failure_reason_for_ambiguous_questions():
     assert failure_reason(record(status="no_answer", ambiguous_outcome="declined_proper")) is None
     assert failure_reason(record(status="no_answer", ambiguous_outcome="declined_lazy")) == "wrong_status"
     assert failure_reason(record(ambiguous_outcome="wrong")) == "wrong_result"
+
+
+def test_an_integer_season_matches_the_references_text_season():
+    # The prompt asks for CAST(season AS INTEGER) so a line chart works; the reference keeps games.season as text.
+    ref = [("2022", 935), ("2023", 992)]
+    assert compare_results([(2022, 935), (2023, 992)], ref)[0]
+    assert not compare_results([(2022, 935), (2024, 992)], ref)[0]
+
+
+def test_text_that_is_not_a_number_still_differs_from_a_number():
+    assert not compare_results([("abc", 1)], [(1, 1)])[0]
