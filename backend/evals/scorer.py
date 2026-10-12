@@ -4,6 +4,7 @@ Pure functions: they take rows and records, never the network or the database (N
 """
 
 import math
+import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import date
@@ -31,10 +32,15 @@ def _fold(text: str) -> str:
 
 
 def _normalise(value):
-    """Dates become ISO text and Decimals become floats, so equal values compare equal."""
+    """Dates become ISO text, Decimals and digit-only text become floats, so equal values compare equal.
+
+    Digit-only text matters for seasons: games.season is text, but a line chart needs the agent to cast it.
+    """
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, Decimal):
+        return float(value)
+    if isinstance(value, str) and re.fullmatch(r"-?\d+(\.\d+)?", value):
         return float(value)
     return value
 
