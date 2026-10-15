@@ -92,6 +92,7 @@ A failure of a question that exists becomes an entry in the failed state: the qu
 | FR-FE-73 | M | The pinned bar stays visible above the on-screen keyboard and the iPhone home indicator: heights use `dvh` units and the bottom padding uses `env(safe-area-inset-bottom)`. | Manual on iPhone and Android (NFR-ST-8). |
 | FR-FE-74 | M | The status line (FR-FE-10) sits inside the entry in progress. "Listening..." and "Transcribing..." sit just above the input bar, because no entry exists yet. The recording countdown is on the mic button. | Test. |
 | FR-FE-75 | M | A chart has a minimum height of 240 px. A table wider than the column scrolls sideways inside its card; the page never scrolls sideways. | Manual at 360 px. |
+| FR-FE-76 | S | A faint football pitch (outline, halfway line, centre circle, penalty and goal boxes) is drawn behind every screen in the accent colour at low opacity. On load the lines draw themselves over about 3 s and then stay for the whole visit. The drawing is decorative (`aria-hidden`), does not take clicks, and sits behind the content. Under reduced motion the pitch is simply there. | Component test; manual look. |
 
 ## Configuration and safety
 

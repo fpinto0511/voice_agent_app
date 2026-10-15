@@ -1,0 +1,29 @@
+/* Behind everything, filling the screen. The page's own content paints over it. */
+.pitch {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Fully drawn by default; the animation starts them undrawn and fills them in, so with animations
+   switched off (reduced motion) the pitch is just there. */
+.line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  opacity: 0.14;
+  stroke-dasharray: 1;
+  animation: draw 1.4s ease-out backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
