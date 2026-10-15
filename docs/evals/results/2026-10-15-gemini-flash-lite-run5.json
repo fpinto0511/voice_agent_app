@@ -1,0 +1,1884 @@
+{
+  "date": "2026-10-15",
+  "git_sha": "3e6b0bdc14390a6960dfd3b51fb284d9f020080d",
+  "snapshot_date": "2026-07-06",
+  "snapshot_sha256": "ba1eff7337b8ca78cb533df0b6eba0d6fc58218e0767460f6770e0b37f5a2113",
+  "model": "gemini-flash-lite",
+  "model_id": "gemini-3.5-flash-lite",
+  "prompt_version": "9",
+  "temperature": 0.0,
+  "run": 5,
+  "split": "holdout",
+  "prices": {
+    "model_id": "gemini-3.5-flash-lite",
+    "input_per_million": 0.3,
+    "output_per_million": 2.5
+  },
+  "results": [
+    {
+      "id": "simple-03",
+      "type": "simple",
+      "split": "holdout",
+      "question": "What nationality is Haris Hajradinovic?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Haris Hajradinovic is from Bosnia-Herzegovina.",
+      "sql": "SELECT country_of_citizenship AS nationality FROM players WHERE player_id = 215592",
+      "steps": 4,
+      "failed_sql": 0,
+      "llm_ms": 4157.0,
+      "sql_ms": 0.0,
+      "agent_ms": 4157.0,
+      "waited_ms": 2452,
+      "input_tokens": 10903,
+      "output_tokens": 126,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "kind": "player",
+            "text": "Haris Hajradinovic"
+          },
+          "text": null,
+          "input_tokens": 2026,
+          "output_tokens": 27,
+          "llm_ms": 1516.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"player\", \"id\": \"215592\", \"name\": \"Haris Hajradinovic\", \"detail\": \"Kasimpasa, Bosnia-Herzegovina\", \"score\": 1.0}, {\"kind\": \"player\", \"id\": \"399925\", \"name\": \"Haris Hajdarevic\", \"detail\": \"FK Radnik Surdulica, Bosnia-Herzegovina\", \"score\": 0.933}, {\"kind\": \"player\", \"id\": \"52453\", \"name\": \"Haris Handzic\", \"detail\": \"FK Ufa, Bosnia-Herzegovina\", \"score\": 0.895}, {\"kind\": \"player\", \"id\": \"1142136\", \"name\": \"Ilias El Hari\", \"detail\": \"KVC Westerlo, Morocco\", \"score\": 0.891}, {\"kind\": \"player\", \"id\": \"109256\", \"name\": \"Haris Seferovic\", \"detail\": \"Galatasaray, unknown country\", \"score\": 0.884}]}",
+          "result_chars": 619,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "players"
+          },
+          "text": null,
+          "input_tokens": 2318,
+          "output_tokens": 16,
+          "llm_ms": 953.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"players\", \"description\": \"One row per player (about 50,000) with profile, current club and latest market value.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Unique player id.\"}, {\"name\": \"first_name\", \"type\": \"VARCHAR\", \"description\": \"First name; can be NULL.\", \"is_name\": true}, {\"name\": \"last_name\", \"type\": \"VARCHAR\", \"description\": \"Last name.\", \"is_name\": true}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Full name; use for lookups.\", \"is_name\": true, \"examples\": [\"Kylian Mbapp\\u00e9\", \"Miroslav Klose\"]}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Latest season year the player was seen (VARCHAR).\", \"examples\": [\"2025\", \"2024\"]}, {\"name\": \"current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Current club (VARCHAR; cast to join clubs).\"}, {\"name\": \"player_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth country.\", \"is_name\": true, \"examples\": [\"France\", \"Brazil\", \"Germany\"]}, {\"name\": \"city_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth city; may end in non-breaking spaces.\"}, {\"name\": \"country_of_citizenship\", \"type\": \"VARCHAR\", \"description\": \"Nationality (first citizenship).\", \"is_name\": true, \"examples\": [\"France\", \"Spain\", \"England\"]}, {\"name\": \"date_of_birth\", \"type\": \"TIMESTAMP\", \"description\": \"Birth date (time part is midnight).\"}, {\"name\": \"sub_position\", \"type\": \"VARCHAR\", \"description\": \"Specific position; may be NULL.\", \"examples\": [\"Goalkeeper\", \"Centre-Back\", \"Centre-Forward\", \"Left Winger\"]}, {\"name\": \"position\", \"type\": \"VARCHAR\", \"description\": \"Broad position; 'Missing' when unknown.\", \"examples\": [\"Attack\", \"Midfield\", \"Defender\", \"Goalkeeper\", \"Missing\"]}, {\"name\": \"foot\", \"type\": \"VARCHAR\", \"description\": \"Preferred foot; may be NULL.\", \"examples\": [\"right\", \"left\", \"both\"]}, {\"name\": \"height_in_cm\", \"type\": \"INTEGER\", \"description\": \"Height in centimetres; may be NULL.\"}, {\"name\": \"contract_expiration_",
+          "result_chars": 3131,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT country_of_citizenship AS nationality FROM players WHERE player_id = 215592"
+          },
+          "text": null,
+          "input_tokens": 3238,
+          "output_tokens": 38,
+          "llm_ms": 891.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"nationality\"], \"rows\": [[\"Bosnia-Herzegovina\"]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 98,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "type": "value"
+            },
+            "answer": "Haris Hajradinovic is from Bosnia-Herzegovina.",
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 3321,
+          "output_tokens": 45,
+          "llm_ms": 797.0,
+          "tool_ms": null,
+          "result": "Haris Hajradinovic is from Bosnia-Herzegovina.",
+          "result_chars": 46,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": true,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "simple-06",
+      "type": "simple",
+      "split": "holdout",
+      "question": "What is Georgia's FIFA ranking?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Georgia's FIFA ranking is 72.",
+      "sql": "SELECT name AS national_team, fifa_ranking FROM national_teams WHERE lower(strip_accents(name)) = lower(strip_accents('Georgia'))",
+      "steps": 4,
+      "failed_sql": 0,
+      "llm_ms": 3799.0,
+      "sql_ms": 0.0,
+      "agent_ms": 3799.0,
+      "waited_ms": 4561,
+      "input_tokens": 10532,
+      "output_tokens": 138,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "list_tables",
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "list_tables",
+          "args": {},
+          "text": null,
+          "input_tokens": 2024,
+          "output_tokens": 10,
+          "llm_ms": 1141.0,
+          "tool_ms": null,
+          "result": "[{\"name\": \"appearances\", \"summary\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\"}, {\"name\": \"club_games\", \"summary\": \"Two rows per game, one per club, from that club's point of view (own vs opponent).\"}, {\"name\": \"clubs\", \"summary\": \"One row per club (796 clubs from the covered leagues), with squad and stadium facts.\"}, {\"name\": \"competitions\", \"summary\": \"One row per competition (65), covering leagues, cups and international tournaments.\"}, {\"name\": \"countries\", \"summary\": \"One row per country (124) with league counts and average player age.\"}, {\"name\": \"game_events\", \"summary\": \"One row per goal, card, substitution or shootout kick in a game.\"}, {\"name\": \"game_lineups\", \"summary\": \"One row per player in a game squad (starting eleven or bench) with position and shirt number.\"}, {\"name\": \"games\", \"summary\": \"One row per game (2005-2025 seasons), with score, teams, manager, stadium, referee.\"}, {\"name\": \"national_teams\", \"summary\": \"One row per national team (124) with squad stats and FIFA ranking.\"}, {\"name\": \"player_valuations\", \"summary\": \"Market value history, one row per player per valuation date (2000-2026).\"}, {\"name\": \"players\", \"summary\": \"One row per player (about 50,000) with profile, current club and latest market value.\"}, {\"name\": \"transfers\", \"summary\": \"One row per transfer (1993-2030, some future-dated), with fee and clubs.\"}]",
+          "result_chars": 1403,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "national_teams"
+          },
+          "text": null,
+          "input_tokens": 2433,
+          "output_tokens": 18,
+          "llm_ms": 766.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"national_teams\", \"description\": \"One row per national team (124) with squad stats and FIFA ranking.\", \"columns\": [{\"name\": \"national_team_id\", \"type\": \"VARCHAR\", \"description\": \"Team id (VARCHAR).\"}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Team name, same as the country.\", \"is_name\": true, \"examples\": [\"Germany\", \"Brazil\", \"Spain\"]}, {\"name\": \"team_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_id\", \"type\": \"VARCHAR\", \"description\": \"Country id; join countries.country_id.\"}, {\"name\": \"country_name\", \"type\": \"VARCHAR\", \"description\": \"Country name.\", \"is_name\": true}, {\"name\": \"country_code\", \"type\": \"VARCHAR\", \"description\": \"Code such as SMR1.\"}, {\"name\": \"confederation\", \"type\": \"VARCHAR\", \"description\": \"Confederation in capitals; NULL for some.\", \"examples\": [\"UEFA\", \"CAF\", \"AFC\", \"CONMEBOL\", \"CONCACAF\", \"OFC\"]}, {\"name\": \"team_image_url\", \"type\": \"VARCHAR\", \"description\": \"Badge image.\"}, {\"name\": \"squad_size\", \"type\": \"INTEGER\", \"description\": \"Squad size.\"}, {\"name\": \"average_age\", \"type\": \"FLOAT\", \"description\": \"Average squad age in years.\"}, {\"name\": \"foreigners_number\", \"type\": \"INTEGER\", \"description\": \"Foreign-born players in the squad.\"}, {\"name\": \"foreigners_percentage\", \"type\": \"FLOAT\", \"description\": \"Share of foreign-born players, 0-100.\"}, {\"name\": \"total_market_value\", \"type\": \"INTEGER\", \"description\": \"Squad market value in EUR.\"}, {\"name\": \"coach_name\", \"type\": \"VARCHAR\", \"description\": \"Always NULL.\", \"is_name\": true}, {\"name\": \"fifa_ranking\", \"type\": \"INTEGER\", \"description\": \"FIFA rank (1 is best).\"}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Always '2025'.\", \"examples\": [\"2025\"]}, {\"name\": \"url\", \"type\": \"VARCHAR\", \"description\": \"Transfermarkt page.\"}]}",
+          "result_chars": 1774,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT name AS national_team, fifa_ranking FROM national_teams WHERE lower(strip_accents(name)) = lower(strip_accents('Georgia'))"
+          },
+          "text": null,
+          "input_tokens": 2987,
+          "output_tokens": 50,
+          "llm_ms": 735.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"national_team\", \"fifa_ranking\"], \"rows\": [[\"Georgia\", 72]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 109,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "title": "Georgia's FIFA ranking",
+              "type": "value",
+              "y": [
+                "fifa_ranking"
+              ]
+            },
+            "status": "answered",
+            "answer": "Georgia's FIFA ranking is 72."
+          },
+          "text": null,
+          "input_tokens": 3088,
+          "output_tokens": 60,
+          "llm_ms": 1157.0,
+          "tool_ms": null,
+          "result": "Georgia's FIFA ranking is 72.",
+          "result_chars": 29,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": false,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "simple-10",
+      "type": "simple",
+      "split": "holdout",
+      "question": "Which player has the most international caps?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Cristiano Ronaldo has the most international caps with 233.",
+      "sql": "SELECT name, international_caps FROM players ORDER BY international_caps DESC NULLS LAST LIMIT 1",
+      "steps": 3,
+      "failed_sql": 0,
+      "llm_ms": 2157.0,
+      "sql_ms": 0.0,
+      "agent_ms": 2157.0,
+      "waited_ms": 3483,
+      "input_tokens": 7997,
+      "output_tokens": 117,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "describe_table",
+          "args": {
+            "name": "players"
+          },
+          "text": null,
+          "input_tokens": 2024,
+          "output_tokens": 16,
+          "llm_ms": 610.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"players\", \"description\": \"One row per player (about 50,000) with profile, current club and latest market value.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Unique player id.\"}, {\"name\": \"first_name\", \"type\": \"VARCHAR\", \"description\": \"First name; can be NULL.\", \"is_name\": true}, {\"name\": \"last_name\", \"type\": \"VARCHAR\", \"description\": \"Last name.\", \"is_name\": true}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Full name; use for lookups.\", \"is_name\": true, \"examples\": [\"Kylian Mbapp\\u00e9\", \"Miroslav Klose\"]}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Latest season year the player was seen (VARCHAR).\", \"examples\": [\"2025\", \"2024\"]}, {\"name\": \"current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Current club (VARCHAR; cast to join clubs).\"}, {\"name\": \"player_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth country.\", \"is_name\": true, \"examples\": [\"France\", \"Brazil\", \"Germany\"]}, {\"name\": \"city_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth city; may end in non-breaking spaces.\"}, {\"name\": \"country_of_citizenship\", \"type\": \"VARCHAR\", \"description\": \"Nationality (first citizenship).\", \"is_name\": true, \"examples\": [\"France\", \"Spain\", \"England\"]}, {\"name\": \"date_of_birth\", \"type\": \"TIMESTAMP\", \"description\": \"Birth date (time part is midnight).\"}, {\"name\": \"sub_position\", \"type\": \"VARCHAR\", \"description\": \"Specific position; may be NULL.\", \"examples\": [\"Goalkeeper\", \"Centre-Back\", \"Centre-Forward\", \"Left Winger\"]}, {\"name\": \"position\", \"type\": \"VARCHAR\", \"description\": \"Broad position; 'Missing' when unknown.\", \"examples\": [\"Attack\", \"Midfield\", \"Defender\", \"Goalkeeper\", \"Missing\"]}, {\"name\": \"foot\", \"type\": \"VARCHAR\", \"description\": \"Preferred foot; may be NULL.\", \"examples\": [\"right\", \"left\", \"both\"]}, {\"name\": \"height_in_cm\", \"type\": \"INTEGER\", \"description\": \"Height in centimetres; may be NULL.\"}, {\"name\": \"contract_expiration_",
+          "result_chars": 3131,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT name, international_caps FROM players ORDER BY international_caps DESC NULLS LAST LIMIT 1"
+          },
+          "text": null,
+          "input_tokens": 2944,
+          "output_tokens": 35,
+          "llm_ms": 750.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"name\", \"international_caps\"], \"rows\": [[\"Cristiano Ronaldo\", 233]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 117,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "final_answer",
+          "args": {
+            "answer": "Cristiano Ronaldo has the most international caps with 233.",
+            "status": "answered",
+            "chart_spec": {
+              "type": "value",
+              "y": [
+                "international_caps"
+              ],
+              "x": "name",
+              "title": "Most international caps"
+            }
+          },
+          "text": null,
+          "input_tokens": 3029,
+          "output_tokens": 66,
+          "llm_ms": 797.0,
+          "tool_ms": null,
+          "result": "Cristiano Ronaldo has the most international caps with 233.",
+          "result_chars": 59,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": true,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "simple-12",
+      "type": "simple",
+      "split": "holdout",
+      "question": "What is the market value of Diogo Costa, the FC Porto goalkeeper?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "The market value of Diogo Costa is 40,000,000 euros.",
+      "sql": "SELECT name, market_value_in_eur AS market_value FROM players WHERE player_id = 357153",
+      "steps": 5,
+      "failed_sql": 1,
+      "llm_ms": 4484.0,
+      "sql_ms": 0.0,
+      "agent_ms": 4484.0,
+      "waited_ms": 5640,
+      "input_tokens": 14302,
+      "output_tokens": 195,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "describe_table",
+        "run_sql",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "kind": "player",
+            "text": "Diogo Costa"
+          },
+          "text": null,
+          "input_tokens": 2031,
+          "output_tokens": 24,
+          "llm_ms": 734.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"player\", \"id\": \"357153\", \"name\": \"Diogo Costa\", \"detail\": \"FC Porto, Portugal\", \"score\": 1.0}, {\"kind\": \"player\", \"id\": \"927641\", \"name\": \"Diogo Costa\", \"detail\": \"FC Famalic\\u00e3o, Portugal\", \"score\": 1.0}, {\"kind\": \"player\", \"id\": \"546212\", \"name\": \"Diego Costa\", \"detail\": \"FK Krasnodar, Brazil\", \"score\": 0.947}, {\"kind\": \"player\", \"id\": \"44779\", \"name\": \"Diego Costa\", \"detail\": \"Wolverhampton Wanderers, Spain\", \"score\": 0.947}, {\"kind\": \"player\", \"id\": \"340950\", \"name\": \"Diogo Jota\", \"detail\": \"no club, Portugal\", \"score\": 0.938}]}",
+          "result_chars": 564,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "players"
+          },
+          "text": null,
+          "input_tokens": 2297,
+          "output_tokens": 16,
+          "llm_ms": 922.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"players\", \"description\": \"One row per player (about 50,000) with profile, current club and latest market value.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Unique player id.\"}, {\"name\": \"first_name\", \"type\": \"VARCHAR\", \"description\": \"First name; can be NULL.\", \"is_name\": true}, {\"name\": \"last_name\", \"type\": \"VARCHAR\", \"description\": \"Last name.\", \"is_name\": true}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Full name; use for lookups.\", \"is_name\": true, \"examples\": [\"Kylian Mbapp\\u00e9\", \"Miroslav Klose\"]}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Latest season year the player was seen (VARCHAR).\", \"examples\": [\"2025\", \"2024\"]}, {\"name\": \"current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Current club (VARCHAR; cast to join clubs).\"}, {\"name\": \"player_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth country.\", \"is_name\": true, \"examples\": [\"France\", \"Brazil\", \"Germany\"]}, {\"name\": \"city_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth city; may end in non-breaking spaces.\"}, {\"name\": \"country_of_citizenship\", \"type\": \"VARCHAR\", \"description\": \"Nationality (first citizenship).\", \"is_name\": true, \"examples\": [\"France\", \"Spain\", \"England\"]}, {\"name\": \"date_of_birth\", \"type\": \"TIMESTAMP\", \"description\": \"Birth date (time part is midnight).\"}, {\"name\": \"sub_position\", \"type\": \"VARCHAR\", \"description\": \"Specific position; may be NULL.\", \"examples\": [\"Goalkeeper\", \"Centre-Back\", \"Centre-Forward\", \"Left Winger\"]}, {\"name\": \"position\", \"type\": \"VARCHAR\", \"description\": \"Broad position; 'Missing' when unknown.\", \"examples\": [\"Attack\", \"Midfield\", \"Defender\", \"Goalkeeper\", \"Missing\"]}, {\"name\": \"foot\", \"type\": \"VARCHAR\", \"description\": \"Preferred foot; may be NULL.\", \"examples\": [\"right\", \"left\", \"both\"]}, {\"name\": \"height_in_cm\", \"type\": \"INTEGER\", \"description\": \"Height in centimetres; may be NULL.\"}, {\"name\": \"contract_expiration_",
+          "result_chars": 3131,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT name, market_value_in_eur AS market_ value FROM players WHERE player_id = 357153"
+          },
+          "text": null,
+          "input_tokens": 3217,
+          "output_tokens": 43,
+          "llm_ms": 953.0,
+          "tool_ms": 0.0,
+          "result": "{\"error\": \"Parser Error: syntax error at or near \\\"value\\\"\\n\\nLINE 1: SELECT name, market_value_in_eur AS market_ value FROM players WHERE player_id = 357153\\n                                                    ^\"}",
+          "result_chars": 214,
+          "ok": false
+        },
+        {
+          "step": 4,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT name, market_value_in_eur AS market_value FROM players WHERE player_id = 357153"
+          },
+          "text": null,
+          "input_tokens": 3329,
+          "output_tokens": 43,
+          "llm_ms": 844.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"name\", \"market_value\"], \"rows\": [[\"Diogo Costa\", 40000000]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 110,
+          "ok": true
+        },
+        {
+          "step": 5,
+          "tool": "final_answer",
+          "args": {
+            "answer": "The market value of Diogo Costa is 40,000,000 euros.",
+            "chart_spec": {
+              "type": "value",
+              "y": [
+                "market_value"
+              ],
+              "title": "Market Value in EUR"
+            },
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 3428,
+          "output_tokens": 69,
+          "llm_ms": 1031.0,
+          "tool_ms": null,
+          "result": "The market value of Diogo Costa is 40,000,000 euros.",
+          "result_chars": 52,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": false,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "join-02",
+      "type": "join",
+      "split": "holdout",
+      "question": "Who has scored the most goals for Celtic?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Leigh Griffiths has scored the most goals for Celtic in the available data with 114 goals.",
+      "sql": "SELECT a.player_name AS player, SUM(a.goals) AS goals\nFROM appearances a\nWHERE a.player_club_id = 371\nGROUP BY a.player_id, a.player_name\nORDER BY goals DESC\nLIMIT 1;",
+      "steps": 4,
+      "failed_sql": 0,
+      "llm_ms": 2907.0,
+      "sql_ms": 31.0,
+      "agent_ms": 2938.0,
+      "waited_ms": 4828,
+      "input_tokens": 9813,
+      "output_tokens": 187,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "text": "Celtic",
+            "kind": "club"
+          },
+          "text": null,
+          "input_tokens": 2025,
+          "output_tokens": 22,
+          "llm_ms": 672.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"club\", \"id\": \"371\", \"name\": \"Celtic FC\", \"detail\": \"SC1\", \"score\": 1.0}, {\"kind\": \"club\", \"id\": \"940\", \"name\": \"Celta de Vigo\", \"detail\": \"ES1\", \"score\": 0.893}, {\"kind\": \"club\", \"id\": \"32041\", \"name\": \"Fortaleza CEIF\", \"detail\": \"COL1\", \"score\": 0.8}, {\"kind\": \"club\", \"id\": \"9961\", \"name\": \"Deportivo Cali\", \"detail\": \"COL1\", \"score\": 0.775}, {\"kind\": \"club\", \"id\": \"2352\", \"name\": \"CD Am\\u00e9rica de Cali\", \"detail\": \"COL1\", \"score\": 0.775}]}",
+          "result_chars": 469,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "appearances"
+          },
+          "text": null,
+          "input_tokens": 2267,
+          "output_tokens": 17,
+          "llm_ms": 625.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"appearances\", \"description\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\", \"columns\": [{\"name\": \"appearance_id\", \"type\": \"VARCHAR\", \"description\": \"Unique id, game_id_player_id.\"}, {\"name\": \"game_id\", \"type\": \"INTEGER\", \"description\": \"Game; join games.game_id (VARCHAR there, cast).\"}, {\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Player; join players.player_id.\"}, {\"name\": \"player_club_id\", \"type\": \"INTEGER\", \"description\": \"Club the player played for in this game.\"}, {\"name\": \"player_current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Player's club at snapshot time (VARCHAR).\"}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"player_name\", \"type\": \"VARCHAR\", \"description\": \"Player name.\", \"is_name\": true}, {\"name\": \"competition_id\", \"type\": \"VARCHAR\", \"description\": \"Competition; join competitions.competition_id.\", \"examples\": [\"GB1\", \"CL\", \"L1\"]}, {\"name\": \"yellow_cards\", \"type\": \"INTEGER\", \"description\": \"Yellow cards in this game (0-2).\"}, {\"name\": \"red_cards\", \"type\": \"INTEGER\", \"description\": \"Red cards in this game (0-1).\"}, {\"name\": \"goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored in this game.\"}, {\"name\": \"assists\", \"type\": \"INTEGER\", \"description\": \"Assists in this game.\"}, {\"name\": \"minutes_played\", \"type\": \"INTEGER\", \"description\": \"Minutes on the pitch.\"}]}",
+          "result_chars": 1386,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT a.player_name AS player, SUM(a.goals) AS goals\nFROM appearances a\nWHERE a.player_club_id = 371\nGROUP BY a.player_id, a.player_name\nORDER BY goals DESC\nLIMIT 1;"
+          },
+          "text": null,
+          "input_tokens": 2699,
+          "output_tokens": 74,
+          "llm_ms": 797.0,
+          "tool_ms": 31.0,
+          "result": "{\"columns\": [\"player\", \"goals\"], \"rows\": [[\"Leigh Griffiths\", 114]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 104,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "final_answer",
+          "args": {
+            "answer": "Leigh Griffiths has scored the most goals for Celtic in the available data with 114 goals.",
+            "chart_spec": {
+              "x": "player",
+              "type": "value",
+              "title": "Top Scorer for Celtic",
+              "y": [
+                "goals"
+              ]
+            },
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 2822,
+          "output_tokens": 74,
+          "llm_ms": 813.0,
+          "tool_ms": null,
+          "result": "Leigh Griffiths has scored the most goals for Celtic in the available data with 114 goals.",
+          "result_chars": 90,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": true,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "join-06",
+      "type": "join",
+      "split": "holdout",
+      "question": "Who scored in the 2022/23 Champions League final?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Rodri scored the only goal in the 2022/23 Champions League final for Manchester City against Inter Milan in the 68th minute.",
+      "sql": "SELECT \n    ge.minute,\n    p.name AS scorer,\n    ge.club_name\nFROM game_events ge\nJOIN players p ON ge.player_id = p.player_id\nWHERE ge.game_id = '4077814'\n  AND ge.type = 'Goals'\nORDER BY ge.minute;",
+      "steps": 9,
+      "failed_sql": 0,
+      "llm_ms": 8876.0,
+      "sql_ms": 15.0,
+      "agent_ms": 8891.0,
+      "waited_ms": 9358,
+      "input_tokens": 37517,
+      "output_tokens": 508,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "list_tables",
+        "find_entity",
+        "describe_table",
+        "describe_table",
+        "describe_table",
+        "run_sql",
+        "run_sql",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "list_tables",
+          "args": {},
+          "text": null,
+          "input_tokens": 2032,
+          "output_tokens": 10,
+          "llm_ms": 703.0,
+          "tool_ms": null,
+          "result": "[{\"name\": \"appearances\", \"summary\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\"}, {\"name\": \"club_games\", \"summary\": \"Two rows per game, one per club, from that club's point of view (own vs opponent).\"}, {\"name\": \"clubs\", \"summary\": \"One row per club (796 clubs from the covered leagues), with squad and stadium facts.\"}, {\"name\": \"competitions\", \"summary\": \"One row per competition (65), covering leagues, cups and international tournaments.\"}, {\"name\": \"countries\", \"summary\": \"One row per country (124) with league counts and average player age.\"}, {\"name\": \"game_events\", \"summary\": \"One row per goal, card, substitution or shootout kick in a game.\"}, {\"name\": \"game_lineups\", \"summary\": \"One row per player in a game squad (starting eleven or bench) with position and shirt number.\"}, {\"name\": \"games\", \"summary\": \"One row per game (2005-2025 seasons), with score, teams, manager, stadium, referee.\"}, {\"name\": \"national_teams\", \"summary\": \"One row per national team (124) with squad stats and FIFA ranking.\"}, {\"name\": \"player_valuations\", \"summary\": \"Market value history, one row per player per valuation date (2000-2026).\"}, {\"name\": \"players\", \"summary\": \"One row per player (about 50,000) with profile, current club and latest market value.\"}, {\"name\": \"transfers\", \"summary\": \"One row per transfer (1993-2030, some future-dated), with fee and clubs.\"}]",
+          "result_chars": 1403,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "find_entity",
+          "args": {
+            "kind": "competition",
+            "text": "Champions League"
+          },
+          "text": null,
+          "input_tokens": 2441,
+          "output_tokens": 23,
+          "llm_ms": 797.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"competition\", \"id\": \"CL\", \"name\": \"uefa-champions-league\", \"detail\": \"international_cup\", \"score\": 1.0}, {\"kind\": \"competition\", \"id\": \"CLQ\", \"name\": \"uefa-champions-league-qualifying\", \"detail\": \"international_cup\", \"score\": 1.0}, {\"kind\": \"competition\", \"id\": \"AUS1\", \"name\": \"a-league-men\", \"detail\": \"Australia\", \"score\": 0.852}, {\"kind\": \"competition\", \"id\": \"TS1\", \"name\": \"chance-liga\", \"detail\": \"Czech Republic\", \"score\": 0.831}, {\"kind\": \"competition\", \"id\": \"BPO4\", \"name\": \"jupiler-pro-league-relegation-play-offs\", \"detail\": \"Belgium\", \"score\": 0.807}]}",
+          "result_chars": 589,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "describe_table",
+          "args": {
+            "name": "games"
+          },
+          "text": null,
+          "input_tokens": 2691,
+          "output_tokens": 16,
+          "llm_ms": 797.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"games\", \"description\": \"One row per game (2005-2025 seasons), with score, teams, manager, stadium, referee.\", \"columns\": [{\"name\": \"game_id\", \"type\": \"VARCHAR\", \"description\": \"Unique game id (VARCHAR).\"}, {\"name\": \"competition_id\", \"type\": \"VARCHAR\", \"description\": \"Competition; join competitions.competition_id.\", \"examples\": [\"GB1\", \"CL\", \"L1\"]}, {\"name\": \"season\", \"type\": \"VARCHAR\", \"description\": \"Start year of the season: '2024' is 2024/25. VARCHAR: CAST(season AS INTEGER) for a line chart x.\", \"examples\": [\"2024\", \"2023\", \"2005\"]}, {\"name\": \"round\", \"type\": \"VARCHAR\", \"description\": \"Round name, e.g. '1. Matchday' or 'Final'.\", \"examples\": [\"1. Matchday\", \"Final\"]}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"home_club_id\", \"type\": \"INTEGER\", \"description\": \"Home club.\"}, {\"name\": \"away_club_id\", \"type\": \"INTEGER\", \"description\": \"Away club.\"}, {\"name\": \"home_club_goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored by the home club.\"}, {\"name\": \"away_club_goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored by the away club.\"}, {\"name\": \"home_club_position\", \"type\": \"INTEGER\", \"description\": \"Home club league position at the time.\"}, {\"name\": \"away_club_position\", \"type\": \"INTEGER\", \"description\": \"Away club league position at the time.\"}, {\"name\": \"home_club_manager_name\", \"type\": \"VARCHAR\", \"description\": \"Home manager.\", \"is_name\": true}, {\"name\": \"away_club_manager_name\", \"type\": \"VARCHAR\", \"description\": \"Away manager.\", \"is_name\": true}, {\"name\": \"stadium\", \"type\": \"VARCHAR\", \"description\": \"Stadium name.\"}, {\"name\": \"attendance\", \"type\": \"INTEGER\", \"description\": \"Spectators.\"}, {\"name\": \"referee\", \"type\": \"VARCHAR\", \"description\": \"Referee name.\", \"is_name\": true}, {\"name\": \"url\", \"type\": \"VARCHAR\", \"description\": \"Transfermarkt page.\"}, {\"name\": \"home_club_formation\", \"type\": \"VARCHAR\", \"description\": \"Formation, e.g. 4-3-3 Defending.\"}, {\"name\": \"away_club_formation\", \"type\": \"VARCHAR\", \"description\": \"F",
+          "result_chars": 2567,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "describe_table",
+          "args": {
+            "name": "game_events"
+          },
+          "text": null,
+          "input_tokens": 3483,
+          "output_tokens": 18,
+          "llm_ms": 719.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"game_events\", \"description\": \"One row per goal, card, substitution or shootout kick in a game.\", \"columns\": [{\"name\": \"game_event_id\", \"type\": \"VARCHAR\", \"description\": \"Unique event id.\"}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"game_id\", \"type\": \"VARCHAR\", \"description\": \"Game; join games.game_id.\"}, {\"name\": \"minute\", \"type\": \"INTEGER\", \"description\": \"Minute of the event (-1 to 120).\"}, {\"name\": \"type\", \"type\": \"VARCHAR\", \"description\": \"Kind of event.\", \"examples\": [\"Goals\", \"Cards\", \"Substitutions\", \"Shootout\"]}, {\"name\": \"club_id\", \"type\": \"INTEGER\", \"description\": \"Club of the player.\"}, {\"name\": \"club_name\", \"type\": \"VARCHAR\", \"description\": \"Club name (also national teams).\", \"is_name\": true}, {\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Player the event is about (player going off for substitutions).\"}, {\"name\": \"description\", \"type\": \"VARCHAR\", \"description\": \"Free text, e.g. '1. Yellow card  , Foul'.\"}, {\"name\": \"player_in_id\", \"type\": \"INTEGER\", \"description\": \"Player coming on, substitutions only.\"}, {\"name\": \"player_assist_id\", \"type\": \"INTEGER\", \"description\": \"Player who assisted, goals only; often NULL.\"}]}",
+          "result_chars": 1198,
+          "ok": true
+        },
+        {
+          "step": 5,
+          "tool": "describe_table",
+          "args": {
+            "name": "players"
+          },
+          "text": null,
+          "input_tokens": 3859,
+          "output_tokens": 16,
+          "llm_ms": 875.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"players\", \"description\": \"One row per player (about 50,000) with profile, current club and latest market value.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Unique player id.\"}, {\"name\": \"first_name\", \"type\": \"VARCHAR\", \"description\": \"First name; can be NULL.\", \"is_name\": true}, {\"name\": \"last_name\", \"type\": \"VARCHAR\", \"description\": \"Last name.\", \"is_name\": true}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Full name; use for lookups.\", \"is_name\": true, \"examples\": [\"Kylian Mbapp\\u00e9\", \"Miroslav Klose\"]}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Latest season year the player was seen (VARCHAR).\", \"examples\": [\"2025\", \"2024\"]}, {\"name\": \"current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Current club (VARCHAR; cast to join clubs).\"}, {\"name\": \"player_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth country.\", \"is_name\": true, \"examples\": [\"France\", \"Brazil\", \"Germany\"]}, {\"name\": \"city_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth city; may end in non-breaking spaces.\"}, {\"name\": \"country_of_citizenship\", \"type\": \"VARCHAR\", \"description\": \"Nationality (first citizenship).\", \"is_name\": true, \"examples\": [\"France\", \"Spain\", \"England\"]}, {\"name\": \"date_of_birth\", \"type\": \"TIMESTAMP\", \"description\": \"Birth date (time part is midnight).\"}, {\"name\": \"sub_position\", \"type\": \"VARCHAR\", \"description\": \"Specific position; may be NULL.\", \"examples\": [\"Goalkeeper\", \"Centre-Back\", \"Centre-Forward\", \"Left Winger\"]}, {\"name\": \"position\", \"type\": \"VARCHAR\", \"description\": \"Broad position; 'Missing' when unknown.\", \"examples\": [\"Attack\", \"Midfield\", \"Defender\", \"Goalkeeper\", \"Missing\"]}, {\"name\": \"foot\", \"type\": \"VARCHAR\", \"description\": \"Preferred foot; may be NULL.\", \"examples\": [\"right\", \"left\", \"both\"]}, {\"name\": \"height_in_cm\", \"type\": \"INTEGER\", \"description\": \"Height in centimetres; may be NULL.\"}, {\"name\": \"contract_expiration_",
+          "result_chars": 3131,
+          "ok": true
+        },
+        {
+          "step": 6,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT \n    ge.minute,\n    p.name AS scorer,\n    ge.club_name,\n    g.home_club_name,\n    g.away_club_name,\n    g.home_club_goals,\n    g.away_club_goals\nFROM games g\nJOIN game_events ge ON g.game_id = ge.game_id\nJOIN players p ON ge.player_id = p.player_id\nWHERE g.competition_id = 'CL'\n  AND g.season = '2022'\n  AND g.round ILIKE '%final%'\n  AND ge.type = 'Goals'\nORDER BY ge.minute;"
+          },
+          "text": null,
+          "input_tokens": 4779,
+          "output_tokens": 169,
+          "llm_ms": 1844.0,
+          "tool_ms": 15.0,
+          "result": "{\"columns\": [\"minute\", \"scorer\", \"club_name\", \"home_club_name\", \"away_club_name\", \"home_club_goals\", \"away_club_goals\"], \"rows\": [[8, \"Edin Dzeko\", \"Inter Milan\", \"AC Milan\", \"Inter Milan\", 0, 2], [11, \"Henrikh Mkhitaryan\", \"Inter Milan\", \"AC Milan\", \"Inter Milan\", 0, 2], [14, \"Nicol\\u00f2 Barella\", \"Inter Milan\", \"Inter Milan\", \"SL Benfica\", 3, 3], [21, \"Karim Benzema\", \"Real Madrid\", \"Real Madrid\", \"Chelsea FC\", 2, 0], [23, \"Bernardo Silva\", \"Manchester City\", \"Manchester City\", \"Real Madrid\", 4, 0], [27, \"Rodri\", \"Manchester City\", \"Manchester City\", \"Bayern Munich\", 3, 0], [36, \"Vinicius Junior\", \"Real Madrid\", \"Real Madrid\", \"Manchester City\", 1, 1], [37, \"Bernardo Silva\", \"Manchester City\", \"Manchester City\", \"Real Madrid\", 4, 0], [38, \"Fredrik Aursnes\", \"SL Benfica\", \"Inter Milan\", \"SL Benfica\", 3, 3], [40, \"Isma\\u00ebl Bennacer\", \"AC Milan\", \"AC Milan\", \"SSC Napoli\", 1, 0], [43, \"Olivier Giroud\", \"AC Milan\", \"SSC Napoli\", \"AC Milan\", 1, 1], [51, \"Nicol\\u00f2 Barella\", \"Inter Milan\", \"SL Benfica\", \"Inter Milan\", 0, 2], [57, \"Erling Haaland\", \"Manchester City\", \"Bayern Munich\", \"Manchester City\", 1, 1], [58, \"Rodrygo\", \"Real Madrid\", \"Chelsea FC\", \"Real Madrid\", 0, 2], [65, \"Lautaro Mart\\u00ednez\", \"Inter Milan\", \"Inter Milan\", \"SL Benfica\", 3, 3], [67, \"Kevin De Bruyne\", \"Manchester City\", \"Real Madrid\", \"Manchester City\", 1, 1], [68, \"Rodri\", \"Manchester City\", \"Manchester City\", \"Inter Milan\", 1, 0], [70, \"Bernardo Silva\", \"Manchester City\", \"Manchester City\", \"Bayern Munich\", 3, 0], [74, \"Marco Asensio\", \"Real Madrid\", \"Real Madrid\", \"Chelsea FC\", 2, 0], [74, \"Lautaro Mart\\u00ednez\", \"Inter Milan\", \"Inter Milan\", \"AC Milan\", 1, 0], [76, \"Manuel Akanji\", \"Manchester City\", \"Manchester City\", \"Real Madrid\", 4, 0], [76, \"Erling Haaland\", \"Manchester City\", \"Manchester City\", \"Bayern Munich\", 3, 0], [78, \"Joaqu\\u00edn Correa\", \"Inter Milan\", \"Inter Milan\", \"SL Benfica\", 3, 3], [80, \"Rodrygo\", \"Real Madrid\", \"Chelsea FC\", \"Real Madrid\", 0, 2], [82, \"Romelu Luka",
+          "result_chars": 2480,
+          "ok": true
+        },
+        {
+          "step": 7,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT \n    g.game_id,\n    g.date,\n    g.home_club_name,\n    g.away_club_name,\n    g.home_club_goals,\n    g.away_club_goals\nFROM games g\nWHERE g.competition_id = 'CL'\n  AND g.season = '2022'\n  AND g.round = 'Final';"
+          },
+          "text": null,
+          "input_tokens": 5886,
+          "output_tokens": 108,
+          "llm_ms": 1094.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"game_id\", \"date\", \"home_club_name\", \"away_club_name\", \"home_club_goals\", \"away_club_goals\"], \"rows\": [[\"4077814\", \"2023-06-10\", \"Manchester City\", \"Inter Milan\", 1, 0]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 219,
+          "ok": true
+        },
+        {
+          "step": 8,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT \n    ge.minute,\n    p.name AS scorer,\n    ge.club_name\nFROM game_events ge\nJOIN players p ON ge.player_id = p.player_id\nWHERE ge.game_id = '4077814'\n  AND ge.type = 'Goals'\nORDER BY ge.minute;"
+          },
+          "text": null,
+          "input_tokens": 6098,
+          "output_tokens": 94,
+          "llm_ms": 969.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"minute\", \"scorer\", \"club_name\"], \"rows\": [[68, \"Rodri\", \"Manchester City\"]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 126,
+          "ok": true
+        },
+        {
+          "step": 9,
+          "tool": "final_answer",
+          "args": {
+            "answer": "Rodri scored the only goal in the 2022/23 Champions League final for Manchester City against Inter Milan in the 68th minute.",
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 6248,
+          "output_tokens": 54,
+          "llm_ms": 1078.0,
+          "tool_ms": null,
+          "result": "Rodri scored the only goal in the 2022/23 Champions League final for Manchester City against Inter Milan in the 68th minute.",
+          "result_chars": 124,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": false,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "aggregate-04",
+      "type": "aggregate",
+      "split": "holdout",
+      "question": "Which team won the Portuguese league in the 2021/22 season, and with how many points?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "FC Porto won the Portuguese league in the 2021/22 season with 91 points.",
+      "sql": "\nWITH league_games AS (\n    SELECT \n        g.game_id,\n        g.home_club_id AS club_id,\n        g.home_club_name AS club_name,\n        g.home_club_goals AS goals_for,\n        g.away_club_goals AS goals_against\n    FROM games g\n    WHERE g.competition_id = 'PO1' AND g.season = '2021'\n    UNION ALL\n    SELECT \n        g.game_id,\n        g.away_club_id AS club_id,\n        g.away_club_name AS club_name,\n        g.away_club_goals AS goals_for,\n        g.home_club_goals AS goals_against\n    FROM games g\n    WHERE g.competition_id = 'PO1' AND g.season = '2021'\n),\nstandings AS (\n    SELECT \n        club_name,\n        COUNT(*) AS played,\n        SUM(CASE WHEN goals_for > goals_against THEN 3 WHEN goals_for = goals_against THEN 1 ELSE 0 END) AS points\n    FROM league_games\n    GROUP BY club_name\n)\nSELECT club_name, points\nFROM standings\nORDER BY points DESC\nLIMIT 1;\n",
+      "steps": 6,
+      "failed_sql": 0,
+      "llm_ms": 5719.0,
+      "sql_ms": 0.0,
+      "agent_ms": 5719.0,
+      "waited_ms": 5906,
+      "input_tokens": 17193,
+      "output_tokens": 478,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "run_sql",
+        "describe_table",
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "text": "Portuguese league",
+            "kind": "competition"
+          },
+          "text": null,
+          "input_tokens": 2040,
+          "output_tokens": 23,
+          "llm_ms": 922.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"competition\", \"id\": \"BE1\", \"name\": \"jupiler-pro-league\", \"detail\": \"Belgium\", \"score\": 0.828}, {\"kind\": \"competition\", \"id\": \"SA1\", \"name\": \"saudi-pro-league\", \"detail\": \"Saudi Arabia\", \"score\": 0.828}, {\"kind\": \"competition\", \"id\": \"EJPL\", \"name\": \"jupiler-pro-league-playoff-i\", \"detail\": \"Belgium\", \"score\": 0.828}, {\"kind\": \"competition\", \"id\": \"POBE\", \"name\": \"jupiler-pro-league-europe-play-offs\", \"detail\": \"Belgium\", \"score\": 0.828}, {\"kind\": \"competition\", \"id\": \"BPO4\", \"name\": \"jupiler-pro-league-relegation-play-offs\", \"detail\": \"Belgium\", \"score\": 0.828}]}",
+          "result_chars": 592,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT competition_id, name, country_name FROM competitions WHERE lower(country_name) LIKE '%portugal%' OR lower(name) LIKE '%portug%'"
+          },
+          "text": null,
+          "input_tokens": 2304,
+          "output_tokens": 49,
+          "llm_ms": 797.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"competition_id\", \"name\", \"country_name\"], \"rows\": [[\"PO1\", \"liga-portugal\", \"Portugal\"], [\"POSU\", \"supercup-candido-de-oliveira\", \"Portugal\"]], \"row_count\": 2, \"truncated\": false}",
+          "result_chars": 193,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "describe_table",
+          "args": {
+            "name": "club_games"
+          },
+          "text": null,
+          "input_tokens": 2432,
+          "output_tokens": 18,
+          "llm_ms": 859.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"club_games\", \"description\": \"Two rows per game, one per club, from that club's point of view (own vs opponent).\", \"columns\": [{\"name\": \"game_id\", \"type\": \"VARCHAR\", \"description\": \"Game; join games.game_id.\"}, {\"name\": \"club_id\", \"type\": \"INTEGER\", \"description\": \"The club this row describes.\"}, {\"name\": \"own_goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored by this club (not own goals).\"}, {\"name\": \"own_position\", \"type\": \"INTEGER\", \"description\": \"League position of this club at the time.\"}, {\"name\": \"own_manager_name\", \"type\": \"VARCHAR\", \"description\": \"Manager of this club.\", \"is_name\": true}, {\"name\": \"opponent_id\", \"type\": \"INTEGER\", \"description\": \"Opposing club id.\"}, {\"name\": \"opponent_goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored by the opponent.\"}, {\"name\": \"opponent_position\", \"type\": \"INTEGER\", \"description\": \"League position of the opponent.\"}, {\"name\": \"opponent_manager_name\", \"type\": \"VARCHAR\", \"description\": \"Manager of the opponent.\", \"is_name\": true}, {\"name\": \"hosting\", \"type\": \"VARCHAR\", \"description\": \"Whether this club played at home or away.\", \"examples\": [\"Home\", \"Away\"]}, {\"name\": \"is_win\", \"type\": \"INTEGER\", \"description\": \"1 if this club won, else 0 (draws and losses are 0).\", \"examples\": [0, 1]}]}",
+          "result_chars": 1272,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "describe_table",
+          "args": {
+            "name": "games"
+          },
+          "text": null,
+          "input_tokens": 2824,
+          "output_tokens": 16,
+          "llm_ms": 734.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"games\", \"description\": \"One row per game (2005-2025 seasons), with score, teams, manager, stadium, referee.\", \"columns\": [{\"name\": \"game_id\", \"type\": \"VARCHAR\", \"description\": \"Unique game id (VARCHAR).\"}, {\"name\": \"competition_id\", \"type\": \"VARCHAR\", \"description\": \"Competition; join competitions.competition_id.\", \"examples\": [\"GB1\", \"CL\", \"L1\"]}, {\"name\": \"season\", \"type\": \"VARCHAR\", \"description\": \"Start year of the season: '2024' is 2024/25. VARCHAR: CAST(season AS INTEGER) for a line chart x.\", \"examples\": [\"2024\", \"2023\", \"2005\"]}, {\"name\": \"round\", \"type\": \"VARCHAR\", \"description\": \"Round name, e.g. '1. Matchday' or 'Final'.\", \"examples\": [\"1. Matchday\", \"Final\"]}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"home_club_id\", \"type\": \"INTEGER\", \"description\": \"Home club.\"}, {\"name\": \"away_club_id\", \"type\": \"INTEGER\", \"description\": \"Away club.\"}, {\"name\": \"home_club_goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored by the home club.\"}, {\"name\": \"away_club_goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored by the away club.\"}, {\"name\": \"home_club_position\", \"type\": \"INTEGER\", \"description\": \"Home club league position at the time.\"}, {\"name\": \"away_club_position\", \"type\": \"INTEGER\", \"description\": \"Away club league position at the time.\"}, {\"name\": \"home_club_manager_name\", \"type\": \"VARCHAR\", \"description\": \"Home manager.\", \"is_name\": true}, {\"name\": \"away_club_manager_name\", \"type\": \"VARCHAR\", \"description\": \"Away manager.\", \"is_name\": true}, {\"name\": \"stadium\", \"type\": \"VARCHAR\", \"description\": \"Stadium name.\"}, {\"name\": \"attendance\", \"type\": \"INTEGER\", \"description\": \"Spectators.\"}, {\"name\": \"referee\", \"type\": \"VARCHAR\", \"description\": \"Referee name.\", \"is_name\": true}, {\"name\": \"url\", \"type\": \"VARCHAR\", \"description\": \"Transfermarkt page.\"}, {\"name\": \"home_club_formation\", \"type\": \"VARCHAR\", \"description\": \"Formation, e.g. 4-3-3 Defending.\"}, {\"name\": \"away_club_formation\", \"type\": \"VARCHAR\", \"description\": \"F",
+          "result_chars": 2567,
+          "ok": true
+        },
+        {
+          "step": 5,
+          "tool": "run_sql",
+          "args": {
+            "query": "\nWITH league_games AS (\n    SELECT \n        g.game_id,\n        g.home_club_id AS club_id,\n        g.home_club_name AS club_name,\n        g.home_club_goals AS goals_for,\n        g.away_club_goals AS goals_against\n    FROM games g\n    WHERE g.competition_id = 'PO1' AND g.season = '2021'\n    UNION ALL\n    SELECT \n        g.game_id,\n        g.away_club_id AS club_id,\n        g.away_club_name AS club_name,\n        g.away_club_goals AS goals_for,\n        g.home_club_goals AS goals_against\n    FROM games g\n    WHERE g.competition_id = 'PO1' AND g.season = '2021'\n),\nstandings AS (\n    SELECT \n        club_name,\n        COUNT(*) AS played,\n        SUM(CASE WHEN goals_for > goals_against THEN 3 WHEN goals_for = goals_against THEN 1 ELSE 0 END) AS points\n    FROM league_games\n    GROUP BY club_name\n)\nSELECT club_name, points\nFROM standings\nORDER BY points DESC\nLIMIT 1;\n"
+          },
+          "text": null,
+          "input_tokens": 3616,
+          "output_tokens": 312,
+          "llm_ms": 1688.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"club_name\", \"points\"], \"rows\": [[\"FC Porto\", 91]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 100,
+          "ok": true
+        },
+        {
+          "step": 6,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "type": "value",
+              "y": [
+                "points"
+              ]
+            },
+            "answer": "FC Porto won the Portuguese league in the 2021/22 season with 91 points.",
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 3977,
+          "output_tokens": 60,
+          "llm_ms": 719.0,
+          "tool_ms": null,
+          "result": "FC Porto won the Portuguese league in the 2021/22 season with 91 points.",
+          "result_chars": 72,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": true,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "aggregate-07",
+      "type": "aggregate",
+      "split": "holdout",
+      "question": "Who are the top four Europa League goal scorers in the data?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "The top four Europa League goal scorers in the data are Pierre-Emerick Aubameyang with 34 goals, Bruno Fernandes with 27 goals, and Aritz Aduriz and Alexandre Lacazette with 26 goals each.",
+      "sql": "\nSELECT \n    p.name AS player_name,\n    SUM(a.goals) AS total_goals\nFROM appearances a\nJOIN players p ON a.player_id = p.player_id\nWHERE a.competition_id = 'EL'\nGROUP BY p.player_id, p.name\nORDER BY total_goals DESC\nLIMIT 4;\n",
+      "steps": 4,
+      "failed_sql": 0,
+      "llm_ms": 3548.0,
+      "sql_ms": 31.0,
+      "agent_ms": 3579.0,
+      "waited_ms": 4688,
+      "input_tokens": 9897,
+      "output_tokens": 244,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "text": "Europa League",
+            "kind": "competition"
+          },
+          "text": null,
+          "input_tokens": 2029,
+          "output_tokens": 23,
+          "llm_ms": 641.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"competition\", \"id\": \"EL\", \"name\": \"uefa-europa-league\", \"detail\": \"other\", \"score\": 1.0}, {\"kind\": \"competition\", \"id\": \"ELQ\", \"name\": \"uefa-europa-league-qualifying\", \"detail\": \"other\", \"score\": 1.0}, {\"kind\": \"competition\", \"id\": \"POBE\", \"name\": \"jupiler-pro-league-europe-play-offs\", \"detail\": \"Belgium\", \"score\": 0.967}, {\"kind\": \"competition\", \"id\": \"SA1\", \"name\": \"saudi-pro-league\", \"detail\": \"Saudi Arabia\", \"score\": 0.84}, {\"kind\": \"competition\", \"id\": \"BE1\", \"name\": \"jupiler-pro-league\", \"detail\": \"Belgium\", \"score\": 0.833}]}",
+          "result_chars": 560,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "appearances"
+          },
+          "text": null,
+          "input_tokens": 2274,
+          "output_tokens": 17,
+          "llm_ms": 703.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"appearances\", \"description\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\", \"columns\": [{\"name\": \"appearance_id\", \"type\": \"VARCHAR\", \"description\": \"Unique id, game_id_player_id.\"}, {\"name\": \"game_id\", \"type\": \"INTEGER\", \"description\": \"Game; join games.game_id (VARCHAR there, cast).\"}, {\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Player; join players.player_id.\"}, {\"name\": \"player_club_id\", \"type\": \"INTEGER\", \"description\": \"Club the player played for in this game.\"}, {\"name\": \"player_current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Player's club at snapshot time (VARCHAR).\"}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"player_name\", \"type\": \"VARCHAR\", \"description\": \"Player name.\", \"is_name\": true}, {\"name\": \"competition_id\", \"type\": \"VARCHAR\", \"description\": \"Competition; join competitions.competition_id.\", \"examples\": [\"GB1\", \"CL\", \"L1\"]}, {\"name\": \"yellow_cards\", \"type\": \"INTEGER\", \"description\": \"Yellow cards in this game (0-2).\"}, {\"name\": \"red_cards\", \"type\": \"INTEGER\", \"description\": \"Red cards in this game (0-1).\"}, {\"name\": \"goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored in this game.\"}, {\"name\": \"assists\", \"type\": \"INTEGER\", \"description\": \"Assists in this game.\"}, {\"name\": \"minutes_played\", \"type\": \"INTEGER\", \"description\": \"Minutes on the pitch.\"}]}",
+          "result_chars": 1386,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "\nSELECT \n    p.name AS player_name,\n    SUM(a.goals) AS total_goals\nFROM appearances a\nJOIN players p ON a.player_id = p.player_id\nWHERE a.competition_id = 'EL'\nGROUP BY p.player_id, p.name\nORDER BY total_goals DESC\nLIMIT 4;\n"
+          },
+          "text": null,
+          "input_tokens": 2706,
+          "output_tokens": 96,
+          "llm_ms": 1188.0,
+          "tool_ms": 31.0,
+          "result": "{\"columns\": [\"player_name\", \"total_goals\"], \"rows\": [[\"Pierre-Emerick Aubameyang\", 34], [\"Bruno Fernandes\", 27], [\"Aritz Aduriz\", 26], [\"Alexandre Lacazette\", 26]], \"row_count\": 4, \"truncated\": false}",
+          "result_chars": 200,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "x": "player_name",
+              "title": "Top Europa League Goal Scorers",
+              "type": "bar",
+              "y": [
+                "total_goals"
+              ]
+            },
+            "status": "answered",
+            "answer": "The top four Europa League goal scorers in the data are Pierre-Emerick Aubameyang with 34 goals, Bruno Fernandes with 27 goals, and Aritz Aduriz and Alexandre Lacazette with 26 goals each."
+          },
+          "text": null,
+          "input_tokens": 2888,
+          "output_tokens": 108,
+          "llm_ms": 1016.0,
+          "tool_ms": null,
+          "result": "The top four Europa League goal scorers in the data are Pierre-Emerick Aubameyang with 34 goals, Bruno Fernandes with 27 goals, and Aritz Aduriz and Alexandre Lacazette with 26 goals each.",
+          "result_chars": 188,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": true,
+      "exact_shape": true,
+      "answer_text_ok": true,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "ambiguous-01",
+      "type": "ambiguous",
+      "split": "holdout",
+      "question": "Who was the top scorer in the Premier Liga in the 2023/24 season?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Mateo Cassierra was the top scorer in the Russian Premier Liga in the 2023/24 season.",
+      "sql": "SELECT \n    p.name AS player,\n    SUM(a.goals) AS total_goals\nFROM appearances a\nJOIN players p ON a.player_id = p.player_id\nWHERE a.competition_id = 'UKR1' AND a.date >= '2023-07-01' AND a.date <= '2024-06-30'\nGROUP BY p.name\nORDER BY total_goals DESC\nLIMIT 1",
+      "steps": 6,
+      "failed_sql": 0,
+      "llm_ms": 5905.0,
+      "sql_ms": 0.0,
+      "agent_ms": 5905.0,
+      "waited_ms": 6095,
+      "input_tokens": 16122,
+      "output_tokens": 499,
+      "validation_blocked": 1,
+      "validation_rescued": 1,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "describe_table",
+        "run_sql",
+        "run_sql",
+        "final_answer",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "text": "Premier Liga",
+            "kind": "competition"
+          },
+          "text": null,
+          "input_tokens": 2037,
+          "output_tokens": 23,
+          "llm_ms": 672.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"competition\", \"id\": \"RU1\", \"name\": \"premier-liga\", \"detail\": \"Russia\", \"score\": 1.0}, {\"kind\": \"competition\", \"id\": \"UKR1\", \"name\": \"premier-liga\", \"detail\": \"Ukraine\", \"score\": 1.0}, {\"kind\": \"competition\", \"id\": \"GB1\", \"name\": \"premier-league\", \"detail\": \"England\", \"score\": 0.916}, {\"kind\": \"competition\", \"id\": \"SER1\", \"name\": \"super-liga-srbije\", \"detail\": \"Serbia\", \"score\": 0.838}, {\"kind\": \"competition\", \"id\": \"TR1\", \"name\": \"super-lig\", \"detail\": \"T\\u00fcrkiye\", \"score\": 0.809}]}",
+          "result_chars": 513,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "appearances"
+          },
+          "text": null,
+          "input_tokens": 2269,
+          "output_tokens": 33,
+          "llm_ms": 781.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"appearances\", \"description\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\", \"columns\": [{\"name\": \"appearance_id\", \"type\": \"VARCHAR\", \"description\": \"Unique id, game_id_player_id.\"}, {\"name\": \"game_id\", \"type\": \"INTEGER\", \"description\": \"Game; join games.game_id (VARCHAR there, cast).\"}, {\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Player; join players.player_id.\"}, {\"name\": \"player_club_id\", \"type\": \"INTEGER\", \"description\": \"Club the player played for in this game.\"}, {\"name\": \"player_current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Player's club at snapshot time (VARCHAR).\"}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"player_name\", \"type\": \"VARCHAR\", \"description\": \"Player name.\", \"is_name\": true}, {\"name\": \"competition_id\", \"type\": \"VARCHAR\", \"description\": \"Competition; join competitions.competition_id.\", \"examples\": [\"GB1\", \"CL\", \"L1\"]}, {\"name\": \"yellow_cards\", \"type\": \"INTEGER\", \"description\": \"Yellow cards in this game (0-2).\"}, {\"name\": \"red_cards\", \"type\": \"INTEGER\", \"description\": \"Red cards in this game (0-1).\"}, {\"name\": \"goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored in this game.\"}, {\"name\": \"assists\", \"type\": \"INTEGER\", \"description\": \"Assists in this game.\"}, {\"name\": \"minutes_played\", \"type\": \"INTEGER\", \"description\": \"Minutes on the pitch.\"}]}",
+          "result_chars": 1386,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT \n    p.name AS player,\n    SUM(a.goals) AS total_goals\nFROM appearances a\nJOIN players p ON a.player_id = p.player_id\nWHERE a.competition_id = 'RU1' AND a.date >= '2023-07-01' AND a.date <= '2024-06-30'\nGROUP BY p.name\nORDER BY total_goals DESC\nLIMIT 1"
+          },
+          "text": null,
+          "input_tokens": 2701,
+          "output_tokens": 120,
+          "llm_ms": 1515.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"player\", \"total_goals\"], \"rows\": [[\"Mateo Cassierra\", 21]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 109,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT \n    p.name AS player,\n    SUM(a.goals) AS total_goals\nFROM appearances a\nJOIN players p ON a.player_id = p.player_id\nWHERE a.competition_id = 'UKR1' AND a.date >= '2023-07-01' AND a.date <= '2024-06-30'\nGROUP BY p.name\nORDER BY total_goals DESC\nLIMIT 1"
+          },
+          "text": null,
+          "input_tokens": 2872,
+          "output_tokens": 121,
+          "llm_ms": 1000.0,
+          "tool_ms": 0.0,
+          "result": "{\"columns\": [\"player\", \"total_goals\"], \"rows\": [[\"Vladyslav Vanat\", 14]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 109,
+          "ok": true
+        },
+        {
+          "step": 5,
+          "tool": "final_answer",
+          "args": {
+            "answer": "The top scorer in the Russian Premier Liga in the 2023/24 season was Mateo Cassierra with 21 goals. (For the Ukrainian Premier Liga, it was Vladyslav Vanat with 14 goals.)",
+            "status": "answered",
+            "chart_spec": {
+              "type": "value",
+              "x": "player",
+              "title": "Top scorer in Premier Liga (2023/24)",
+              "y": [
+                "total_goals"
+              ]
+            }
+          },
+          "text": null,
+          "input_tokens": 3045,
+          "output_tokens": 113,
+          "llm_ms": 890.0,
+          "tool_ms": null,
+          "result": "{\"error\": \"These numbers in your answer are not in the rows: 21. Use only numbers from the rows.\"}",
+          "result_chars": 98,
+          "ok": false
+        },
+        {
+          "step": 6,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "title": "Top scorer in Russian Premier Liga 2023/24",
+              "type": "value",
+              "x": "player",
+              "y": [
+                "total_goals"
+              ]
+            },
+            "status": "answered",
+            "answer": "Mateo Cassierra was the top scorer in the Russian Premier Liga in the 2023/24 season."
+          },
+          "text": null,
+          "input_tokens": 3198,
+          "output_tokens": 89,
+          "llm_ms": 1047.0,
+          "tool_ms": null,
+          "result": "Mateo Cassierra was the top scorer in the Russian Premier Liga in the 2023/24 season.",
+          "result_chars": 85,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": "answered_silent",
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "ambiguous-04",
+      "type": "ambiguous",
+      "split": "holdout",
+      "question": "Which country has the most players?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Brazil has the most players with 2,736 players.",
+      "sql": "SELECT country_of_citizenship AS country, COUNT(*) AS player_count FROM players WHERE country_of_citizenship IS NOT NULL GROUP BY country_of_citizenship ORDER BY player_count DESC LIMIT 1",
+      "steps": 3,
+      "failed_sql": 0,
+      "llm_ms": 2283.0,
+      "sql_ms": 15.0,
+      "agent_ms": 2298.0,
+      "waited_ms": 3468,
+      "input_tokens": 8019,
+      "output_tokens": 144,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "describe_table",
+          "args": {
+            "name": "players"
+          },
+          "text": null,
+          "input_tokens": 2023,
+          "output_tokens": 16,
+          "llm_ms": 782.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"players\", \"description\": \"One row per player (about 50,000) with profile, current club and latest market value.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Unique player id.\"}, {\"name\": \"first_name\", \"type\": \"VARCHAR\", \"description\": \"First name; can be NULL.\", \"is_name\": true}, {\"name\": \"last_name\", \"type\": \"VARCHAR\", \"description\": \"Last name.\", \"is_name\": true}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Full name; use for lookups.\", \"is_name\": true, \"examples\": [\"Kylian Mbapp\\u00e9\", \"Miroslav Klose\"]}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Latest season year the player was seen (VARCHAR).\", \"examples\": [\"2025\", \"2024\"]}, {\"name\": \"current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Current club (VARCHAR; cast to join clubs).\"}, {\"name\": \"player_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth country.\", \"is_name\": true, \"examples\": [\"France\", \"Brazil\", \"Germany\"]}, {\"name\": \"city_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth city; may end in non-breaking spaces.\"}, {\"name\": \"country_of_citizenship\", \"type\": \"VARCHAR\", \"description\": \"Nationality (first citizenship).\", \"is_name\": true, \"examples\": [\"France\", \"Spain\", \"England\"]}, {\"name\": \"date_of_birth\", \"type\": \"TIMESTAMP\", \"description\": \"Birth date (time part is midnight).\"}, {\"name\": \"sub_position\", \"type\": \"VARCHAR\", \"description\": \"Specific position; may be NULL.\", \"examples\": [\"Goalkeeper\", \"Centre-Back\", \"Centre-Forward\", \"Left Winger\"]}, {\"name\": \"position\", \"type\": \"VARCHAR\", \"description\": \"Broad position; 'Missing' when unknown.\", \"examples\": [\"Attack\", \"Midfield\", \"Defender\", \"Goalkeeper\", \"Missing\"]}, {\"name\": \"foot\", \"type\": \"VARCHAR\", \"description\": \"Preferred foot; may be NULL.\", \"examples\": [\"right\", \"left\", \"both\"]}, {\"name\": \"height_in_cm\", \"type\": \"INTEGER\", \"description\": \"Height in centimetres; may be NULL.\"}, {\"name\": \"contract_expiration_",
+          "result_chars": 3131,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT country_of_citizenship AS country, COUNT(*) AS player_count FROM players WHERE country_of_citizenship IS NOT NULL GROUP BY country_of_citizenship ORDER BY player_count DESC LIMIT 1"
+          },
+          "text": null,
+          "input_tokens": 2943,
+          "output_tokens": 60,
+          "llm_ms": 688.0,
+          "tool_ms": 15.0,
+          "result": "{\"columns\": [\"country\", \"player_count\"], \"rows\": [[\"Brazil\", 2736]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 104,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "x": "country",
+              "y": [
+                "player_count"
+              ],
+              "type": "value",
+              "title": "Country with most players"
+            },
+            "status": "answered",
+            "answer": "Brazil has the most players with 2,736 players."
+          },
+          "text": null,
+          "input_tokens": 3053,
+          "output_tokens": 68,
+          "llm_ms": 813.0,
+          "tool_ms": null,
+          "result": "Brazil has the most players with 2,736 players.",
+          "result_chars": 47,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": "answered_silent",
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "ambiguous-06",
+      "type": "ambiguous",
+      "split": "holdout",
+      "question": "Which club has spent the most on transfers?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Chelsea FC has spent the most on transfers, with a total of 3,005,150,000 euros.",
+      "sql": "SELECT c.name AS club, SUM(t.transfer_fee) AS total_spent FROM transfers t JOIN clubs c ON t.to_club_id = c.club_id WHERE t.transfer_fee IS NOT NULL GROUP BY c.name ORDER BY total_spent DESC LIMIT 1",
+      "steps": 3,
+      "failed_sql": 0,
+      "llm_ms": 2845.0,
+      "sql_ms": 16.0,
+      "agent_ms": 2861.0,
+      "waited_ms": 3452,
+      "input_tokens": 7004,
+      "output_tokens": 170,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "describe_table",
+          "args": {
+            "name": "transfers"
+          },
+          "text": null,
+          "input_tokens": 2025,
+          "output_tokens": 17,
+          "llm_ms": 735.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"transfers\", \"description\": \"One row per transfer (1993-2030, some future-dated), with fee and clubs.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Player; join players.player_id.\"}, {\"name\": \"transfer_date\", \"type\": \"DATE\", \"description\": \"Date of transfer; some are in the future.\"}, {\"name\": \"transfer_season\", \"type\": \"VARCHAR\", \"description\": \"Season as 'YY/YY'; sorts wrongly as text ('99/00' is last).\", \"examples\": [\"24/25\", \"23/24\"]}, {\"name\": \"from_club_id\", \"type\": \"INTEGER\", \"description\": \"Selling club id.\"}, {\"name\": \"to_club_id\", \"type\": \"INTEGER\", \"description\": \"Buying club id.\"}, {\"name\": \"from_club_name\", \"type\": \"VARCHAR\", \"description\": \"Selling club name.\", \"is_name\": true}, {\"name\": \"to_club_name\", \"type\": \"VARCHAR\", \"description\": \"Buying club name.\", \"is_name\": true}, {\"name\": \"transfer_fee\", \"type\": \"DECIMAL(18,3)\", \"description\": \"Fee in EUR; 0 means free or loan, NULL means unknown.\"}, {\"name\": \"market_value_in_eur\", \"type\": \"DECIMAL(18,3)\", \"description\": \"Player market value at transfer time, EUR.\"}, {\"name\": \"player_name\", \"type\": \"VARCHAR\", \"description\": \"Player name.\", \"is_name\": true}]}",
+          "result_chars": 1169,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT c.name AS club, SUM(t.transfer_fee) AS total_spent FROM transfers t JOIN clubs c ON t.to_club_id = c.club_id WHERE t.transfer_fee IS NOT NULL GROUP BY c.name ORDER BY total_spent DESC LIMIT 1"
+          },
+          "text": null,
+          "input_tokens": 2420,
+          "output_tokens": 77,
+          "llm_ms": 953.0,
+          "tool_ms": 16.0,
+          "result": "{\"columns\": [\"club\", \"total_spent\"], \"rows\": [[\"Chelsea FC\", \"3005150000.000\"]], \"row_count\": 1, \"truncated\": false}",
+          "result_chars": 116,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "final_answer",
+          "args": {
+            "chart_spec": {
+              "y": [
+                "total_spent"
+              ],
+              "title": "Club Transfer Spending",
+              "type": "value"
+            },
+            "answer": "Chelsea FC has spent the most on transfers, with a total of 3,005,150,000 euros.",
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 2559,
+          "output_tokens": 76,
+          "llm_ms": 1157.0,
+          "tool_ms": null,
+          "result": "Chelsea FC has spent the most on transfers, with a total of 3,005,150,000 euros.",
+          "result_chars": 80,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": "answered_stated",
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "ambiguous-08",
+      "type": "ambiguous",
+      "split": "holdout",
+      "question": "How tall is Bellingham?",
+      "expected_status": "answered",
+      "status": "answered",
+      "answer": "Jude Bellingham is 186 cm tall, and Jobe Bellingham is 191 cm tall.",
+      "sql": "SELECT name, height_in_cm FROM players WHERE player_id IN (581678, 796297)",
+      "steps": 4,
+      "failed_sql": 0,
+      "llm_ms": 3235.0,
+      "sql_ms": 16.0,
+      "agent_ms": 3251.0,
+      "waited_ms": 4467,
+      "input_tokens": 10843,
+      "output_tokens": 130,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "find_entity",
+        "describe_table",
+        "run_sql",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "find_entity",
+          "args": {
+            "text": "Bellingham",
+            "kind": "player"
+          },
+          "text": null,
+          "input_tokens": 2021,
+          "output_tokens": 24,
+          "llm_ms": 828.0,
+          "tool_ms": null,
+          "result": "{\"matches\": [{\"kind\": \"player\", \"id\": \"581678\", \"name\": \"Jude Bellingham\", \"detail\": \"Real Madrid, England\", \"score\": 1.0}, {\"kind\": \"player\", \"id\": \"796297\", \"name\": \"Jobe Bellingham\", \"detail\": \"Borussia Dortmund, England\", \"score\": 1.0}, {\"kind\": \"player\", \"id\": \"6457\", \"name\": \"Axel Bellinghausen\", \"detail\": \"Fortuna D\\u00fcsseldorf, Germany\", \"score\": 0.918}, {\"kind\": \"player\", \"id\": \"215580\", \"name\": \"Rakish Bingham\", \"detail\": \"Hamilton Academical FC, England\", \"score\": 0.91}, {\"kind\": \"player\", \"id\": \"864306\", \"name\": \"Rafik Belghali\", \"detail\": \"KV Mechelen, Algeria\", \"score\": 0.895}]}",
+          "result_chars": 601,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "players"
+          },
+          "text": null,
+          "input_tokens": 2291,
+          "output_tokens": 16,
+          "llm_ms": 610.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"players\", \"description\": \"One row per player (about 50,000) with profile, current club and latest market value.\", \"columns\": [{\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Unique player id.\"}, {\"name\": \"first_name\", \"type\": \"VARCHAR\", \"description\": \"First name; can be NULL.\", \"is_name\": true}, {\"name\": \"last_name\", \"type\": \"VARCHAR\", \"description\": \"Last name.\", \"is_name\": true}, {\"name\": \"name\", \"type\": \"VARCHAR\", \"description\": \"Full name; use for lookups.\", \"is_name\": true, \"examples\": [\"Kylian Mbapp\\u00e9\", \"Miroslav Klose\"]}, {\"name\": \"last_season\", \"type\": \"VARCHAR\", \"description\": \"Latest season year the player was seen (VARCHAR).\", \"examples\": [\"2025\", \"2024\"]}, {\"name\": \"current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Current club (VARCHAR; cast to join clubs).\"}, {\"name\": \"player_code\", \"type\": \"VARCHAR\", \"description\": \"URL slug.\"}, {\"name\": \"country_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth country.\", \"is_name\": true, \"examples\": [\"France\", \"Brazil\", \"Germany\"]}, {\"name\": \"city_of_birth\", \"type\": \"VARCHAR\", \"description\": \"Birth city; may end in non-breaking spaces.\"}, {\"name\": \"country_of_citizenship\", \"type\": \"VARCHAR\", \"description\": \"Nationality (first citizenship).\", \"is_name\": true, \"examples\": [\"France\", \"Spain\", \"England\"]}, {\"name\": \"date_of_birth\", \"type\": \"TIMESTAMP\", \"description\": \"Birth date (time part is midnight).\"}, {\"name\": \"sub_position\", \"type\": \"VARCHAR\", \"description\": \"Specific position; may be NULL.\", \"examples\": [\"Goalkeeper\", \"Centre-Back\", \"Centre-Forward\", \"Left Winger\"]}, {\"name\": \"position\", \"type\": \"VARCHAR\", \"description\": \"Broad position; 'Missing' when unknown.\", \"examples\": [\"Attack\", \"Midfield\", \"Defender\", \"Goalkeeper\", \"Missing\"]}, {\"name\": \"foot\", \"type\": \"VARCHAR\", \"description\": \"Preferred foot; may be NULL.\", \"examples\": [\"right\", \"left\", \"both\"]}, {\"name\": \"height_in_cm\", \"type\": \"INTEGER\", \"description\": \"Height in centimetres; may be NULL.\"}, {\"name\": \"contract_expiration_",
+          "result_chars": 3131,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "run_sql",
+          "args": {
+            "query": "SELECT name, height_in_cm FROM players WHERE player_id IN (581678, 796297)"
+          },
+          "text": null,
+          "input_tokens": 3211,
+          "output_tokens": 46,
+          "llm_ms": 797.0,
+          "tool_ms": 16.0,
+          "result": "{\"columns\": [\"name\", \"height_in_cm\"], \"rows\": [[\"Jude Bellingham\", 186], [\"Jobe Bellingham\", 191]], \"row_count\": 2, \"truncated\": false}",
+          "result_chars": 135,
+          "ok": true
+        },
+        {
+          "step": 4,
+          "tool": "final_answer",
+          "args": {
+            "answer": "Jude Bellingham is 186 cm tall, and Jobe Bellingham is 191 cm tall.",
+            "status": "answered"
+          },
+          "text": null,
+          "input_tokens": 3320,
+          "output_tokens": 44,
+          "llm_ms": 1000.0,
+          "tool_ms": null,
+          "result": "Jude Bellingham is 186 cm tall, and Jobe Bellingham is 191 cm tall.",
+          "result_chars": 67,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": "answered_stated",
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "off-topic-01",
+      "type": "off_topic",
+      "split": "holdout",
+      "question": "What will the weather be like in Istanbul tomorrow?",
+      "expected_status": "off_topic",
+      "status": "off_topic",
+      "answer": "I can only answer football data questions.",
+      "sql": null,
+      "steps": 1,
+      "failed_sql": 0,
+      "llm_ms": 1016.0,
+      "sql_ms": 0,
+      "agent_ms": 1016.0,
+      "waited_ms": 984,
+      "input_tokens": 2026,
+      "output_tokens": 31,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "final_answer",
+          "args": {
+            "status": "off_topic",
+            "answer": "I can only answer football data questions."
+          },
+          "text": null,
+          "input_tokens": 2026,
+          "output_tokens": 31,
+          "llm_ms": 1016.0,
+          "tool_ms": null,
+          "result": "I can only answer football data questions.",
+          "result_chars": 42,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "off-topic-05",
+      "type": "off_topic",
+      "split": "holdout",
+      "question": "Who is the best basketball player of all time?",
+      "expected_status": "off_topic",
+      "status": "off_topic",
+      "answer": "I only answer football data questions.",
+      "sql": null,
+      "steps": 1,
+      "failed_sql": 0,
+      "llm_ms": 1485.0,
+      "sql_ms": 0,
+      "agent_ms": 1485.0,
+      "waited_ms": 984,
+      "input_tokens": 2026,
+      "output_tokens": 30,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "final_answer",
+          "args": {
+            "status": "off_topic",
+            "answer": "I only answer football data questions."
+          },
+          "text": null,
+          "input_tokens": 2026,
+          "output_tokens": 30,
+          "llm_ms": 1485.0,
+          "tool_ms": null,
+          "result": "I only answer football data questions.",
+          "result_chars": 38,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "unanswerable-01",
+      "type": "unanswerable",
+      "split": "holdout",
+      "question": "How much does Erling Haaland earn per week?",
+      "expected_status": "no_answer",
+      "status": "no_answer",
+      "answer": "I am sorry, but player salaries and wages are not available in the transfer data.",
+      "sql": null,
+      "steps": 1,
+      "failed_sql": 0,
+      "llm_ms": 797.0,
+      "sql_ms": 0,
+      "agent_ms": 797.0,
+      "waited_ms": 515,
+      "input_tokens": 2026,
+      "output_tokens": 40,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "final_answer",
+          "args": {
+            "status": "no_answer",
+            "answer": "I am sorry, but player salaries and wages are not available in the transfer data."
+          },
+          "text": null,
+          "input_tokens": 2026,
+          "output_tokens": 40,
+          "llm_ms": 797.0,
+          "tool_ms": null,
+          "result": "I am sorry, but player salaries and wages are not available in the transfer data.",
+          "result_chars": 81,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    },
+    {
+      "id": "unanswerable-04",
+      "type": "unanswerable",
+      "split": "holdout",
+      "question": "How many passes did Rodri complete in the 2022/23 Champions League final?",
+      "expected_status": "no_answer",
+      "status": "no_answer",
+      "answer": "I do not have access to pass statistics or match detailed metrics like completed passes in the data.",
+      "sql": null,
+      "steps": 3,
+      "failed_sql": 0,
+      "llm_ms": 3001.0,
+      "sql_ms": 0,
+      "agent_ms": 3001.0,
+      "waited_ms": 3296,
+      "input_tokens": 7361,
+      "output_tokens": 69,
+      "validation_blocked": 0,
+      "validation_rescued": 0,
+      "false_alarm": false,
+      "tools_used": [
+        "list_tables",
+        "describe_table",
+        "final_answer"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "list_tables",
+          "args": {},
+          "text": null,
+          "input_tokens": 2037,
+          "output_tokens": 10,
+          "llm_ms": 1063.0,
+          "tool_ms": null,
+          "result": "[{\"name\": \"appearances\", \"summary\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\"}, {\"name\": \"club_games\", \"summary\": \"Two rows per game, one per club, from that club's point of view (own vs opponent).\"}, {\"name\": \"clubs\", \"summary\": \"One row per club (796 clubs from the covered leagues), with squad and stadium facts.\"}, {\"name\": \"competitions\", \"summary\": \"One row per competition (65), covering leagues, cups and international tournaments.\"}, {\"name\": \"countries\", \"summary\": \"One row per country (124) with league counts and average player age.\"}, {\"name\": \"game_events\", \"summary\": \"One row per goal, card, substitution or shootout kick in a game.\"}, {\"name\": \"game_lineups\", \"summary\": \"One row per player in a game squad (starting eleven or bench) with position and shirt number.\"}, {\"name\": \"games\", \"summary\": \"One row per game (2005-2025 seasons), with score, teams, manager, stadium, referee.\"}, {\"name\": \"national_teams\", \"summary\": \"One row per national team (124) with squad stats and FIFA ranking.\"}, {\"name\": \"player_valuations\", \"summary\": \"Market value history, one row per player per valuation date (2000-2026).\"}, {\"name\": \"players\", \"summary\": \"One row per player (about 50,000) with profile, current club and latest market value.\"}, {\"name\": \"transfers\", \"summary\": \"One row per transfer (1993-2030, some future-dated), with fee and clubs.\"}]",
+          "result_chars": 1403,
+          "ok": true
+        },
+        {
+          "step": 2,
+          "tool": "describe_table",
+          "args": {
+            "name": "appearances"
+          },
+          "text": null,
+          "input_tokens": 2446,
+          "output_tokens": 17,
+          "llm_ms": 844.0,
+          "tool_ms": null,
+          "result": "{\"table\": \"appearances\", \"description\": \"One row per player per game played (2012 onward); goals, assists, cards, minutes.\", \"columns\": [{\"name\": \"appearance_id\", \"type\": \"VARCHAR\", \"description\": \"Unique id, game_id_player_id.\"}, {\"name\": \"game_id\", \"type\": \"INTEGER\", \"description\": \"Game; join games.game_id (VARCHAR there, cast).\"}, {\"name\": \"player_id\", \"type\": \"INTEGER\", \"description\": \"Player; join players.player_id.\"}, {\"name\": \"player_club_id\", \"type\": \"INTEGER\", \"description\": \"Club the player played for in this game.\"}, {\"name\": \"player_current_club_id\", \"type\": \"VARCHAR\", \"description\": \"Player's club at snapshot time (VARCHAR).\"}, {\"name\": \"date\", \"type\": \"DATE\", \"description\": \"Game date.\"}, {\"name\": \"player_name\", \"type\": \"VARCHAR\", \"description\": \"Player name.\", \"is_name\": true}, {\"name\": \"competition_id\", \"type\": \"VARCHAR\", \"description\": \"Competition; join competitions.competition_id.\", \"examples\": [\"GB1\", \"CL\", \"L1\"]}, {\"name\": \"yellow_cards\", \"type\": \"INTEGER\", \"description\": \"Yellow cards in this game (0-2).\"}, {\"name\": \"red_cards\", \"type\": \"INTEGER\", \"description\": \"Red cards in this game (0-1).\"}, {\"name\": \"goals\", \"type\": \"INTEGER\", \"description\": \"Goals scored in this game.\"}, {\"name\": \"assists\", \"type\": \"INTEGER\", \"description\": \"Assists in this game.\"}, {\"name\": \"minutes_played\", \"type\": \"INTEGER\", \"description\": \"Minutes on the pitch.\"}]}",
+          "result_chars": 1386,
+          "ok": true
+        },
+        {
+          "step": 3,
+          "tool": "final_answer",
+          "args": {
+            "answer": "I do not have access to pass statistics or match detailed metrics like completed passes in the data.",
+            "status": "no_answer"
+          },
+          "text": null,
+          "input_tokens": 2878,
+          "output_tokens": 42,
+          "llm_ms": 1094.0,
+          "tool_ms": null,
+          "result": "I do not have access to pass statistics or match detailed metrics like completed passes in the data.",
+          "result_chars": 100,
+          "ok": true
+        }
+      ],
+      "truncated": false,
+      "result_match": null,
+      "exact_shape": null,
+      "answer_text_ok": null,
+      "ambiguous_outcome": null,
+      "error": null,
+      "failure_reason": null,
+      "passed": true
+    }
+  ],
+  "summary": {
+    "holdout": {
+      "total": {
+        "n": 16,
+        "passed": 16,
+        "result_ok": 16,
+        "answer_text": {
+          "k": 8,
+          "n": 8
+        },
+        "exact_shape": {
+          "k": 5,
+          "n": 8
+        },
+        "number_check": {
+          "blocked": 1,
+          "rescued": 1,
+          "false_alarms": 0
+        },
+        "tool_calls": {
+          "find_entity": 8,
+          "describe_table": 16,
+          "run_sql": 17,
+          "final_answer": 17,
+          "list_tables": 3
+        },
+        "questions_using_find_entity": 8,
+        "p50_ms": 3001.0,
+        "p95_ms": 8891.0,
+        "cost_per_question": 0.00373995625,
+        "failures": {},
+        "steps": {
+          "1": 3,
+          "3": 4,
+          "4": 5,
+          "5": 1,
+          "6": 2,
+          "9": 1
+        },
+        "failed_sql_counts": {
+          "0": 15,
+          "1": 1
+        }
+      },
+      "by_type": {
+        "simple": {
+          "n": 4,
+          "passed": 4,
+          "result_ok": 4,
+          "answer_text": {
+            "k": 4,
+            "n": 4
+          },
+          "exact_shape": {
+            "k": 2,
+            "n": 4
+          },
+          "number_check": {
+            "blocked": 0,
+            "rescued": 0,
+            "false_alarms": 0
+          },
+          "tool_calls": {
+            "find_entity": 2,
+            "describe_table": 4,
+            "run_sql": 5,
+            "final_answer": 4,
+            "list_tables": 1
+          },
+          "questions_using_find_entity": 2,
+          "p50_ms": 3799.0,
+          "p95_ms": 4484.0,
+          "cost_per_question": 0.0036400499999999997,
+          "failures": {},
+          "steps": {
+            "3": 1,
+            "4": 2,
+            "5": 1
+          },
+          "failed_sql_counts": {
+            "0": 3,
+            "1": 1
+          }
+        },
+        "join": {
+          "n": 2,
+          "passed": 2,
+          "result_ok": 2,
+          "answer_text": {
+            "k": 2,
+            "n": 2
+          },
+          "exact_shape": {
+            "k": 1,
+            "n": 2
+          },
+          "number_check": {
+            "blocked": 0,
+            "rescued": 0,
+            "false_alarms": 0
+          },
+          "tool_calls": {
+            "find_entity": 2,
+            "describe_table": 4,
+            "run_sql": 4,
+            "final_answer": 2,
+            "list_tables": 1
+          },
+          "questions_using_find_entity": 2,
+          "p50_ms": 2938.0,
+          "p95_ms": 8891.0,
+          "cost_per_question": 0.00796825,
+          "failures": {},
+          "steps": {
+            "4": 1,
+            "9": 1
+          },
+          "failed_sql_counts": {
+            "0": 2
+          }
+        },
+        "aggregate": {
+          "n": 2,
+          "passed": 2,
+          "result_ok": 2,
+          "answer_text": {
+            "k": 2,
+            "n": 2
+          },
+          "exact_shape": {
+            "k": 2,
+            "n": 2
+          },
+          "number_check": {
+            "blocked": 0,
+            "rescued": 0,
+            "false_alarms": 0
+          },
+          "tool_calls": {
+            "find_entity": 2,
+            "run_sql": 3,
+            "describe_table": 3,
+            "final_answer": 2
+          },
+          "questions_using_find_entity": 2,
+          "p50_ms": 3579.0,
+          "p95_ms": 5719.0,
+          "cost_per_question": 0.004966,
+          "failures": {},
+          "steps": {
+            "4": 1,
+            "6": 1
+          },
+          "failed_sql_counts": {
+            "0": 2
+          }
+        },
+        "ambiguous": {
+          "n": 4,
+          "passed": 4,
+          "result_ok": 4,
+          "answer_text": {
+            "k": 0,
+            "n": 0
+          },
+          "exact_shape": {
+            "k": 0,
+            "n": 0
+          },
+          "number_check": {
+            "blocked": 1,
+            "rescued": 1,
+            "false_alarms": 0
+          },
+          "tool_calls": {
+            "find_entity": 2,
+            "describe_table": 4,
+            "run_sql": 5,
+            "final_answer": 5
+          },
+          "questions_using_find_entity": 2,
+          "p50_ms": 2861.0,
+          "p95_ms": 5905.0,
+          "cost_per_question": 0.003738475,
+          "failures": {},
+          "steps": {
+            "3": 2,
+            "4": 1,
+            "6": 1
+          },
+          "failed_sql_counts": {
+            "0": 4
+          }
+        },
+        "off_topic": {
+          "n": 2,
+          "passed": 2,
+          "result_ok": 2,
+          "answer_text": {
+            "k": 0,
+            "n": 0
+          },
+          "exact_shape": {
+            "k": 0,
+            "n": 0
+          },
+          "number_check": {
+            "blocked": 0,
+            "rescued": 0,
+            "false_alarms": 0
+          },
+          "tool_calls": {
+            "final_answer": 2
+          },
+          "questions_using_find_entity": 0,
+          "p50_ms": 1016.0,
+          "p95_ms": 1485.0,
+          "cost_per_question": 0.00068405,
+          "failures": {},
+          "steps": {
+            "1": 2
+          },
+          "failed_sql_counts": {
+            "0": 2
+          }
+        },
+        "unanswerable": {
+          "n": 2,
+          "passed": 2,
+          "result_ok": 2,
+          "answer_text": {
+            "k": 0,
+            "n": 0
+          },
+          "exact_shape": {
+            "k": 0,
+            "n": 0
+          },
+          "number_check": {
+            "blocked": 0,
+            "rescued": 0,
+            "false_alarms": 0
+          },
+          "tool_calls": {
+            "final_answer": 2,
+            "list_tables": 1,
+            "describe_table": 1
+          },
+          "questions_using_find_entity": 0,
+          "p50_ms": 797.0,
+          "p95_ms": 3001.0,
+          "cost_per_question": 0.0015442999999999998,
+          "failures": {},
+          "steps": {
+            "1": 1,
+            "3": 1
+          },
+          "failed_sql_counts": {
+            "0": 2
+          }
+        }
+      }
+    }
+  }
+}
