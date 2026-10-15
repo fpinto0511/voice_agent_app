@@ -50,8 +50,10 @@ beforeEach(() => {
 describe('empty screen', () => {
   it('shows the title, one line, the text box and 4 to 6 chips', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Talk to your data' })).toBeInTheDocument()
-    expect(screen.getByTestId('tagline')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: "Let's talk football" })).toBeInTheDocument()
+    expect(screen.getByTestId('tagline')).toHaveTextContent(
+      'Ask any question about football and get an answer back from our wizard',
+    )
     expect(textBox()).toBeInTheDocument()
     expect(EXAMPLE_QUESTIONS.length).toBeGreaterThanOrEqual(4)
     expect(EXAMPLE_QUESTIONS.length).toBeLessThanOrEqual(6)

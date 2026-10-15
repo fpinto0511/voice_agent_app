@@ -64,9 +64,9 @@ export default function App() {
       <main className={styles.column}>
         {entries.length === 0 ? (
           <section className={styles.empty}>
-            <h1 className={`serif ${styles.title}`}>Talk to your data</h1>
+            <h1 className={`serif ${styles.title}`}>Let's talk football</h1>
             <p className="muted" data-testid="tagline">
-              Ask a question about football data and get a spoken answer with a chart.
+              Ask any question about football and get an answer back from our wizard
             </p>
             <ExampleChips
               questions={EXAMPLE_QUESTIONS}
