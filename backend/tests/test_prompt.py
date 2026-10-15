@@ -160,3 +160,12 @@ def test_prompt_points_national_team_figures_to_the_players_table():
     prompt = build_system_prompt(SMALL)
     assert "international_goals" in prompt and "players" in prompt
 
+
+def test_prompt_says_missing_data_is_no_answer_not_answered():
+    prompt = build_system_prompt(SMALL).lower()
+    assert "no such column or data" in prompt
+    assert "status no_answer" in prompt  # not "answered" with a text saying it cannot be answered
+
+
+def test_prompt_forbids_rerunning_a_top_one_query_as_a_top_list():
+    assert "do not rerun it" in build_system_prompt(SMALL).lower()
