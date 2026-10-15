@@ -54,6 +54,24 @@ def test_row_order_matters_when_asked():
     assert compare_results(REF, REF, order_matters=True)[0]
 
 
+def test_a_one_row_reference_is_met_by_the_first_row_of_a_longer_list():
+    # "Who is the top scorer": the agent drew a top-5 chart, its first row is the answer.
+    top_five = [("Denkey", 23), ("Amoura", 17), ("Thiago", 16)]
+    assert compare_results(top_five, [("Denkey", 23)]) == (True, False)
+
+
+def test_a_one_row_reference_is_not_met_when_the_first_row_differs():
+    assert compare_results([("Amoura", 17), ("Denkey", 23)], [("Denkey", 23)])[0] is False
+
+
+def test_a_truncated_list_never_meets_a_one_row_reference():
+    assert compare_results([("Denkey", 23), ("Amoura", 17)], [("Denkey", 23)], truncated=True)[0] is False
+
+
+def test_a_longer_reference_still_needs_the_same_number_of_rows():
+    assert compare_results(REF + [("Kane", 30)], REF)[0] is False
+
+
 def test_duplicate_rows_count():
     assert compare_results([("a", 1)], [("a", 1), ("a", 1)])[0] is False
     assert compare_results([("a", 1), ("a", 1)], [("a", 1), ("a", 1)])[0]
