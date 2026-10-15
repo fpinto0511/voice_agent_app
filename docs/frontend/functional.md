@@ -24,7 +24,7 @@ Terms: **entry** = one question and its answer, shown as one item in the accordi
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-FE-1 | M | The empty screen shows the app title and one line of what it does, the mic button, the text box, and 4-6 example question chips. | Render test. |
+| FR-FE-1 | M | The empty screen (the landing page) shows the app title and one line of what it does, the mic button, the text box, 4-6 example question chips, and a line of dataset stats that counts up on load (players, games, goals, transfers, from `datasetStats.json`, checked against the data file by a backend test). | Render test; data test for the stats. |
 | FR-FE-2 | M | Clicking an example chip asks that question on the text path. The chips come from one config file and are copied from the eval set, so each is known to work. | Test: click calls `/ask` with the chip text and never `/transcribe`. |
 | FR-FE-3 | M | The mic button is a toggle: click to start recording, click to stop. States: idle, asking for permission, recording (with the 15 s countdown, FR-ST-1), transcribing. | Test per state. |
 | FR-FE-4 | M | The text box submits on Enter or the Ask button, accepts at most 300 characters (a counter appears near the limit), and cannot submit empty text. | Test. |
@@ -60,7 +60,7 @@ Terms: **entry** = one question and its answer, shown as one item in the accordi
 | FR-FE-30 | M | Each question creates an entry. When a new entry starts, it opens and the others collapse. Any entry can be reopened or collapsed by clicking it, independently of the others. | Test. |
 | FR-FE-31 | M | A collapsed entry shows the question, a one-line preview of the answer, and its status (answered, failed). | Test. |
 | FR-FE-32 | M | History lives in the page's memory only and is gone after a reload. At most 20 entries are kept; the oldest is dropped (results can hold 1,000 rows each). | Test: the 21st entry drops the first. |
-| FR-FE-33 | M | The text box placeholder says each question stands alone ("Ask a new question about football data"). No wording suggests follow-ups. | Review. |
+| FR-FE-33 | M | The text box placeholder says each question stands alone ("Ask a new question about football data"). No wording suggests follow-ups. On the landing page the example questions are also typed out over the empty box, one after another, as a decorative overlay (`aria-hidden`); the real placeholder stays in the DOM and the accessible name is "Your question". The typing stops under reduced motion, while the box has focus, once something is typed and while a question runs. | Review; hook and component tests. |
 
 ## Audio
 
@@ -86,8 +86,8 @@ A failure of a question that exists becomes an entry in the failed state: the qu
 
 | ID | Pri | Requirement | Test |
 |---|---|---|---|
-| FR-FE-70 | M | Chat-style page: one centred column, 720 px wide at most. Entries run oldest at the top, newest at the bottom. The input bar (mic, text box, Ask button) is pinned to the bottom of the screen. | Render test; manual at 360 px and 1280 px. |
-| FR-FE-71 | M | The empty state (title, one line, example chips) is centred in the space above the input bar. Once the first question is asked, the chips are hidden. | Test. |
+| FR-FE-70 | M | Chat-style page: one centred column, 720 px wide at most. Entries run oldest at the top, newest at the bottom. Once there is an entry, the input bar (mic, text box, Ask button) is pinned to the bottom of the screen. | Render test; manual at 360 px and 1280 px. |
+| FR-FE-71 | M | On the landing page the title, one line, input bar, example chips and stats are one group, centred a little above the middle of the screen, with the input bar directly under the title. Once the first question is asked, the chips and stats are hidden and the bar moves to the bottom (it is the same element, so focus is kept). | Test. |
 | FR-FE-72 | M | When a new entry starts, the page scrolls so it is in view (instant under reduced motion, otherwise smooth). The page does not scroll again while the entry fills in. | Test: scroll function called once per entry. |
 | FR-FE-73 | M | The pinned bar stays visible above the on-screen keyboard and the iPhone home indicator: heights use `dvh` units and the bottom padding uses `env(safe-area-inset-bottom)`. | Manual on iPhone and Android (NFR-ST-8). |
 | FR-FE-74 | M | The status line (FR-FE-10) sits inside the entry in progress. "Listening..." and "Transcribing..." sit just above the input bar, because no entry exists yet. The recording countdown is on the mic button. | Test. |

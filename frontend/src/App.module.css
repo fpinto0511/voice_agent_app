@@ -23,14 +23,38 @@
   margin: 0 auto;
 }
 
-/* Centred in the space above the bar (FR-FE-71). */
-.empty {
-  flex: 1;
+/* Landing page: title, input bar, chips and stats are one group, centred a little above the middle. */
+.landing {
+  justify-content: center;
+  padding-bottom: var(--space-8);
+}
+
+.landing .column {
+  flex: none;
+}
+
+.landing .pinned {
+  position: static;
+  --bar-lift: var(--space-4);
+}
+
+.intro {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--space-4);
+  text-align: center;
+}
+
+.extras {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
   text-align: center;
 }
 

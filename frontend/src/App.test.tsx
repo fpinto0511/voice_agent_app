@@ -68,6 +68,27 @@ describe('empty screen', () => {
     expect(screen.getByText('Hello')).toBeInTheDocument()
   })
 
+  it('shows the dataset stats on the empty screen and not once an entry exists', async () => {
+    render(<App />)
+    expect(screen.getByTestId('stats-text')).toHaveTextContent('Built on')
+    await userEvent.type(textBox(), 'Hello{Enter}')
+    expect(screen.queryByTestId('stats-text')).not.toBeInTheDocument()
+  })
+
+  it('puts the text box right under the title, before the example chips', () => {
+    render(<App />)
+    const before = (a: Node, b: Node) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(before(screen.getByRole('heading', { level: 1 }), textBox())).toBeTruthy()
+    expect(before(textBox(), chips()[0])).toBeTruthy()
+  })
+
+  it('keeps the same text box when the first question is asked, so focus is not lost', async () => {
+    render(<App />)
+    const box = textBox()
+    await userEvent.type(box, 'Hello{Enter}')
+    expect(textBox()).toBe(box)
+  })
+
   it('has no accessibility violations', async () => {
     const { container } = render(<App />)
     expect(await axe(container)).toHaveNoViolations()

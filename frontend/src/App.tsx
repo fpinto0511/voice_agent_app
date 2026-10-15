@@ -4,6 +4,7 @@ import { getHealth } from './api/client'
 import { EntryCard } from './components/EntryCard'
 import { ExampleChips } from './components/ExampleChips'
 import { InputBar } from './components/InputBar'
+import { StatStrip } from './components/StatStrip'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { useAsk } from './hooks/useAsk'
 import { useSpeak } from './hooks/useSpeak'
@@ -59,20 +60,19 @@ export default function App() {
     retry(id)
   }
 
+  const landing = entries.length === 0
+
+  // On the landing page the input bar sits under the title with the chips and stats below it; once there
+  // are entries it is pinned to the bottom. It stays in the same place in the tree, so it is not remounted.
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${landing ? styles.landing : ''}`}>
       <main className={styles.column}>
-        {entries.length === 0 ? (
-          <section className={styles.empty}>
+        {landing ? (
+          <section className={styles.intro}>
             <h1 className={`serif ${styles.title}`}>Let's talk football</h1>
             <p className="muted" data-testid="tagline">
               Ask any question about football and get an answer back from our wizard
             </p>
-            <ExampleChips
-              questions={EXAMPLE_QUESTIONS}
-              disabled={busy || voice.state !== 'idle'}
-              onPick={ask}
-            />
           </section>
         ) : (
           <ol className={styles.entries}>
@@ -92,8 +92,23 @@ export default function App() {
         )}
       </main>
       <div className={styles.pinned}>
-        <InputBar busy={busy} voice={voice} onSubmit={ask} />
+        <InputBar
+          busy={busy}
+          voice={voice}
+          onSubmit={ask}
+          suggestions={landing ? EXAMPLE_QUESTIONS : undefined}
+        />
       </div>
+      {landing && (
+        <section className={styles.extras}>
+          <ExampleChips
+            questions={EXAMPLE_QUESTIONS}
+            disabled={busy || voice.state !== 'idle'}
+            onPick={ask}
+          />
+          <StatStrip />
+        </section>
+      )}
     </div>
   )
 }
