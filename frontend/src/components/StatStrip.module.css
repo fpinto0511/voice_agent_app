@@ -1,0 +1,19 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The invisible ::after is as wide as the final number. */
+.number {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.number::after {
+  content: attr(data-final);
+  visibility: hidden;
+  height: 0;
+}
