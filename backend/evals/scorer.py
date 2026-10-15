@@ -92,12 +92,16 @@ def compare_results(
     """(match, exact_shape): every reference column must be found among the agent's columns.
 
     Column names and order are ignored; extra agent columns are allowed but make exact_shape false.
+    A one-row reference is met by the first row of a longer agent result (also exact_shape false).
     """
     if truncated:
         return False, False
     if not ref_rows:  # nothing to line columns up with; an empty reference is only valid if expected
         passed = expected_empty and not agent_rows
         return passed, passed
+    extra_rows = len(ref_rows) == 1 and len(agent_rows) > 1
+    if extra_rows:  # a "top one" question answered with a top list for the chart: its first row is the answer
+        agent_rows = agent_rows[:1]
     agent_width, ref_width = len(agent_rows[0]) if agent_rows else 0, len(ref_rows[0])
     if agent_width < ref_width:
         return False, False
@@ -120,7 +124,7 @@ def compare_results(
             continue
         projected = [tuple(row[col] for col in choice) for row in agent_rows]
         if _same_rows(projected, ref_rows, order_matters, rel_tol):
-            return True, agent_width == ref_width
+            return True, agent_width == ref_width and not extra_rows
     return False, False
 
 
