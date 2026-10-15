@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTypedText } from '../hooks/useTypedText'
 import type { VoiceInput } from '../hooks/useVoiceInput'
 import styles from './InputBar.module.css'
 import { MicButton } from './MicButton'
@@ -12,15 +13,20 @@ interface Props {
   busy: boolean
   voice: VoiceInput
   onSubmit: (question: string) => void
+  /** Example questions typed out over the empty box (landing page only). */
+  suggestions?: string[]
 }
 
-export function InputBar({ busy, voice, onSubmit }: Props) {
+export function InputBar({ busy, voice, onSubmit, suggestions }: Props) {
   const [text, setText] = useState('')
+  const [focused, setFocused] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   const question = text.trim()
   // Typing is off while a question runs and while the mic is in use. The box is read-only, not
   // disabled: a disabled box drops keyboard focus to <body>.
   const locked = busy || voice.state !== 'idle'
+  // Drawn over the empty box; the real placeholder stays in the DOM for assistive technology and tests.
+  const typed = useTypedText(suggestions ?? [], text === '' && !locked && !focused)
   // The mic keeps focus while it is only busy (aria-disabled); only a blocked mic is truly disabled.
   const micBusy = busy || voice.state === 'requesting' || voice.state === 'transcribing'
 
@@ -60,21 +66,31 @@ export function InputBar({ busy, voice, onSubmit }: Props) {
           describedBy={voice.blocked ? 'mic-blocked' : undefined}
           onClick={voice.toggle}
         />
-        <input
-          ref={field}
-          type="text"
-          className={`input ${styles.field}`}
-          aria-label="Your question"
-          placeholder="Ask a new question about football data"
-          maxLength={MAX_QUESTION_LENGTH}
-          value={text}
-          readOnly={locked}
-          aria-disabled={locked || undefined}
-          onChange={(event) => {
-            voice.clearError()
-            setText(event.target.value)
-          }}
-        />
+        <div className={styles.field}>
+          <input
+            ref={field}
+            type="text"
+            className="input"
+            aria-label="Your question"
+            placeholder="Ask a new question about football data"
+            data-typing={typed !== null || undefined}
+            maxLength={MAX_QUESTION_LENGTH}
+            value={text}
+            readOnly={locked}
+            aria-disabled={locked || undefined}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(event) => {
+              voice.clearError()
+              setText(event.target.value)
+            }}
+          />
+          {typed !== null && (
+            <span className={styles.typed} data-testid="typed-placeholder" aria-hidden="true">
+              {typed}
+            </span>
+          )}
+        </div>
         {/* aria-disabled, not disabled: the button keeps keyboard focus after Enter on it. handleSubmit does the guarding. */}
         <button type="submit" className="btn" aria-disabled={!question || locked || undefined}>
           Ask

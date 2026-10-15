@@ -1,6 +1,6 @@
-/* The padding keeps it clear of the iPhone home indicator (FR-FE-73). */
+/* The bottom padding lifts the bar off the screen edge and keeps it clear of the iPhone home indicator (FR-FE-73). */
 .bar {
-  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  padding: var(--space-3) var(--space-4) calc(var(--bar-lift, var(--space-6)) + env(safe-area-inset-bottom));
   background: var(--color-bg);
 }
 
@@ -19,8 +19,48 @@
 }
 
 .field {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* While the typing shows, the real placeholder is hidden but stays in the DOM. */
+.field input[data-typing]::placeholder {
+  color: transparent;
+}
+
+/* Sits exactly where the placeholder would (the input's border and padding). */
+.typed {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--space-2) + 1px) calc(var(--space-3) + 1px);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.typed::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--color-accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .counter {

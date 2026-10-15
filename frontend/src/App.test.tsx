@@ -50,8 +50,10 @@ beforeEach(() => {
 describe('empty screen', () => {
   it('shows the title, one line, the text box and 4 to 6 chips', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Talk to your data' })).toBeInTheDocument()
-    expect(screen.getByTestId('tagline')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: "Let's talk football" })).toBeInTheDocument()
+    expect(screen.getByTestId('tagline')).toHaveTextContent(
+      'Ask any question about football and get an answer back from our wizard',
+    )
     expect(textBox()).toBeInTheDocument()
     expect(EXAMPLE_QUESTIONS.length).toBeGreaterThanOrEqual(4)
     expect(EXAMPLE_QUESTIONS.length).toBeLessThanOrEqual(6)
@@ -64,6 +66,27 @@ describe('empty screen', () => {
     expect(screen.queryByTestId('tagline')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: EXAMPLE_QUESTIONS[0] })).not.toBeInTheDocument()
     expect(screen.getByText('Hello')).toBeInTheDocument()
+  })
+
+  it('shows the dataset stats on the empty screen and not once an entry exists', async () => {
+    render(<App />)
+    expect(screen.getByTestId('stats-text')).toHaveTextContent('Built on')
+    await userEvent.type(textBox(), 'Hello{Enter}')
+    expect(screen.queryByTestId('stats-text')).not.toBeInTheDocument()
+  })
+
+  it('puts the text box right under the title, before the example chips', () => {
+    render(<App />)
+    const before = (a: Node, b: Node) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(before(screen.getByRole('heading', { level: 1 }), textBox())).toBeTruthy()
+    expect(before(textBox(), chips()[0])).toBeTruthy()
+  })
+
+  it('keeps the same text box when the first question is asked, so focus is not lost', async () => {
+    render(<App />)
+    const box = textBox()
+    await userEvent.type(box, 'Hello{Enter}')
+    expect(textBox()).toBe(box)
   })
 
   it('has no accessibility violations', async () => {
