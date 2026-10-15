@@ -126,8 +126,8 @@ def test_the_prompt_asks_for_a_kind_so_the_result_is_not_mixed():
     assert "always give kind" in build_system_prompt({"tables": {}}).lower()
 
 
-def test_prompt_version_is_7():
-    assert PROMPT_VERSION == "7"
+def test_prompt_version_is_9():
+    assert PROMPT_VERSION == "9"
 
 
 def test_the_loop_passes_kind_to_the_search(cursor):

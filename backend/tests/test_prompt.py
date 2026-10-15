@@ -149,3 +149,23 @@ def test_prompt_limits_the_answer_to_numbers_from_the_last_query():
 
 def test_prompt_tells_the_model_to_pick_the_plain_meaning_instead_of_hedging():
     assert "plain meaning" in build_system_prompt(SMALL).lower()
+
+
+def test_prompt_says_a_top_one_question_gets_one_row():
+    prompt = build_system_prompt(SMALL).lower()
+    assert "limit 1" in prompt and "value" in prompt
+
+
+def test_prompt_points_national_team_figures_to_the_players_table():
+    prompt = build_system_prompt(SMALL)
+    assert "international_goals" in prompt and "players" in prompt
+
+
+def test_prompt_says_missing_data_is_no_answer_not_answered():
+    prompt = build_system_prompt(SMALL).lower()
+    assert "no such column or data" in prompt
+    assert "status no_answer" in prompt  # not "answered" with a text saying it cannot be answered
+
+
+def test_prompt_forbids_rerunning_a_top_one_query_as_a_top_list():
+    assert "do not rerun it" in build_system_prompt(SMALL).lower()

@@ -89,3 +89,13 @@ def test_every_unmatched_number_is_listed_in_order():
 
 def test_numbers_held_in_text_cells_do_not_count():
     assert unmatched("He scored 9.", [("9",)]) == ["9"]
+
+
+def test_a_season_label_in_a_text_cell_explains_its_numbers():
+    rows = [("Yaremchuk", "22/23"), ("Thiago", "2023/24")]
+    assert unmatched("In season 22/23 and 2023/24.", rows) == []
+
+
+def test_a_two_digit_season_label_explains_the_four_digit_year():
+    assert unmatched("Signed in 2022/23.", [("Yaremchuk", "22/23")]) == []
+    assert unmatched("Signed in 2021/22.", [("Yaremchuk", "22/23")]) == ["2021"]
