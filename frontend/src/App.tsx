@@ -4,6 +4,7 @@ import { getHealth } from './api/client'
 import { EntryCard } from './components/EntryCard'
 import { ExampleChips } from './components/ExampleChips'
 import { InputBar } from './components/InputBar'
+import { PitchLines } from './components/PitchLines'
 import { StatStrip } from './components/StatStrip'
 import { EXAMPLE_QUESTIONS } from './config/examples'
 import { useAsk } from './hooks/useAsk'
@@ -66,6 +67,7 @@ export default function App() {
   // are entries it is pinned to the bottom. It stays in the same place in the tree, so it is not remounted.
   return (
     <div className={`${styles.page} ${landing ? styles.landing : ''}`}>
+      <PitchLines />
       <main className={styles.column}>
         {landing ? (
           <section className={styles.intro}>

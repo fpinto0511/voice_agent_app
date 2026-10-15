@@ -82,6 +82,13 @@ describe('empty screen', () => {
     expect(before(textBox(), chips()[0])).toBeTruthy()
   })
 
+  it('draws the pitch behind the landing page and keeps it once questions are asked', async () => {
+    render(<App />)
+    expect(screen.getByTestId('pitch')).toBeInTheDocument()
+    await userEvent.type(textBox(), 'Hello{Enter}')
+    expect(screen.getByTestId('pitch')).toBeInTheDocument()
+  })
+
   it('keeps the same text box when the first question is asked, so focus is not lost', async () => {
     render(<App />)
     const box = textBox()
