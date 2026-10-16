@@ -14,6 +14,7 @@ interface Props {
   title?: string
   legend: boolean
   endLabels: boolean
+  colourPerBar?: boolean // a plain one-column bar chart: each bar takes the next colour (no legend to explain them)
 }
 
 const DIMMED = 0.25 // opacity of the lines that are not the focused one
@@ -27,7 +28,7 @@ const compact = (value: number) => new Intl.NumberFormat('en', { notation: 'comp
  * tooltip and the y range, but keeps its colour); the focused line, from the legend or the plot, is drawn
  * heavier and the others dimmed. Both pieces of state live here, per chart.
  */
-export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: Props) {
+export function MultiChart({ kind, data, x, lines, title, legend, endLabels, colourPerBar }: Props) {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   const [focus, setFocus] = useState<string>()
   const visible = lines.filter((l) => !hidden.has(l.key))
@@ -67,8 +68,7 @@ export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: P
                 isAnimationActive={false}
                 {...pointer(l.key)}
               >
-                {/* One series has no legend to tell colours apart, so each bar takes the next colour. */}
-                {lines.length === 1 &&
+                {colourPerBar &&
                   data.map((_, i) => <Cell key={i} fill={`var(--chart-${(i % CHART_COLOURS) + 1})`} />)}
               </Bar>
             ))}

@@ -77,11 +77,17 @@ describe('bar', () => {
     const twoY = fixtures['line-two-y']
     const bar: AskResponse = { ...twoY, chart_spec: { ...twoY.chart_spec, type: 'bar' } }
     const { container } = renderChart(bar)
-    const [goals, assists] = ['.recharts-bar:nth-of-type(1)', '.recharts-bar:nth-of-type(2)'].map((s) =>
-      [...container.querySelectorAll(`${s} .recharts-bar-rectangle path`)].map((p) => p.getAttribute('fill')),
-    )
-    expect(new Set(goals)).toEqual(new Set(['var(--chart-1)']))
-    expect(new Set(assists)).toEqual(new Set(['var(--chart-2)']))
+    const fills = [...container.querySelectorAll('.recharts-bar-rectangle path')].map((p) => p.getAttribute('fill'))
+    expect(fills).toHaveLength(twoY.rows.length * 2)
+    expect(new Set(fills)).toEqual(new Set(['var(--chart-1)', 'var(--chart-2)']))
+  })
+
+  it('keeps colour tied to the series value when `series` has only one value', () => {
+    const rows = fixtures['bar-series'].rows.filter((r) => r.player === 'Erling Haaland')
+    const { container } = renderChart(withRows(fixtures['bar-series'], rows))
+    const fills = [...container.querySelectorAll('.recharts-bar-rectangle path')].map((p) => p.getAttribute('fill'))
+    expect(fills).toHaveLength(rows.length)
+    expect(new Set(fills)).toEqual(new Set(['var(--chart-1)']))
   })
 
   it('writes large y values compactly, not as clipped raw digits', () => {
@@ -98,6 +104,13 @@ describe('bar', () => {
 
 describe('line', () => {
   const twoY = fixtures['line-two-y']
+
+  it('keeps its x labels flat: only bar charts are tilted', () => {
+    const { container } = renderChart(twoY)
+    const labels = container.querySelectorAll('.recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value')
+    expect(labels.length).toBeGreaterThan(0)
+    labels.forEach((label) => expect(label.getAttribute('transform')).toBeNull())
+  })
 
   it('is an image named by the chart title', () => {
     renderChart(twoY)
