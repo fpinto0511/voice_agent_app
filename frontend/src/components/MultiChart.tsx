@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, XAxis, YAxis } from 'recharts'
 import { AXIS_TICK, ChartFrame, GRID_STROKE } from './ChartFrame'
 import { chartTooltip } from './ChartTooltip'
 import { EndLabel } from './EndLabel'
@@ -17,6 +17,10 @@ interface Props {
 }
 
 const DIMMED = 0.25 // opacity of the lines that are not the focused one
+const CHART_COLOURS = 6 // --chart-1 .. --chart-6 in tokens.css
+
+/** 200000000 -> "200M", so large values fit the y axis. */
+const compact = (value: number) => new Intl.NumberFormat('en', { notation: 'compact' }).format(value)
 
 /**
  * One line or bar chart with its legend. The legend hides and shows lines (a hidden line leaves the plot, the
@@ -38,10 +42,12 @@ export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: P
   const dimmed = (key: string) => focused !== undefined && focused !== key
   const pointer = (key: string) => ({ onMouseEnter: () => setFocus(key), onMouseLeave: () => setFocus(undefined) })
 
+  // Bars show every name, tilted so they fit; lines keep Recharts' automatic thinning (dates, years).
+  const xAxisProps = kind === 'bar' ? { interval: 0, angle: -35, textAnchor: 'end' as const, height: 80 } : {}
   const axes = [
     <CartesianGrid key="grid" stroke={GRID_STROKE} vertical={false} />,
-    <XAxis key="x" dataKey={x} tick={AXIS_TICK} stroke={GRID_STROKE} />,
-    <YAxis key="y" tick={AXIS_TICK} stroke={GRID_STROKE} />,
+    <XAxis key="x" dataKey={x} tick={AXIS_TICK} stroke={GRID_STROKE} {...xAxisProps} />,
+    <YAxis key="y" tick={AXIS_TICK} stroke={GRID_STROKE} tickFormatter={compact} />,
     chartTooltip(kind, visible),
   ]
 
@@ -60,7 +66,11 @@ export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: P
                 fillOpacity={dimmed(l.key) ? DIMMED : 1}
                 isAnimationActive={false}
                 {...pointer(l.key)}
-              />
+              >
+                {/* One series has no legend to tell colours apart, so each bar takes the next colour. */}
+                {lines.length === 1 &&
+                  data.map((_, i) => <Cell key={i} fill={`var(--chart-${(i % CHART_COLOURS) + 1})`} />)}
+              </Bar>
             ))}
           </BarChart>
         ) : (

@@ -44,16 +44,55 @@ describe('bar', () => {
     expect(chart).toHaveStyle({ minHeight: '240px' })
   })
 
-  it('draws one bar per row, in the chart colour', () => {
+  it('draws one bar per row, each in the next chart colour', () => {
     const { container } = renderChart(fixtures.bar)
     const bars = container.querySelectorAll('.recharts-bar-rectangle path')
     expect(bars).toHaveLength(fixtures.bar.rows.length)
-    bars.forEach((bar) => expect(bar).toHaveAttribute('fill', 'var(--chart-1)'))
+    bars.forEach((bar, i) => expect(bar).toHaveAttribute('fill', `var(--chart-${(i % 6) + 1})`))
+  })
+
+  it('labels every bar, tilted so long names fit', () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({ player: `Player number ${i}`, goals: 30 - i }))
+    const { container } = renderChart(withRows(fixtures.bar, rows))
+    const labels = container.querySelectorAll('.recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value')
+    expect(labels).toHaveLength(10)
+    // jsdom cannot measure text, so it never thins labels; the tilt is what shows the bar axis is set up to fit them all.
+    labels.forEach((label) => expect(label.getAttribute('transform')).toMatch(/^rotate\(-35/))
   })
 
   it('shows no legend for a single y column', () => {
     renderChart(fixtures.bar)
     expect(screen.queryByRole('group', { name: 'Legend' })).toBeNull()
+  })
+
+  it('starts the colours again from the seventh bar', () => {
+    const rows = Array.from({ length: 7 }, (_, i) => ({ player: `Player ${i}`, goals: 10 + i }))
+    const { container } = renderChart(withRows(fixtures.bar, rows))
+    const bars = container.querySelectorAll('.recharts-bar-rectangle path')
+    expect(bars).toHaveLength(7)
+    expect(bars[6]).toHaveAttribute('fill', 'var(--chart-1)')
+  })
+
+  it('keeps one colour per y column when there are two (no per-bar colours)', () => {
+    const twoY = fixtures['line-two-y']
+    const bar: AskResponse = { ...twoY, chart_spec: { ...twoY.chart_spec, type: 'bar' } }
+    const { container } = renderChart(bar)
+    const [goals, assists] = ['.recharts-bar:nth-of-type(1)', '.recharts-bar:nth-of-type(2)'].map((s) =>
+      [...container.querySelectorAll(`${s} .recharts-bar-rectangle path`)].map((p) => p.getAttribute('fill')),
+    )
+    expect(new Set(goals)).toEqual(new Set(['var(--chart-1)']))
+    expect(new Set(assists)).toEqual(new Set(['var(--chart-2)']))
+  })
+
+  it('writes large y values compactly, not as clipped raw digits', () => {
+    const rows = [
+      { player: 'Erling Haaland', goals: 200_000_000 },
+      { player: 'Lamine Yamal', goals: 100_000_000 },
+    ]
+    const { container } = renderChart(withRows(fixtures.bar, rows))
+    const ticks = [...container.querySelectorAll('.recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value')].map((t) => t.textContent)
+    expect(ticks).toContain('200M')
+    expect(ticks.join(' ')).not.toMatch(/\d{6,}/)
   })
 })
 
