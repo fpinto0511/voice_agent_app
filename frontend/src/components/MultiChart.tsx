@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, XAxis, YAxis } from 'recharts'
 import { AXIS_TICK, ChartFrame, GRID_STROKE } from './ChartFrame'
 import { chartTooltip } from './ChartTooltip'
 import { EndLabel } from './EndLabel'
@@ -14,16 +14,21 @@ interface Props {
   title?: string
   legend: boolean
   endLabels: boolean
+  colourPerBar?: boolean // a plain one-column bar chart: each bar takes the next colour (no legend to explain them)
 }
 
 const DIMMED = 0.25 // opacity of the lines that are not the focused one
+const CHART_COLOURS = 6 // --chart-1 .. --chart-6 in tokens.css
+
+/** 200000000 -> "200M", so large values fit the y axis. */
+const compact = (value: number) => new Intl.NumberFormat('en', { notation: 'compact' }).format(value)
 
 /**
  * One line or bar chart with its legend. The legend hides and shows lines (a hidden line leaves the plot, the
  * tooltip and the y range, but keeps its colour); the focused line, from the legend or the plot, is drawn
  * heavier and the others dimmed. Both pieces of state live here, per chart.
  */
-export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: Props) {
+export function MultiChart({ kind, data, x, lines, title, legend, endLabels, colourPerBar }: Props) {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   const [focus, setFocus] = useState<string>()
   const visible = lines.filter((l) => !hidden.has(l.key))
@@ -38,10 +43,12 @@ export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: P
   const dimmed = (key: string) => focused !== undefined && focused !== key
   const pointer = (key: string) => ({ onMouseEnter: () => setFocus(key), onMouseLeave: () => setFocus(undefined) })
 
+  // Bars show every name, tilted so they fit; lines keep Recharts' automatic thinning (dates, years).
+  const xAxisProps = kind === 'bar' ? { interval: 0, angle: -35, textAnchor: 'end' as const, height: 80 } : {}
   const axes = [
     <CartesianGrid key="grid" stroke={GRID_STROKE} vertical={false} />,
-    <XAxis key="x" dataKey={x} tick={AXIS_TICK} stroke={GRID_STROKE} />,
-    <YAxis key="y" tick={AXIS_TICK} stroke={GRID_STROKE} />,
+    <XAxis key="x" dataKey={x} tick={AXIS_TICK} stroke={GRID_STROKE} {...xAxisProps} />,
+    <YAxis key="y" tick={AXIS_TICK} stroke={GRID_STROKE} tickFormatter={compact} />,
     chartTooltip(kind, visible),
   ]
 
@@ -60,7 +67,10 @@ export function MultiChart({ kind, data, x, lines, title, legend, endLabels }: P
                 fillOpacity={dimmed(l.key) ? DIMMED : 1}
                 isAnimationActive={false}
                 {...pointer(l.key)}
-              />
+              >
+                {colourPerBar &&
+                  data.map((_, i) => <Cell key={i} fill={`var(--chart-${(i % CHART_COLOURS) + 1})`} />)}
+              </Bar>
             ))}
           </BarChart>
         ) : (

@@ -63,7 +63,7 @@ Type, radius, spacing. Sizes follow the reference; the app-specific uses are my 
 | `--radius-card` / `--radius-sm` / `--radius-pill` | 1rem / 0.5rem / 9999px | Cards / small controls / buttons |
 | `--space-1..8` | 4, 8, 12, 16, 24, 32, 48, 64 px | Padding, gaps |
 
-Chart colours (my proposal; the reference has no charts). Up to 12 lines are overlaid in one chart (FR-FE-26): colour follows the series value, so series 7 to 12 repeat the six colours and are told apart by a dashed line. The tooltip is drawn with `--color-surface-2`, `--color-border` and `--color-text`, never the series colour (the darker chart colours would not be readable on it). The first colour is the accent, so a single-series bar chart is orange. Contrast is against `--color-bg` (all at least 3:1, the bar for chart marks). Colour is never the only cue: lines are labelled at their end and use dashes or markers too.
+Chart colours (my proposal; the reference has no charts). Up to 12 lines are overlaid in one chart (FR-FE-26): colour follows the series value, so series 7 to 12 repeat the six colours and are told apart by a dashed line. The tooltip is drawn with `--color-surface-2`, `--color-border` and `--color-text`, never the series colour (the darker chart colours would not be readable on it). The first colour is the accent (sand). Contrast is against `--color-bg` (all at least 3:1, the bar for chart marks). Colour is never the only cue: lines are labelled at their end and use dashes or markers too.
 | Token | Value | Contrast |
 |---|---|---|
 | `--chart-1` | `#e3cba8` (accent, sand) | about 7.8 |
@@ -73,7 +73,7 @@ Chart colours (my proposal; the reference has no charts). Up to 12 lines are ove
 | `--chart-5` | `#9db8d9` (soft blue) | about 6.0 |
 | `--chart-6` | `#c9b85a` (olive gold) | about 6.1 |
 
-With `series` (`docs/api-contract.md`), colour identifies the `series` value (the player, club and so on) and line style identifies the `y` column: solid for the first, dashed for the second, dotted for the third. Legend labels read "Haaland – goals". Without `series`, each `y` column takes the next colour.
+With `series` (`docs/api-contract.md`), colour identifies the `series` value (the player, club and so on) and line style identifies the `y` column: solid for the first, dashed for the second, dotted for the third. Legend labels read "Haaland – goals". Without `series`, each `y` column takes the next colour; with a single `y` column on a bar chart, each bar takes the next colour instead (decoration only: the x labels name the bars, so colour is not a cue).
 
 Grid lines use `--color-border`; axis text uses `--color-text-muted`.
 

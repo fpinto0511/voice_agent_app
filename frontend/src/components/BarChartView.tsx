@@ -14,6 +14,7 @@ export function BarChartView({ rows, spec }: { rows: AskResponse['rows']; spec: 
       title={spec.title}
       legend={y.length > 1}
       endLabels={false}
+      colourPerBar={y.length === 1}
     />
   )
 }
