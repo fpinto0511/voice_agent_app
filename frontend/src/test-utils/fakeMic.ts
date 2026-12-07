@@ -9,9 +9,9 @@ export class FakeMediaRecorder {
   mimeType: string
   ondataavailable: ((event: { data: Blob }) => void) | null = null
   onstop: (() => void) | null = null
-  options?: { mimeType?: string }
+  options?: MediaRecorderOptions
 
-  constructor(_stream: unknown, options?: { mimeType?: string }) {
+  constructor(_stream: unknown, options?: MediaRecorderOptions) {
     this.options = options
     this.mimeType = options?.mimeType ?? 'audio/webm'
     FakeMediaRecorder.instances.push(this)
