@@ -11,7 +11,7 @@ Source of truth for scope, architecture and build plan: `ElevenLabs_FullStack_Ap
 ## Stack (decided)
 
 - Backend: Python 3.12 with uv (lockfile), FastAPI, DuckDB (read-only, file downloaded in the Docker build from a private bucket and checksum-verified), httpx for ElevenLabs, pytest.
-- Agent LLM: Gemini Flash (free tier) behind a thin provider interface; Groq as fallback. Eval on 2–3 models.
+- Agent LLM: Gemini Flash-Lite (`gemini-3.5-flash-lite`, the app's default in `settings.py`) behind a thin provider interface; Groq as fallback. Eval on 2–3 models.
 - Frontend: React + TypeScript (Vite), Recharts. Deployed on Vercel.
 - Backend hosting: Docker container on Cloud Run (`europe-west1`, min 0), two services: `voice-agent` (prod, max 3) and `voice-agent-dev` (max 1).
 - CI/CD: GitHub Actions (runner builds the image) → Workload Identity Federation → Artifact Registry repo `voice-agent` → Cloud Run. Branches `dev` and `main`.
@@ -41,6 +41,7 @@ Backend (from `backend/`; Python 3.12 and dependencies via uv, locked in `uv.loc
 - Run: `uv run uvicorn app.main:app --reload --port 8000`. To load `.env` (e.g. `ALLOWED_ORIGINS`): `uv run --env-file ../.env uvicorn app.main:app --reload --port 8000`. Empty `ALLOWED_ORIGINS` allows no origin.
 - Lint: `uv run ruff check .`
 - Test: `uv run pytest`. Tests marked `data` need the DuckDB file and are skipped when it is missing; offline only: `uv run pytest -m "not data"`. CI sets `REQUIRE_DATA=1`, so a missing file fails there.
+- Live tests (marker `live`, call real services, never in CI): `uv run --env-file ../.env pytest tests/test_gemini_live.py --run-live`
 - Add a dependency: `uv add <pkg>` (`--dev` for tooling), then commit `pyproject.toml` and `uv.lock`.
 - The Docker build needs `backend/data/transfermarkt-datasets.duckdb` (fetched with `gcloud storage cp`, see SETUP.md); its checksum is in `backend/data/transfermarkt.sha256`. To run the data tests locally, fetch the same file into `backend/data/` (command in SETUP.md §3). In CI the `backend` job restores it from `actions/cache` (key: the checksum file) and downloads only on a miss.
 
@@ -49,9 +50,18 @@ Frontend (from `frontend/`; Node 22 per `.nvmrc`, npm):
 - Config: copy `.env.example` to `.env.local` (`VITE_API_URL`, the backend base URL)
 - Run: `npm run dev` (http://localhost:5173)
 - Test: `npm test` (watch) or `npm test -- --run`
+- Run the suite on Node 22 before pushing, as CI does: `npx -y node@22 node_modules/vitest/vitest.mjs --run`. Node 24 hides failures (e.g. `Blob` from `response.blob()` is not jsdom's `Blob`, so use no `instanceof Blob`).
 - Type-check: `npx tsc -b`; build: `npm run build`
+- Style checks: `npm run check:colours` (no hex/rgb/font names outside `tokens.css`), `npm run check:contrast` (WCAG pairs computed from `tokens.css`)
+- Mock backend: `npm run mock` (port `MOCK_PORT`, default 8000; point `VITE_API_URL` at it). Ask `scenario:<fixture>` (e.g. `scenario:bar-series`), `scenario:error-<code>`, `scenario:slow`, `scenario:stream-drop` or `scenario:tts-fail`; `MOCK_TRANSCRIBE=no_speech|stt_unavailable` forces a `/transcribe` error
 
-_Eval and deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
+Evals (from `backend/`; need `GEMINI_API_KEY`, call the real model, never in CI):
+- Run: `uv run --env-file ../.env python -m evals.run --model gemini-flash-lite` (tuning set). Always use `gemini-flash-lite`, the model the app runs and the one `docs/evals/tuning-log.md` tracks; `gemini-flash` is the 4x dearer quality baseline, run only when asked. `--runs 3` repeats and reports the spread. The holdout set needs `--split holdout --final` (or `--split all --final`): run it only for the published number.
+- Evals cost real money (billing is on, €5/month cap): about $0.004 per question on Flash-Lite, $0.018 on Flash, so a 41-question run is about $0.17 or $0.75. Run a subset or one run unless told otherwise.
+- Models and the throttle (requests per minute) are in `evals/models.yaml`, prices in `evals/prices.yaml`; results are written to `docs/evals/results/` (commit them).
+- Question set: `evals/questions.yaml`; its rules are tested by `tests/test_questions.py`.
+
+_Deploy commands are added as they are created._ CI is `.github/workflows/ci.yml`: jobs `backend` and `frontend` on every push and PR; job `deploy` after it on pushes to `dev` (to `voice-agent-dev`) and `main` (to `voice-agent`).
 
 ## Requirements and decisions
 
@@ -59,7 +69,7 @@ Full text: `docs/backend/functional.md` (FR-BE-n), `docs/evals/` (FR-EV-n, NFR-E
 
 Backend phase (interviewed 7 Oct 2026):
 - Monorepo: `backend/` (app, agent, sandbox, elevenlabs, data, evals, tests) and `frontend/`.
-- Agent: hand-written loop, `LLMProvider` interface, Gemini default, `FakeLLM` in tests. Tools: `list_tables`, `describe_table`, `run_sql`, `final_answer`. Limits in code (6 steps, 3 failed SQL), plus a check that the answer's numbers appear in `rows` (FR-BE-60); the LLM decides `off_topic` / `no_answer` via the system prompt.
+- Agent: hand-written loop, `LLMProvider` interface, Gemini default, `FakeLLM` in tests. Tools: `list_tables`, `describe_table`, `find_entity` (fuzzy name lookup in DuckDB, issue #62), `run_sql`, `final_answer`. Limits in code (10 steps, 3 failed SQL, 30 s per question), plus a check that the answer's numbers appear in `rows` (FR-BE-60); the LLM decides `off_topic` / `no_answer` via the system prompt.
 - Schema: `schema_catalog.yaml`; inlined into the prompt if under 3k tokens, otherwise a table index plus `describe_table`.
 - API: contract A. `/api/ask` returns JSON `{status, answer, sql, rows, chart_spec}`; browser then calls `/api/speak`. Contract B (SSE progress) comes after A works.
 - `chart_spec` = `{type: bar|line|value|table, x, y[], title}` (validated server-side, falls back to table); rows come from SQL, never from the LLM; frontend draws.
@@ -76,10 +86,10 @@ Streaming phase (interviewed 8 Oct 2026):
 - Targets: release → first audio p50 ≤ 5 s, p95 ≤ 12 s (first guesses). Open risk: ElevenLabs free tier may block Cloud Run IPs; credit maths unverified.
 
 Frontend phase (interviewed 10 Oct 2026; `docs/frontend/`, FR-FE / NFR-FE):
-- Look: dark only, taken from a Hostinger template Francisco chose (warm charcoal, one burnt-orange accent, Newsreader serif + Space Grotesk, pill buttons, 16 px cards). All values are CSS variables in one `tokens.css`; shared classes in `base.css`; no hard-coded colours elsewhere (build check). Plain CSS + CSS modules, no Tailwind, no component library; React hooks only (no Redux, router or data library).
+- Look: dark only. Colourway changed 15 Oct 2026 to deep green and beige (from a Dribbble case study Francisco chose; sand accent, mint, clay and rose chart colours), replacing the first Hostinger template's charcoal and orange. Newsreader serif + Space Grotesk, pill buttons, 16 px cards. All values are CSS variables in one `tokens.css`; shared classes in `base.css`; no hard-coded colours elsewhere (build check). Plain CSS + CSS modules, no Tailwind, no component library; React hooks only (no Redux, router or data library).
 - Screen: chat-style column, input bar (mic, text box, Ask) pinned at the bottom, example chips on the empty state. Each question is an accordion entry, newest open, older collapsed and reopenable; history in memory only (max 20); no memory between questions in v1 (follow-ups are a later step).
 - Flow: auto-ask after transcription showing "You asked: ..."; `no_speech`/STT errors inline by the input, other failures are entries with a manual Retry; refusals (`no_answer`, `off_topic`) are spoken like answers; page calls `/health` on load to warm the backend (it does not count toward rate limits).
-- Charts: bar, line, value, table; "Show SQL" and "Show data" toggles; up to 6 lines/bars (distinct `series` values × `y` columns) in one chart, 7–12 as small multiples, more than 12 falls back to a table (`MAX_SERIES`). Contract change: `chart_spec.series` (optional column to split by) and `truncated: boolean` in the `/ask` response.
+- Charts: bar, line, value, table; "Show SQL" and "Show data" toggles; up to 12 lines/bars (distinct `series` values × `y` columns) in one chart (series 7–12 repeat the colours but are dashed), more than 12 falls back to a table (`MAX_SERIES`); hover tooltips on bars and line points. Contract change: `chart_spec.series` (optional column to split by) and `truncated: boolean` in the `/ask` response.
 - Each answered entry shows a timings line (heard / answered / audio after, FR-FE-27) from `result.timings`, `Server-Timing` headers and a browser measurement.
 - Tests: Vitest + Testing Library with mocked fetch and faked mic/audio, plus `jest-axe` in CI; no end-to-end browser test in v1. Manual keyboard, NVDA and VoiceOver pass before release.
 

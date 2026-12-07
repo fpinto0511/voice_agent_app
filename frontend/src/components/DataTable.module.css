@@ -1,0 +1,36 @@
+/* Tall enough for the header and 10 body rows (line height 1.5, cell padding and border as below). */
+.scroll {
+  max-height: calc(11 * (var(--text-sm) * 1.5 + 2 * var(--space-2) + 1px));
+  overflow: auto;
+  margin-bottom: var(--space-3);
+}
+
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th[data-numeric],
+.table td[data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  border-bottom: 0; /* collapsed borders do not travel with a sticky cell */
+  box-shadow: inset 0 -1px 0 var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}

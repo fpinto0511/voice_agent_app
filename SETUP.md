@@ -184,7 +184,47 @@ To adopt a new snapshot: upload under a new dated path (never overwrite), record
 
 Still to do: grant `github-deployer` `roles/storage.objectViewer` on this bucket (it currently has the broader `storage.admin`), and verify the bucket copy by downloading it back and comparing the hash.
 
-## 4. Status
+## 4. Vercel project and backend CORS
+
+Set up on 10 Oct 2026 (FR-DP-40 to FR-DP-43). The frontend is static files; nothing runs in Vercel functions.
+
+| Setting | Value |
+|---|---|
+| Project | `voice-agent-app` (team `me`, Hobby), imported from `fpinto0511/voice_agent_app` |
+| Root Directory / preset | `frontend` / Vite (`npm run build`, output `dist`) |
+| Node.js version | 22.x (matches `frontend/.nvmrc` and CI) |
+| Production branch | `main`; production URL `https://voice-agent-app-psi.vercel.app` |
+| `dev` preview | stable alias `https://voice-agent-app-git-dev-me-15cc.vercel.app` (Vercel's SSO login protects previews; only the owner can open it) |
+| `VITE_API_URL` | Production: the `voice-agent` Cloud Run URL. Preview: the `voice-agent-dev` Cloud Run URL. No trailing slash, baked in at build time, so changing it needs a redeploy |
+| Ignored Build Step | Custom, so only `main` and `dev` build (the Hobby plan cannot restrict Preview branch tracking): `[ "$VERCEL_GIT_COMMIT_REF" = "main" ] \|\| [ "$VERCEL_GIT_COMMIT_REF" = "dev" ] && exit 1 \|\| exit 0` (exit 1 builds, exit 0 skips; write the `\|\|` as `||` in the field) |
+
+Backend CORS (`ALLOWED_ORIGINS`, FR-DP-32) is an environment variable on each Cloud Run service. The deploy step does not set it, so it should survive deploys (not yet confirmed: check after the next deploy of each service). Production never lists localhost.
+
+```
+gcloud run services update voice-agent --region europe-west1 --update-env-vars "ALLOWED_ORIGINS=https://voice-agent-app-psi.vercel.app"
+gcloud run services update voice-agent-dev --region europe-west1 --update-env-vars "^@^ALLOWED_ORIGINS=https://voice-agent-app-git-dev-me-15cc.vercel.app,http://localhost:5173"
+```
+
+The `^@^` prefix changes the list separator, because the dev value contains a comma. Verified with a preflight request: an allowed origin gets `access-control-allow-origin`; any other origin gets a 400 with no such header.
+
+## 4b. Run both locally
+
+Two terminals, one browser. The browser calls the backend directly, so the backend must allow the page's origin.
+
+1. `.env` (repo root, gitignored): `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` and `ALLOWED_ORIGINS=http://localhost:5173`. An empty `ALLOWED_ORIGINS` allows no origin, and every call fails with a CORS error.
+2. `frontend/.env.local`: copy `frontend/.env.example` (`VITE_API_URL=http://localhost:8000`).
+3. Backend, from `backend/`: `uv run --env-file ../.env uvicorn app.main:app --port 8000`. It needs `backend/data/transfermarkt-datasets.duckdb` (section 3).
+4. Frontend, from `frontend/`: `npm run dev`, then open http://localhost:5173.
+
+Checked in the browser (11 Oct 2026): the page's `/health` warm-up gets 200, the preflight is allowed, a typed question streams over SSE, is answered with a chart, and the answer is spoken back (`/api/speak`). The microphone path (`/api/transcribe`) needs a real microphone and is not covered by this check.
+
+`backend/tests/test_frontend_contract.py` reads the frontend's JSON fixtures and checks them against the backend's response keys, error codes and chart-spec rules, so the two sides cannot drift apart unnoticed.
+
+## 5. Release checklist
+
+Before the link is shared, run the deployment items in FR-DP-52 (`docs/deployment/functional.md`) and the frontend manual pass in [docs/frontend/release-checklist.md](docs/frontend/release-checklist.md): keyboard, NVDA and VoiceOver, 360 and 1280 px, reduced motion, real microphone and audio on each browser, colour-blind check, fonts. Write the date, browsers and devices in the release PR.
+
+## 6. Status
 
 - Done: APIs enabled, billing, spend cap, Artifact Registry repo, WIF and deployer roles, GitHub variables.
 - Cloud Run min/max instances (0 / 3) are passed at deploy time, since the service doesn't exist yet.

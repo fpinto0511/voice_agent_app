@@ -1,0 +1,137 @@
+{
+  "status": "answered",
+  "answer": "These are the 25 most valuable players by market value.",
+  "sql": "SELECT player, club, market_value_eur FROM players ORDER BY market_value_eur DESC LIMIT 25",
+  "rows": [
+    {
+      "player": "Player 1",
+      "club": "Arsenal",
+      "market_value_eur": 180000000
+    },
+    {
+      "player": "Player 2",
+      "club": "Aston Villa",
+      "market_value_eur": 179010000
+    },
+    {
+      "player": "Player 3",
+      "club": "Chelsea",
+      "market_value_eur": 178020000
+    },
+    {
+      "player": "Player 4",
+      "club": "Liverpool",
+      "market_value_eur": 177030000
+    },
+    {
+      "player": "Player 5",
+      "club": "Manchester City",
+      "market_value_eur": 176040000
+    },
+    {
+      "player": "Player 6",
+      "club": "Manchester United",
+      "market_value_eur": 175050000
+    },
+    {
+      "player": "Player 7",
+      "club": "Newcastle United",
+      "market_value_eur": 174060000
+    },
+    {
+      "player": "Player 8",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 173000000
+    },
+    {
+      "player": "Player 9",
+      "club": "Arsenal",
+      "market_value_eur": 172010000
+    },
+    {
+      "player": "Player 10",
+      "club": "Aston Villa",
+      "market_value_eur": 171020000
+    },
+    {
+      "player": "Player 11",
+      "club": "Chelsea",
+      "market_value_eur": 170030000
+    },
+    {
+      "player": "Player 12",
+      "club": "Liverpool",
+      "market_value_eur": 169040000
+    },
+    {
+      "player": "Player 13",
+      "club": "Manchester City",
+      "market_value_eur": 168050000
+    },
+    {
+      "player": "Player 14",
+      "club": "Manchester United",
+      "market_value_eur": 167060000
+    },
+    {
+      "player": "Player 15",
+      "club": "Newcastle United",
+      "market_value_eur": 166000000
+    },
+    {
+      "player": "Player 16",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 165010000
+    },
+    {
+      "player": "Player 17",
+      "club": "Arsenal",
+      "market_value_eur": 164020000
+    },
+    {
+      "player": "Player 18",
+      "club": "Aston Villa",
+      "market_value_eur": 163030000
+    },
+    {
+      "player": "Player 19",
+      "club": "Chelsea",
+      "market_value_eur": 162040000
+    },
+    {
+      "player": "Player 20",
+      "club": "Liverpool",
+      "market_value_eur": 161050000
+    },
+    {
+      "player": "Player 21",
+      "club": "Manchester City",
+      "market_value_eur": 160060000
+    },
+    {
+      "player": "Player 22",
+      "club": "Manchester United",
+      "market_value_eur": 159000000
+    },
+    {
+      "player": "Player 23",
+      "club": "Newcastle United",
+      "market_value_eur": 158010000
+    },
+    {
+      "player": "Player 24",
+      "club": "Tottenham Hotspur",
+      "market_value_eur": 157020000
+    },
+    {
+      "player": "Player 25",
+      "club": "Arsenal",
+      "market_value_eur": 156030000
+    }
+  ],
+  "truncated": false,
+  "chart_spec": {
+    "type": "table",
+    "title": "Most valuable players"
+  }
+}

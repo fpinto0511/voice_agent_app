@@ -26,28 +26,28 @@ What it looks like: warm near-black background, cream text, one burnt-orange acc
 | NFR-FE-10 | M | **Stack:** React with TypeScript in strict mode, built with Vite, charts with Recharts. | Build and type-check pass in CI. |
 | NFR-FE-11 | M | **Markup rules for assistive technology:** the status line and each new answer sit in a polite live region; accordion headers are real buttons with `aria-expanded`; every button has an accessible name, and the mic button's name changes with its state ("Start recording", "Stop recording", "Transcribing"); each chart has an accessible name taken from `title`, with the exact values reachable through "Show data" (FR-FE-25). Focus moves only as a result of a user action (the one case: the text box after a blocked mic, FR-FE-6). | Covered by NFR-FE-12 and review. |
 | NFR-FE-12 | M | **Automated accessibility check:** `jest-axe` runs inside the Vitest suite on the main states: empty screen, recording, an answered entry for each chart type, a failed entry, and the pinned input bar. Any violation fails CI. Colour contrast is not checked by it (the test environment cannot compute it); NFR-FE-4 covers that. | CI. |
-| NFR-FE-13 | M | **Manual pass before release:** tab through the whole flow by keyboard, and run the main flow with NVDA on Windows (Chrome) and VoiceOver on iPhone (Safari). A checklist goes in the README or `docs/frontend/`. | Checklist done once. |
+| NFR-FE-13 | M | **Manual pass before release:** tab through the whole flow by keyboard, and run the main flow with NVDA on Windows (Chrome) and VoiceOver on iPhone (Safari). The checklist is [release-checklist.md](release-checklist.md). | Checklist done once. |
 | NFR-FE-14 | M | **Code structure and styling** (read in interviews, so simple): plain CSS using `tokens.css` and `base.css`, with CSS modules for layout; no Tailwind and no component library. State with React hooks (`useReducer` for the list of entries); no Redux, no data-fetching library, no router. `frontend/src/` has `api/` (the three endpoints and the stream reader), `hooks/` (`useRecorder`, `useAsk`, `useSpeak`), `components/` and `styles/`. Hooks are testable without the screen. | Review. |
 
 ## Tokens (`tokens.css`)
 
-Colours. Hex values are the reference's computed colours (its own variables are HSL; the HSL source is in the last column).
+Colours. Changed on 15 Oct 2026 from the charcoal and burnt-orange of the first template to deep green and beige, taken by eye from the Dribbble case study "Spaces Case Study" by Halo Projects that Francisco chose. Still a dark theme (NFR-FE-2). The last column is now only a note on the role the colour plays.
 
 | Token | Value | Use | Reference variable |
 |---|---|---|---|
-| `--color-bg` | `#131210` | Page background | `--background` 30 9% 7% |
-| `--color-surface` | `#1e1c1a` | Cards, panels | `--card` 30 8% 11% |
-| `--color-surface-2` | `#2b2826` | Hover, chips, table header | `--secondary` 30 6% 16% |
-| `--color-border` | `#363330` | Card and divider lines | `--border` 30 6% 20% |
-| `--color-border-input` | `#3c3836` | Text-box outline | `--input` 30 6% 22% |
-| `--color-text` | `#efece6` | Main text | `--foreground` 40 22% 92% |
-| `--color-text-muted` | `#9e968a` | Secondary text, captions | `--muted-foreground` 35 9% 58% |
-| `--color-accent` | `#d2703f` | Primary button, focus ring, key chart colour | `--primary` 22 58% 55% |
-| `--color-on-accent` | `#16130f` | Text on the accent | `--primary-foreground` |
-| `--color-accent-deep` | `#8f4523` | Gradient end, pressed state (not for text or chart marks: fails 3:1 on the background) | seen in the orange card |
-| `--color-cream` | `#f2ede4` | The one light card (e.g. the answer or the value tile) | seen in the cream card |
-| `--color-on-cream` | `#16130f` | Text on cream | seen |
-| `--color-danger` | `#cf3030` | Error messages | `--destructive` 0 62% 50% |
+| `--color-bg` | `#173b33` | Page background | `--background` 30 9% 7% |
+| `--color-surface` | `#1f4a40` | Cards, panels | `--card` 30 8% 11% |
+| `--color-surface-2` | `#28594d` | Hover, chips, table header | `--secondary` 30 6% 16% |
+| `--color-border` | `#3a6a5d` | Card and divider lines | `--border` 30 6% 20% |
+| `--color-border-input` | `#43766a` | Text-box outline | `--input` 30 6% 22% |
+| `--color-text` | `#f0e8dc` | Main text | `--foreground` 40 22% 92% |
+| `--color-text-muted` | `#c2cbb9` | Secondary text, captions | `--muted-foreground` 35 9% 58% |
+| `--color-accent` | `#e3cba8` | Primary button, focus ring, key chart colour | `--primary` 22 58% 55% |
+| `--color-on-accent` | `#12302a` | Text on the accent | `--primary-foreground` |
+| `--color-accent-deep` | `#8a6f45` | Gradient end, pressed state (not for text or chart marks: fails 3:1 on the background) | seen in the orange card |
+| `--color-cream` | `#efe6d8` | The one light card (e.g. the answer or the value tile) | seen in the cream card |
+| `--color-on-cream` | `#12302a` | Text on cream | seen |
+| `--color-danger` | `#f0806e` | Error messages | `--destructive` 0 62% 50% |
 
 Type, radius, spacing. Sizes follow the reference; the app-specific uses are my proposal.
 
@@ -63,17 +63,17 @@ Type, radius, spacing. Sizes follow the reference; the app-specific uses are my 
 | `--radius-card` / `--radius-sm` / `--radius-pill` | 1rem / 0.5rem / 9999px | Cards / small controls / buttons |
 | `--space-1..8` | 4, 8, 12, 16, 24, 32, 48, 64 px | Padding, gaps |
 
-Chart colours (my proposal; the reference has no charts). Up to six lines are overlaid in one chart; 7 to 12 series become small multiples (FR-FE-26), where every panel uses `--chart-1`. The first colour is the accent, so a single-series bar chart is orange. Contrast is against `--color-bg` (all at least 3:1, the bar for chart marks). Colour is never the only cue: lines are labelled at their end and use dashes or markers too.
+Chart colours (my proposal; the reference has no charts). Up to 12 lines are overlaid in one chart (FR-FE-26): colour follows the series value, so series 7 to 12 repeat the six colours and are told apart by a dashed line. The tooltip is drawn with `--color-surface-2`, `--color-border` and `--color-text`, never the series colour (the darker chart colours would not be readable on it). The first colour is the accent (sand). Contrast is against `--color-bg` (all at least 3:1, the bar for chart marks). Colour is never the only cue: lines are labelled at their end and use dashes or markers too.
 | Token | Value | Contrast |
 |---|---|---|
-| `--chart-1` | `#d2703f` (accent) | about 5.4 |
-| `--chart-2` | `#efece6` (text cream) | above 14 |
-| `--chart-3` | `#9e968a` (muted taupe) | about 6.4 |
-| `--chart-4` | `#e9a877` (light amber) | about 9 |
-| `--chart-5` | `#c0432f` (brick red) | about 3.6 |
-| `--chart-6` | `#6b645b` (dark taupe) | about 3.2 |
+| `--chart-1` | `#e3cba8` (accent, sand) | about 7.8 |
+| `--chart-2` | `#8fc9ac` (mint) | about 6.5 |
+| `--chart-3` | `#de8f63` (clay) | about 4.8 |
+| `--chart-4` | `#d9b8b8` (dusty rose) | about 6.7 |
+| `--chart-5` | `#9db8d9` (soft blue) | about 6.0 |
+| `--chart-6` | `#c9b85a` (olive gold) | about 6.1 |
 
-With `series` (`docs/api-contract.md`), colour identifies the `series` value (the player, club and so on) and line style identifies the `y` column: solid for the first, dashed for the second, dotted for the third. Legend labels read "Haaland – goals". Without `series`, each `y` column takes the next colour.
+With `series` (`docs/api-contract.md`), colour identifies the `series` value (the player, club and so on) and line style identifies the `y` column: solid for the first, dashed for the second, dotted for the third. Legend labels read "Haaland – goals". Without `series`, each `y` column takes the next colour; with a single `y` column on a bar chart, each bar takes the next colour instead (decoration only: the x labels name the bars, so colour is not a cue).
 
 Grid lines use `--color-border`; axis text uses `--color-text-muted`.
 
@@ -81,12 +81,12 @@ Contrast, computed from the hex values (WCAG relative luminance):
 
 | Pair | Ratio | Passes |
 |---|---|---|
-| Accent `#d2703f` on bg `#131210` | about 5.4 | AA text, graphics |
-| `--color-on-accent` on accent (button label) | about 5.4 | AA |
-| Muted `#9e968a` on bg | about 6.4 | AA |
-| Muted on surface `#1e1c1a` | about 5.7 | AA |
-| Text `#efece6` on bg | above 14 | AAA |
-| Accent-deep `#8f4523` on bg | about 2.7 | Fails; keep for fills only |
+| Accent `#e3cba8` on bg `#173b33` | about 7.8 | AA text, graphics |
+| `--color-on-accent` on accent (button label) | about 9.0 | AA |
+| Muted `#c2cbb9` on bg | about 7.3 | AA |
+| Muted on surface `#1f4a40` | about 5.9 | AA |
+| Text `#f0e8dc` on bg | about 10.1 | AAA |
+| Accent-deep `#8a6f45` on bg | about 2.6 | Fails; keep for fills only |
 
 ## Base classes (`base.css`)
 

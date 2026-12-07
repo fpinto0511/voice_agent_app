@@ -1,0 +1,117 @@
+{
+  "status": "answered",
+  "answer": "Salah has out-scored the other three in every season shown.",
+  "sql": "SELECT season, player, goals FROM season_goals WHERE player IN ('Erling Haaland', 'Kylian Mbappé', 'Harry Kane')",
+  "rows": [
+    {
+      "season": 2020,
+      "player": "Mohamed Salah",
+      "goals": 23
+    },
+    {
+      "season": 2021,
+      "player": "Mohamed Salah",
+      "goals": 31
+    },
+    {
+      "season": 2022,
+      "player": "Mohamed Salah",
+      "goals": 19
+    },
+    {
+      "season": 2023,
+      "player": "Mohamed Salah",
+      "goals": 25
+    },
+    {
+      "season": 2024,
+      "player": "Mohamed Salah",
+      "goals": 29
+    },
+    {
+      "season": 2020,
+      "player": "Bukayo Saka",
+      "goals": 11
+    },
+    {
+      "season": 2021,
+      "player": "Bukayo Saka",
+      "goals": 14
+    },
+    {
+      "season": 2022,
+      "player": "Bukayo Saka",
+      "goals": 16
+    },
+    {
+      "season": 2023,
+      "player": "Bukayo Saka",
+      "goals": 20
+    },
+    {
+      "season": 2024,
+      "player": "Bukayo Saka",
+      "goals": 12
+    },
+    {
+      "season": 2020,
+      "player": "Son Heung-min",
+      "goals": 17
+    },
+    {
+      "season": 2021,
+      "player": "Son Heung-min",
+      "goals": 23
+    },
+    {
+      "season": 2022,
+      "player": "Son Heung-min",
+      "goals": 10
+    },
+    {
+      "season": 2023,
+      "player": "Son Heung-min",
+      "goals": 17
+    },
+    {
+      "season": 2024,
+      "player": "Son Heung-min",
+      "goals": 11
+    },
+    {
+      "season": 2020,
+      "player": "Phil Foden",
+      "goals": 9
+    },
+    {
+      "season": 2021,
+      "player": "Phil Foden",
+      "goals": 9
+    },
+    {
+      "season": 2022,
+      "player": "Phil Foden",
+      "goals": 11
+    },
+    {
+      "season": 2023,
+      "player": "Phil Foden",
+      "goals": 19
+    },
+    {
+      "season": 2024,
+      "player": "Phil Foden",
+      "goals": 8
+    }
+  ],
+  "truncated": false,
+  "chart_spec": {
+    "type": "line",
+    "x": "season",
+    "y": [
+      "goals"
+    ],
+    "series": "player",
+    "title": "Goals per season"
+  }
+}

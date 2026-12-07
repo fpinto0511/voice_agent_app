@@ -71,8 +71,13 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npx tsc -b
+      - run: npm run check:colours
+      - run: npm run check:contrast
       - run: npm test -- --run
+      # Any URL: without VITE_API_URL config.ts throws and the bundler drops the whole app.
       - run: npm run build
+        env:
+          VITE_API_URL: http://localhost:8000
 
   # dev -> voice-agent-dev, main -> voice-agent. Only after the checks pass (FR-DP-10).
   deploy:
@@ -110,7 +115,8 @@ jobs:
           docker build -t "$IMAGE_REPO/$SERVICE:$GITHUB_SHA" backend
           docker push "$IMAGE_REPO/$SERVICE:$GITHUB_SHA"
 
-      # Keys are added with --set-secrets once the app reads them (FR-DP-31).
+      # Keys are injected from Secret Manager (FR-DP-31); each new key the app reads is added here.
+      # The secrets GEMINI_API_KEY and ELEVENLABS_API_KEY must exist, with secretAccessor for voice-agent-runtime, before this runs.
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy "$SERVICE" \
@@ -120,6 +126,7 @@ jobs:
             --min-instances 0 \
             --max-instances "$MAX_INSTANCES" \
             --allow-unauthenticated \
+            --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest,ELEVENLABS_API_KEY=ELEVENLABS_API_KEY:latest \
             --startup-probe httpGet.path=/health,periodSeconds=5,failureThreshold=12
 
       - name: Check /health on the new revision

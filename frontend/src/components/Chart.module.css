@@ -1,0 +1,48 @@
+.frame {
+  margin-bottom: var(--space-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.legendItem:hover {
+  color: var(--color-text);
+}
+
+/* A hidden line: dimmed and struck through, still there to press again. */
+.off {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.tile {
+  margin-bottom: var(--space-3);
+}
+
+.number {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.label {
+  margin: var(--space-2) 0 0;
+}

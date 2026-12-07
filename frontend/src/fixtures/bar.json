@@ -1,0 +1,36 @@
+{
+  "status": "answered",
+  "answer": "Erling Haaland scored the most league goals last season, with 27.",
+  "sql": "SELECT player, SUM(goals) AS goals FROM appearances GROUP BY player ORDER BY goals DESC LIMIT 5",
+  "rows": [
+    {
+      "player": "Erling Haaland",
+      "goals": 27
+    },
+    {
+      "player": "Cole Palmer",
+      "goals": 22
+    },
+    {
+      "player": "Alexander Isak",
+      "goals": 21
+    },
+    {
+      "player": "Ollie Watkins",
+      "goals": 19
+    },
+    {
+      "player": "Mohamed Salah",
+      "goals": 18
+    }
+  ],
+  "truncated": false,
+  "chart_spec": {
+    "type": "bar",
+    "x": "player",
+    "y": [
+      "goals"
+    ],
+    "title": "Top league goalscorers last season"
+  }
+}

@@ -58,6 +58,18 @@ def test_oversize_audio_is_invalid_input_413():
     assert r.json()["error"]["code"] == "invalid_input"
 
 
+@app.get("/slow-down")
+def slow_down():
+    raise ApiError("rate_limited", "Wait.", headers={"Retry-After": "30"})
+
+
+def test_an_error_can_carry_response_headers():
+    r = client.get("/slow-down")
+    assert r.status_code == 429
+    assert r.headers["retry-after"] == "30"
+    assert r.json() == {"error": {"code": "rate_limited", "message": "Wait."}}
+
+
 def test_validation_failure_uses_contract_shape():
     r = client.post("/validate", json={})
     assert r.status_code == 422

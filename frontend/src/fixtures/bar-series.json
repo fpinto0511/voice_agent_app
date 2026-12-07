@@ -1,0 +1,62 @@
+{
+  "status": "answered",
+  "answer": "Haaland peaked with 36 goals in 2022/23, and Mbappé scored 44 in 2023/24.",
+  "sql": "SELECT season, player, goals FROM season_goals WHERE player IN ('Erling Haaland', 'Kylian Mbappé', 'Harry Kane')",
+  "rows": [
+    {
+      "season": "2021/22",
+      "player": "Erling Haaland",
+      "goals": 29
+    },
+    {
+      "season": "2022/23",
+      "player": "Erling Haaland",
+      "goals": 36
+    },
+    {
+      "season": "2023/24",
+      "player": "Erling Haaland",
+      "goals": 27
+    },
+    {
+      "season": "2021/22",
+      "player": "Kylian Mbappé",
+      "goals": 28
+    },
+    {
+      "season": "2022/23",
+      "player": "Kylian Mbappé",
+      "goals": 29
+    },
+    {
+      "season": "2023/24",
+      "player": "Kylian Mbappé",
+      "goals": 44
+    },
+    {
+      "season": "2021/22",
+      "player": "Harry Kane",
+      "goals": 17
+    },
+    {
+      "season": "2022/23",
+      "player": "Harry Kane",
+      "goals": 32
+    },
+    {
+      "season": "2023/24",
+      "player": "Harry Kane",
+      "goals": 36
+    }
+  ],
+  "truncated": false,
+  "chart_spec": {
+    "type": "bar",
+    "x": "season",
+    "y": [
+      "goals"
+    ],
+    "series": "player",
+    "title": "Goals per season"
+  }
+}

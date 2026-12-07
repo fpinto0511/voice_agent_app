@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "tts_unavailable",
+    "message": "Speech is not available right now. The answer is shown as text."
+  }
+}

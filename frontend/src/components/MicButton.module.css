@@ -1,0 +1,5 @@
+.mic {
+  flex: none;
+  min-width: 48px;
+  padding-inline: var(--space-3);
+}

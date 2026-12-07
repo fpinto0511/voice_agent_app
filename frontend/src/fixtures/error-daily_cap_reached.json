@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "daily_cap_reached",
+    "message": "The demo has reached its daily limit. Please come back tomorrow."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "You've asked a lot of questions. Please wait a minute and try again."
+  }
+}
