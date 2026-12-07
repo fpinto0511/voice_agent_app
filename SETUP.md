@@ -133,10 +133,8 @@ What was created, and why:
 | Service account `github-deployer` | The identity GitHub Actions acts as when deploying. |
 | Role `run.admin` | Create and update the Cloud Run service. |
 | Role `artifactregistry.writer` | Push images to the `voice-agent` repo. |
-| Role `cloudbuild.builds.editor` | Start and manage builds. |
-| Role `iam.serviceAccountUser` | Deploy a service that runs as a service account (the Cloud Run runtime identity). |
-| Role `secretmanager.secretAccessor` | Read secrets from Secret Manager. |
-| Role `storage.admin` | Upload source for Cloud Build (it stages source in a Cloud Storage bucket). Broad, so tighten later. |
+| Role `iam.serviceAccountUser`, on `voice-agent-runtime` only | Deploy a service that runs as that account. |
+| Role `storage.objectViewer`, on the data bucket only | Download the DuckDB file in CI. |
 | Pool `github-pool` | The container for external identities trusted by this project. |
 | Provider `github-provider` | Trusts GitHub's OIDC tokens. Its condition restricts it to `fpinto0511/voice_agent_app`, so no other repo can use it. |
 | `workloadIdentityUser` binding | Lets identities from this repo (and only it) impersonate `github-deployer`. |
@@ -182,7 +180,7 @@ gcloud storage cp $env:TEMP	m	ransfermarkt-datasets.duckdb gs://voiceagentapp-51
 
 To adopt a new snapshot: upload under a new dated path (never overwrite), record the new path and checksum in one commit, rerun the evals.
 
-Still to do: grant `github-deployer` `roles/storage.objectViewer` on this bucket (it currently has the broader `storage.admin`), and verify the bucket copy by downloading it back and comparing the hash.
+`github-deployer` has `roles/storage.objectViewer` on this bucket (FR-DP-53, 7 Dec 2026). Still to do: verify the bucket copy by downloading it back and comparing the hash.
 
 ## 4. Vercel project and backend CORS
 
@@ -230,5 +228,5 @@ Before the link is shared, run the deployment items in FR-DP-52 (`docs/deploymen
 - Cloud Run min/max instances (0 / 3) are passed at deploy time, since the service doesn't exist yet.
 - A first `gcloud run deploy --source .` failed because the repo has no app code or Dockerfile yet. `--source` deploys use their own `cloud-run-source-deploy` repo, not `voice-agent`.
 - Not tested: the WIF login from GitHub Actions. It only gets exercised on the first workflow run.
-- Deployment interviewed 10 Oct 2026 (`docs/deployment/`). To be changed from what is above: roles tightened per FR-DP-53 (`storage.admin` and `cloudbuild.builds.editor` removed), the `voice-agent-runtime` account, and Secret Manager secrets created by hand.
+- Deployment interviewed 10 Oct 2026 (`docs/deployment/`). To be changed from what is above: roles tightened per FR-DP-53 (`storage.admin` and `cloudbuild.builds.editor` removed), the `voice-agent-runtime` account, and Secret Manager secrets created by hand. Roles tightened per FR-DP-53 on 7 Dec 2026, checked with a CI run that downloaded the data file and deployed `voice-agent-dev`.
 - Next: minimal backend with a Dockerfile and `/health`, secrets in Secret Manager, the deploy workflow.
