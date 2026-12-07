@@ -62,6 +62,19 @@ describe('useRecorder states', () => {
   })
 })
 
+describe('useRecorder bitrate', () => {
+  // The backend limits the upload by size (FR-BE-1), so 15 s must stay under that limit.
+  it.each(['audio/webm;codecs=opus', 'audio/mp4', 'neither'])(
+    'records at 32 kbps (supported type: %s)',
+    async (supported) => {
+      const { start } = setup()
+      FakeMediaRecorder.isTypeSupported.mockImplementation((type) => type === supported)
+      await start()
+      expect(FakeMediaRecorder.instances[0].options?.audioBitsPerSecond).toBe(32_000)
+    },
+  )
+})
+
 describe('useRecorder mime type', () => {
   it('prefers webm/opus', async () => {
     const { start } = setup()

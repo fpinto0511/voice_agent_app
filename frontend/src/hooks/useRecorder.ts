@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 export const MAX_RECORDING_SECONDS = 15 // FR-ST-1
 // Chrome and Firefox record webm; Safari only records mp4.
 const MIME_TYPES = ['audio/webm;codecs=opus', 'audio/mp4']
+// The backend limits the upload by size, not duration (FR-BE-1): at this rate 15 s is about 60 KB of its 80 KB.
+const AUDIO_BITS_PER_SECOND = 32_000
 
 export type RecorderState = 'idle' | 'requesting' | 'recording'
 
@@ -58,7 +60,7 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onStartFailed: () 
     }
 
     const mimeType = MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type))
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+    const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: AUDIO_BITS_PER_SECOND })
     const chunks: Blob[] = []
     recorder.ondataavailable = (event) => chunks.push(event.data)
     recorder.onstop = () => {
