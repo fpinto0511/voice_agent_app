@@ -1,0 +1,8 @@
+# Actions are pinned to commit SHAs in ci.yml; this keeps the pins from going stale.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
