@@ -10,6 +10,7 @@ from typing import Annotated
 
 import duckdb
 from fastapi import APIRouter, Depends, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -104,7 +105,8 @@ def answer_question(
 
 
 def sse(event: str, data: dict) -> str:
-    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+    # Rows hold what DuckDB returns (Decimal, date); encode them as the plain JSON response does.
+    return f"event: {event}\ndata: {json.dumps(jsonable_encoder(data))}\n\n"
 
 
 async def event_stream(

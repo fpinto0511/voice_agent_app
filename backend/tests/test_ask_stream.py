@@ -109,6 +109,23 @@ def test_a_normal_run_sends_progress_events_then_exactly_one_result(db):
     assert all(data["stage"] in STAGES for name, data in events if name == "progress")
 
 
+def test_decimals_and_dates_in_the_rows_reach_the_result_as_in_the_json_response(db):
+    sql = (
+        "SELECT name, 12.50::DECIMAL(10,2) AS fee, 7::DECIMAL(38,0) AS total, "
+        "DATE '2020-01-02' AS day, TIMESTAMP '2020-01-02 03:04:05' AS moment FROM clubs LIMIT 1"
+    )
+    script = [
+        tool_reply("run_sql", query=sql),
+        tool_reply("final_answer", status="answered", answer="Ajax.", chart_spec={"type": "table"}),
+    ]
+    events = parse_sse(stream(TestClient(make_app(db, FakeLLM(script)))).text)
+    name, data = events[-1]
+    assert name == "result"
+    assert data["rows"] == [
+        {"name": "Ajax", "fee": 12.5, "total": 7, "day": "2020-01-02", "moment": "2020-01-02T03:04:05"}
+    ]
+
+
 def test_the_stream_is_not_buffered_by_caches_or_proxies(db):
     response = stream(TestClient(make_app(db, FakeLLM(answered()))))
     assert response.headers["cache-control"] == "no-cache"
